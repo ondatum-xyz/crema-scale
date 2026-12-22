@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" width="1500" height="1500" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect width="1500" height="1500" fill="#F7F3EC"/>
+<text x="60" y="80" font-size="38" fill="#1F1713" text-anchor="start" font-weight="600">Crema Scale: breadboard wiring</text>
+<text x="60" y="118" font-size="18" fill="#6B5D53" text-anchor="start" font-weight="400">Pro Micro nRF52840 + CJMCU-1232 (ADS1232) + 2 kg load cell (58 × 12.7 mm, 4 × M4).</text>
+<text x="60" y="144" font-size="18" fill="#6B5D53" text-anchor="start" font-weight="400">The Pro Micro is drawn top side up with its USB-C pointing DOWN, so its D2–D9 column faces the ADS1232.</text>
+<text x="60" y="170" font-size="18" fill="#6B5D53" text-anchor="start" font-weight="400">Pin names vary between clones: check the silkscreen on your boards. Every ⏚ symbol means a wire to GND.</text>
+<rect x="170" y="240" width="230" height="604" rx="12" fill="#1E3A5F" stroke="#0F2238" stroke-width="2"/>
+<text x="285.0" y="272" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">Pro Micro nRF52840</text>
+<rect x="251.0" y="836" width="68" height="30" rx="6" fill="#B9C2CC" stroke="#556"/>
+<text x="285.0" y="856" font-size="13" fill="#222" text-anchor="middle" font-weight="600">USB-C</text>
+<circle cx="400" cy="300" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="305" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D9 · P1.06</text>
+<circle cx="170" cy="300" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="305" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P0.09</text>
+<circle cx="400" cy="344" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="349" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D8 · P1.04</text>
+<circle cx="170" cy="344" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="349" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P0.10</text>
+<circle cx="400" cy="388" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="393" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D7 · P0.11</text>
+<circle cx="170" cy="388" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="393" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P1.11</text>
+<circle cx="400" cy="432" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="437" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D6 · P1.00</text>
+<circle cx="170" cy="432" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="437" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P1.13</text>
+<circle cx="400" cy="476" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="481" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D5 · P0.24</text>
+<circle cx="170" cy="476" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="481" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P1.15 ✕</text>
+<circle cx="400" cy="520" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="525" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D4 · P0.22</text>
+<circle cx="170" cy="520" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="525" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P0.02</text>
+<circle cx="400" cy="564" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="569" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D3 · P0.20</text>
+<circle cx="170" cy="564" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="569" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P0.29</text>
+<circle cx="400" cy="608" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="613" font-size="14" fill="#fff" text-anchor="end" font-weight="600">D2 · P0.17</text>
+<circle cx="170" cy="608" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="613" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">P0.31</text>
+<circle cx="400" cy="652" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="657" font-size="14" fill="#fff" text-anchor="end" font-weight="600">GND</text>
+<circle cx="170" cy="652" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="657" font-size="14" fill="#fff" text-anchor="start" font-weight="600">VCC 3.3 V</text>
+<circle cx="400" cy="696" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="701" font-size="14" fill="#9fb3c8" text-anchor="end" font-weight="400">GND</text>
+<circle cx="170" cy="696" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="701" font-size="14" fill="#9fb3c8" text-anchor="start" font-weight="400">RST</text>
+<circle cx="400" cy="740" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="745" font-size="14" fill="#9fb3c8" text-anchor="end" font-weight="400">D0 · P0.08</text>
+<circle cx="170" cy="740" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="745" font-size="14" fill="#fff" text-anchor="start" font-weight="600">GND</text>
+<circle cx="400" cy="784" r="7" fill="#7D8B99" stroke="#0F2238" stroke-width="1.5"/>
+<text x="386" y="789" font-size="14" fill="#9fb3c8" text-anchor="end" font-weight="400">D1 · P0.06</text>
+<circle cx="170" cy="784" r="7" fill="#E8C26A" stroke="#0F2238" stroke-width="1.5"/>
+<text x="184" y="789" font-size="14" fill="#fff" text-anchor="start" font-weight="600">B+ (RAW)</text>
+<rect x="760" y="240" width="250" height="638" rx="12" fill="#2F6B3A" stroke="#1C4424" stroke-width="2"/>
+<text x="885.0" y="272" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">CJMCU-1232 (ADS1232)</text>
+<rect x="910" y="652" width="70" height="110" rx="4" fill="#1A1A1A"/>
+<text x="945" y="712" font-size="11" fill="#bbb" text-anchor="middle" font-weight="400">ADS1232</text>
+<circle cx="760" cy="344" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="349" font-size="14" fill="#fff" text-anchor="start" font-weight="600">A0</text>
+<circle cx="760" cy="388" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="393" font-size="14" fill="#fff" text-anchor="start" font-weight="600">GAIN1</text>
+<circle cx="760" cy="432" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="437" font-size="14" fill="#fff" text-anchor="start" font-weight="600">GAIN0</text>
+<circle cx="760" cy="476" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="481" font-size="14" fill="#fff" text-anchor="start" font-weight="600">SPEED</text>
+<circle cx="760" cy="520" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="525" font-size="14" fill="#fff" text-anchor="start" font-weight="600">PDWN</text>
+<circle cx="760" cy="564" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="569" font-size="14" fill="#fff" text-anchor="start" font-weight="600">SCLK</text>
+<circle cx="760" cy="608" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="613" font-size="14" fill="#fff" text-anchor="start" font-weight="600">DOUT</text>
+<circle cx="760" cy="652" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="657" font-size="14" fill="#fff" text-anchor="start" font-weight="600">GND</text>
+<circle cx="760" cy="716" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="721" font-size="14" fill="#fff" text-anchor="start" font-weight="600">DVDD</text>
+<circle cx="760" cy="760" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="765" font-size="14" fill="#fff" text-anchor="start" font-weight="600">AVDD</text>
+<circle cx="760" cy="804" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="809" font-size="14" fill="#fff" text-anchor="start" font-weight="600">TEMP</text>
+<circle cx="760" cy="848" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="774" y="853" font-size="14" fill="#fff" text-anchor="start" font-weight="600">CLKIN</text>
+<circle cx="1010" cy="344" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="996" y="349" font-size="14" fill="#fff" text-anchor="end" font-weight="600">AVDD / REFP</text>
+<circle cx="1010" cy="388" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="996" y="393" font-size="14" fill="#fff" text-anchor="end" font-weight="600">AGND / REFN</text>
+<circle cx="1010" cy="432" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="996" y="437" font-size="14" fill="#fff" text-anchor="end" font-weight="600">AIN1P (AIN1+)</text>
+<circle cx="1010" cy="476" r="7" fill="#E8C26A" stroke="#1C4424" stroke-width="1.5"/>
+<text x="996" y="481" font-size="14" fill="#fff" text-anchor="end" font-weight="600">AIN1N (AIN1−)</text>
+<path d="M407,344 L753,344" fill="none" stroke="#8E44AD" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="337" font-size="13" fill="#8E44AD" text-anchor="middle" font-weight="600">A0</text>
+<path d="M407,388 L753,388" fill="none" stroke="#2980B9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="381" font-size="13" fill="#2980B9" text-anchor="middle" font-weight="600">GAIN1</text>
+<path d="M407,432 L753,432" fill="none" stroke="#16A085" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="425" font-size="13" fill="#16A085" text-anchor="middle" font-weight="600">GAIN0</text>
+<path d="M407,476 L753,476" fill="none" stroke="#D35400" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="469" font-size="13" fill="#D35400" text-anchor="middle" font-weight="600">SPEED</text>
+<path d="M407,520 L753,520" fill="none" stroke="#C0392B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="513" font-size="13" fill="#C0392B" text-anchor="middle" font-weight="600">PDWN</text>
+<path d="M407,564 L753,564" fill="none" stroke="#C9A100" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="557" font-size="13" fill="#C9A100" text-anchor="middle" font-weight="600">SCLK</text>
+<path d="M407,608 L753,608" fill="none" stroke="#27AE60" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="601" font-size="13" fill="#27AE60" text-anchor="middle" font-weight="600">DOUT</text>
+<path d="M407,652 L753,652" fill="none" stroke="#111111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="580.0" y="645" font-size="13" fill="#111111" text-anchor="middle" font-weight="600">GND</text>
+<path d="M753,804 L720,804" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720,804 L720,818" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="706" y1="818" x2="734" y2="818" stroke="#111111" stroke-width="3"/>
+<line x1="711" y1="824" x2="729" y2="824" stroke="#111111" stroke-width="3"/>
+<line x1="716" y1="830" x2="724" y2="830" stroke="#111111" stroke-width="3"/>
+<path d="M753,848 L720,848" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720,848 L720,862" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="706" y1="862" x2="734" y2="862" stroke="#111111" stroke-width="3"/>
+<line x1="711" y1="868" x2="729" y2="868" stroke="#111111" stroke-width="3"/>
+<line x1="716" y1="874" x2="724" y2="874" stroke="#111111" stroke-width="3"/>
+<path d="M163,652 L110,652 L110,904 L670,904 L670,716 L753,716" fill="none" stroke="#D62828" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M670,760 L753,760" fill="none" stroke="#D62828" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="670" cy="760" r="5" fill="#D62828"/>
+<text x="555.0" y="928" font-size="13" fill="#D62828" text-anchor="middle" font-weight="600">VCC 3.3 V to DVDD and AVDD (switched by P0.13; the firmware turns it on)</text>
+<path d="M407,300 L450,300 L450,220 L526,220" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="526" y="196" width="68" height="48" rx="7" fill="#333"/><circle cx="560" cy="220" r="13" fill="#B33"/>
+<text x="670" y="225" font-size="14" fill="#1F1713" text-anchor="start" font-weight="600">Tare button (D9 to GND)</text>
+<path d="M594,220 L630,220" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M630,220 L630,234" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="616" y1="234" x2="644" y2="234" stroke="#111111" stroke-width="3"/>
+<line x1="621" y1="240" x2="639" y2="240" stroke="#111111" stroke-width="3"/>
+<line x1="626" y1="246" x2="634" y2="246" stroke="#111111" stroke-width="3"/>
+<rect x="60" y="954" width="220" height="86" rx="9" fill="#5B6770" stroke="#333"/>
+<text x="170" y="992" font-size="16" fill="#fff" text-anchor="middle" font-weight="600">1S LiPo 3.7 V</text>
+<text x="170" y="1016" font-size="12" fill="#dde" text-anchor="middle" font-weight="400">603040 ~700 mAh (optional)</text>
+<path d="M163,784 L140,784 L140,932 L240,932 L240,954" fill="none" stroke="#D62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M163,740 L150,740 L150,944 L100,944 L100,954" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="300" y="984" font-size="13" fill="#6B5D53" text-anchor="start" font-weight="400">+ to B+ (RAW), − to GND (or the B+/B− pads on the back).</text>
+<text x="300" y="1004" font-size="13" fill="#6B5D53" text-anchor="start" font-weight="400">The board charges it over USB-C. Leave it off for the first bench test.</text>
+<rect x="1130" y="280" width="310" height="66" rx="6" fill="#C9CDD2" stroke="#7A8088" stroke-width="2"/>
+<ellipse cx="1265.0" cy="313" rx="24" ry="20" fill="#F7F3EC" stroke="#7A8088"/><ellipse cx="1305.0" cy="313" rx="24" ry="20" fill="#F7F3EC" stroke="#7A8088"/>
+<circle cx="1146" cy="313" r="6" fill="#F7F3EC" stroke="#7A8088"/>
+<circle cx="1174" cy="313" r="6" fill="#F7F3EC" stroke="#7A8088"/>
+<circle cx="1396" cy="313" r="6" fill="#F7F3EC" stroke="#7A8088"/>
+<circle cx="1424" cy="313" r="6" fill="#F7F3EC" stroke="#7A8088"/>
+<text x="1285.0" y="268" font-size="15" fill="#1F1713" text-anchor="middle" font-weight="600">2 kg load cell (wired end left)</text>
+<text x="1285.0" y="372" font-size="13" fill="#6B5D53" text-anchor="middle" font-weight="600">Red E+ · Black E− · Green A+ · White A−</text>
+<path d="M1017,344 L1060,344 L1060,292 L1130,292" fill="none" stroke="#D62828" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1017,388 L1076,388 L1076,306 L1130,306" fill="none" stroke="#111111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1017,432 L1092,432 L1092,320 L1130,320" fill="none" stroke="#2E8B57" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1017,476 L1108,476 L1108,334 L1130,334" fill="none" stroke="#D8D8D8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1017,476 L1108,476 L1108,334 L1130,334" fill="none" stroke="#999" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1036" y="512" width="410" height="425" rx="12" fill="#fff" stroke="#E2D9CB"/>
+<text x="1060" y="546" font-size="14" fill="#1F1713" text-anchor="start" font-weight="600">Before you power up</text>
+<text x="1060" y="569" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• REFP must be on E+ (AVDD), REFN on E− (GND).</text>
+<text x="1060" y="592" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  Many CJMCU-1232s tie these on the board:</text>
+<text x="1060" y="615" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  check with a multimeter.</text>
+<text x="1060" y="638" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• Weight goes down when you press? Swap</text>
+<text x="1060" y="661" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  green and white, or let `cal` learn it.</text>
+<text x="1060" y="684" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• Twist the four load cell wires together;</text>
+<text x="1060" y="707" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  keep them away from the USB cable.</text>
+<text x="1060" y="730" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• Use one ground point at the Pro Micro.</text>
+<text x="1060" y="753" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• ✕ Avoid P1.15 (D18): the borrowed Feather</text>
+<text x="1060" y="776" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  board definition drives it at boot.</text>
+<text x="1060" y="799" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">• No gain or speed jumpers: the firmware</text>
+<text x="1060" y="822" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">  drives SPEED, GAIN0/1, PDWN and A0.</text>
+<text x="1060" y="845" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400"></text>
+<text x="1060" y="868" font-size="14" fill="#1F1713" text-anchor="start" font-weight="600">First test</text>
+<text x="1060" y="891" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">USB only. Open the serial monitor at 115200,</text>
+<text x="1060" y="914" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">send `tare`, put on 100 g, send `cal 100`.</text>
+<text x="60" y="1088" font-size="18" fill="#1F1713" text-anchor="start" font-weight="600">Connection checklist</text>
+<rect x="50" y="1104" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1122" font-size="14" fill="#6B5D53" text-anchor="start" font-weight="600">Pro Micro</text>
+<text x="310" y="1122" font-size="14" fill="#6B5D53" text-anchor="start" font-weight="600">→</text>
+<text x="350" y="1122" font-size="14" fill="#6B5D53" text-anchor="start" font-weight="600">CJMCU-1232 / part</text>
+<text x="680" y="1122" font-size="14" fill="#6B5D53" text-anchor="start" font-weight="600">Wire</text>
+<text x="60" y="1148" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D8 (P1.04)</text>
+<text x="310" y="1148" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1148" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">A0</text>
+<text x="680" y="1148" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">purple</text>
+<rect x="1390" y="1134" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1156" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1174" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D7 (P0.11)</text>
+<text x="310" y="1174" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1174" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">GAIN1</text>
+<text x="680" y="1174" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">blue</text>
+<rect x="1390" y="1160" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<text x="60" y="1200" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D6 (P1.00)</text>
+<text x="310" y="1200" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1200" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">GAIN0</text>
+<text x="680" y="1200" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">teal</text>
+<rect x="1390" y="1186" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1208" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1226" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D5 (P0.24)</text>
+<text x="310" y="1226" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1226" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">SPEED</text>
+<text x="680" y="1226" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">orange</text>
+<rect x="1390" y="1212" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<text x="60" y="1252" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D4 (P0.22)</text>
+<text x="310" y="1252" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1252" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">PDWN</text>
+<text x="680" y="1252" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">red-brown</text>
+<rect x="1390" y="1238" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1260" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1278" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D3 (P0.20)</text>
+<text x="310" y="1278" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1278" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">SCLK</text>
+<text x="680" y="1278" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">yellow</text>
+<rect x="1390" y="1264" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<text x="60" y="1304" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D2 (P0.17)</text>
+<text x="310" y="1304" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1304" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">DOUT</text>
+<text x="680" y="1304" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">green</text>
+<rect x="1390" y="1290" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1312" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1330" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">GND</text>
+<text x="310" y="1330" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1330" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">GND, TEMP, CLKIN</text>
+<text x="680" y="1330" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">black</text>
+<rect x="1390" y="1316" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<text x="60" y="1356" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">VCC 3.3 V</text>
+<text x="310" y="1356" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1356" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">DVDD and AVDD</text>
+<text x="680" y="1356" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">red</text>
+<rect x="1390" y="1342" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1364" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D9 (P1.06)</text>
+<text x="310" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">tare button, other leg to GND</text>
+<text x="680" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">grey</text>
+<rect x="1390" y="1368" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<text x="60" y="1408" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">Load cell red / black</text>
+<text x="310" y="1408" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1408" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">AVDD-REFP / AGND-REFN</text>
+<text x="680" y="1408" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400"></text>
+<rect x="1390" y="1394" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+<rect x="50" y="1416" width="1380" height="26" fill="#EFE8DC"/>
+<text x="60" y="1434" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">Load cell green / white</text>
+<text x="310" y="1434" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
+<text x="350" y="1434" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">AIN1P / AIN1N</text>
+<text x="680" y="1434" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400"></text>
+<rect x="1390" y="1420" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
+</svg>

@@ -1,0 +1,299 @@
+// Host tests for lib/ScaleCore: BLE payload, UUID byte order, 24-bit decoding, tare, calibration,
+// stability and the noise meter. Run: pio test -e native
+#include <unity.h>
+#include <stdio.h>
+#include <string.h>
+#include "CremaProtocol.h"
+#include "ScaleCore.h"
+
+using namespace crema;
+
+void setUp() {}
+void tearDown() {}
+
+static void uuidStringToLE(const char* s, uint8_t out[16]) {
+    uint8_t be[16];
+    int n = 0;
+    for (const char* p = s; *p && n < 16; p++) {
+        if (*p == '-') continue;
+        unsigned v;
+        sscanf(p, "%2x", &v);
+        be[n++] = (uint8_t)v;
+        p++;
+    }
+    for (int i = 0; i < 16; i++) out[i] = be[15 - i];
+}
+
+static void test_uuid_bytes_match_strings() {
+    uint8_t le[16];
+    uuidStringToLE(CREMA_SERVICE_UUID, le);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(le, kServiceUuidLE, 16);
+    uuidStringToLE(CREMA_WEIGHT_UUID, le);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(le, kWeightUuidLE, 16);
+    uuidStringToLE(CREMA_CONTROL_UUID, le);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(le, kControlUuidLE, 16);
+}
+
+static void test_encode_matches_readme_example() {
+    uint8_t buf[WEIGHT_PAYLOAD_LEN];
+    encodeWeight(36.42f, true, buf);
+    const uint8_t expected[] = {0x3A, 0x0E, 0x00, 0x00, 0x01};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, buf, 5);
+}
+
+static void test_encode_negative() {
+    uint8_t buf[WEIGHT_PAYLOAD_LEN];
+    encodeWeight(-0.5f, false, buf);   // -50 cg
+    const uint8_t expected[] = {0xCE, 0xFF, 0xFF, 0xFF, 0x00};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, buf, 5);
+}
+
+static void test_sign_extend_24() {
+    TEST_ASSERT_EQUAL_INT32(0, signExtend24(0x000000));
+    TEST_ASSERT_EQUAL_INT32(8388607, signExtend24(0x7FFFFF));
+    TEST_ASSERT_EQUAL_INT32(-8388608, signExtend24(0x800000));
+    TEST_ASSERT_EQUAL_INT32(-1, signExtend24(0xFFFFFF));
+}
+
+static ScaleConfig cfg() {
+    ScaleConfig c;
+    c.emaAlpha = 0.5f;
+    c.defaultFactor = 1000.0f;
+    return c;
+}
+
+static void feed(ScaleCore& s, int32_t raw, int n) {
+    for (int i = 0; i < n; i++) s.onRaw(raw);
+}
+
+static void test_tare_then_weight() {
+    ScaleCore s(cfg());
+    s.requestTare();
+    TEST_ASSERT_TRUE(s.taring());
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, s.weight());
+    ScaleCore::Event e = ScaleCore::Event::None;
+    for (int i = 0; i < 16; i++) e = s.onRaw(5000);
+    TEST_ASSERT_EQUAL((int)ScaleCore::Event::Tared, (int)e);
+    TEST_ASSERT_EQUAL_INT32(5000, s.offset());
+    feed(s, 5000 + 18000, 60);          // 18 g at 1000 counts/g
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 18.0f, s.weight());
+}
+
+// Average of 10: the mean of the last 10 raw readings, so older readings drop out.
+static void test_average_of_10() {
+    ScaleCore s(cfg());
+    s.requestTare();
+    feed(s, 0, 16);
+    s.requestOutput(Output::Average10);
+    feed(s, 10000, 10);                 // 10 g x10
+    TEST_ASSERT_EQUAL((int)Output::Average10, (int)s.output());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 10.0f, s.weight());
+    feed(s, 20000, 5);                  // the spike filter delays a step by one reading: 6 x 10 g + 4 x 20 g
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 14.0f, s.weight());
+    feed(s, 20000, 6);                  // the 10 g readings have dropped out
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 20.0f, s.weight());
+}
+
+// Continuous: the mean of every reading since the mode was chosen, restarted by a tare.
+static void test_continuous_mean() {
+    ScaleCore s(cfg());
+    s.requestTare();
+    feed(s, 0, 16);
+    s.requestOutput(Output::Mean);
+    feed(s, 10000, 30);
+    feed(s, 40000, 10);                 // (31 x 10 + 9 x 40) / 40 = 16.75 g (the step is one reading late)
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 16.75f, s.weight());
+    TEST_ASSERT_EQUAL_UINT32(40, s.meanCount());
+    s.requestTare();
+    feed(s, 40000, 16);                 // tare at 40 g restarts the mean
+    TEST_ASSERT_EQUAL_UINT32(0, s.meanCount());
+    feed(s, 42000, 4);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, s.weight());
+    s.requestOutput(Output::Live);
+    feed(s, 42000, 1);
+    TEST_ASSERT_EQUAL((int)Output::Live, (int)s.output());
+}
+
+// The info payload the app parses.
+static void test_encode_info() {
+    uint8_t b[INFO_PAYLOAD_LEN];
+    encodeInfo(0, 5, 0, 535.0f, CalState::Done, 87, POWER_USB, b);
+    const uint8_t want[INFO_PAYLOAD_LEN] = {1, 0, 5, 0, 0x00, 0xC0, 0x05, 0x44, 2, 87, 1};   // 535.0f = 0x4405C000
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(want, b, INFO_PAYLOAD_LEN);
+    const uint8_t cmd[5] = {CMD_CALIBRATE, 0x10, 0x27, 0x00, 0x00};                       // 100.00 g
+    TEST_ASSERT_EQUAL_UINT32(10000, readU32LE(cmd + 1));
+}
+
+static void test_battery_percent() {
+    TEST_ASSERT_EQUAL_UINT8(BATTERY_UNKNOWN, batteryPercent(0));      // nothing on the pin
+    TEST_ASSERT_EQUAL_UINT8(BATTERY_UNKNOWN, batteryPercent(2400));
+    TEST_ASSERT_EQUAL_UINT8(0, batteryPercent(3200));
+    TEST_ASSERT_EQUAL_UINT8(20, batteryPercent(3700));
+    TEST_ASSERT_EQUAL_UINT8(52, batteryPercent(3850));                // halfway between 42 and 62
+    TEST_ASSERT_EQUAL_UINT8(100, batteryPercent(4200));
+    TEST_ASSERT_EQUAL_UINT8(100, batteryPercent(4350));                // charging, above the curve
+    uint8_t last = 0;                                                  // never goes down as the voltage rises
+    for (uint16_t mv = 3300; mv <= 4200; mv += 5) { uint8_t p = batteryPercent(mv); TEST_ASSERT_TRUE(p >= last); last = p; }
+}
+
+// Calibrating after the zero has tracked some drift measures from the tracked zero, not the tare.
+static void test_calibration_after_zero_tracking() {
+    ScaleConfig c; c.defaultFactor = 535.0f;
+    ScaleCore s(c);
+    s.requestTare(); feed(s, 0, 16);
+    for (int i = 0; i < 80 * 40; i++) {                 // drift to +0.2 g, tracked away
+        float drift = i < 1600 ? 0.2f * i / 1600 : 0.2f;
+        s.onRaw((int32_t)(drift * 535.0f));
+        if (i % 4 == 0) s.tick();
+    }
+    s.requestCalibrate(100.0f);
+    ScaleCore::Event e = ScaleCore::Event::None;
+    // True factor 500 counts/g: 100 g reads 50000 counts above the drifted zero.
+    for (int i = 0; i < 60 && e == ScaleCore::Event::None; i++) e = s.onRaw((int32_t)(0.2f * 535.0f) + 50000);
+    TEST_ASSERT_EQUAL((int)ScaleCore::Event::Calibrated, (int)e);
+    TEST_ASSERT_FLOAT_WITHIN(1.5f, 500.0f, s.factor());
+}
+
+static void test_encode_mode_bits() {
+    uint8_t b[WEIGHT_PAYLOAD_LEN];
+    encodeWeight(36.42f, true, b, 2);
+    TEST_ASSERT_EQUAL_HEX8(0x05, b[4]);  // stable + mode 2
+    encodeWeight(1.0f, false, b, 1);
+    TEST_ASSERT_EQUAL_HEX8(0x02, b[4]);
+}
+
+// Deterministic noise in [-1, 1).
+static float noise(uint32_t& st) { st = st * 1664525u + 1013904223u; return (float)(st >> 8) / 8388608.0f - 1.0f; }
+
+static ScaleConfig realistic() {        // the board's 80 SPS tuning, 535 counts/g as on the prototype
+    ScaleConfig c;
+    c.defaultFactor = 535.0f;
+    return c;
+}
+
+// A single bad reading, as interference gives, never moves the output.
+static void test_spike_is_ignored() {
+    ScaleCore s(realistic());
+    s.requestTare(); feed(s, 0, 16);
+    feed(s, 0, 40);
+    s.onRaw(-150);                      // -0.28 g, one reading
+    feed(s, 0, 2);
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, s.weight());
+}
+
+// Steady: noise of 0.06 g sd at the input (as recorded on the prototype) comes out under 0.06 g peak to peak, so
+// with the zero held by zero tracking it stays well inside the app's +-0.15 g zero hold. (Recorded before: 0.39 g.)
+static void test_steady_noise_is_smoothed() {
+    ScaleCore s(realistic());
+    s.requestTare(); feed(s, 0, 16);
+    uint32_t st = 7;
+    float lo = 1e9f, hi = -1e9f;
+    for (int i = 0; i < 1600; i++) {    // 20 s
+        s.onRaw((int32_t)(noise(st) * 0.1f * 535.0f));   // uniform +-0.1 g (sd 0.058 g)
+        if (i > 400) { float w = s.weight(); if (w < lo) lo = w; if (w > hi) hi = w; }
+    }
+    char msg[48]; snprintf(msg, sizeof msg, "p-p %.4f g", hi - lo);
+    TEST_ASSERT_TRUE_MESSAGE(hi - lo < 0.06f, msg);
+}
+
+// Moving: a 2 g/s pour is followed closely, and a placed weight settles within half a second.
+static void test_pour_is_followed() {
+    ScaleCore s(realistic());
+    s.requestTare(); feed(s, 0, 16);
+    s.setRate(80, 0.35f, 0.025f, 0.5f);
+    for (int i = 0; i < 400; i++) s.onRaw((int32_t)(2.0f * i / 80.0f * 535.0f));   // 5 s at 2 g/s
+    TEST_ASSERT_FLOAT_WITHIN(0.2f, 2.0f * 399 / 80.0f, s.weight());
+    feed(s, (int32_t)(18.0f * 535.0f), 40);                                   // a step to 18 g
+    TEST_ASSERT_FLOAT_WITHIN(0.05f, 18.0f, s.weight());
+}
+
+// Zero tracking: a slow drift of 0.2 g on an empty scale is followed, so it keeps reading about zero; a real
+// weight (above 0.5 g) is left alone.
+static void test_zero_tracking() {
+    ScaleCore s(realistic());
+    s.requestTare(); feed(s, 0, 16);
+    for (int i = 0; i < 80 * 40; i++) {                 // 40 s, drifting to +0.2 g over the first 20 s
+        float drift = i < 1600 ? 0.2f * i / 1600 : 0.2f;
+        s.onRaw((int32_t)(drift * 535.0f));
+        if (i % 4 == 0) s.tick();
+    }
+    TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, s.weight());
+    TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.2f, s.zeroTrim());
+
+    ScaleCore w(realistic());
+    w.requestTare(); feed(w, 0, 16);
+    for (int i = 0; i < 80 * 20; i++) { w.onRaw((int32_t)(5.0f * 535.0f)); if (i % 4 == 0) w.tick(); }
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 5.0f, w.weight());
+}
+
+static void test_calibration() {
+    ScaleCore s(cfg());
+    s.requestTare();
+    feed(s, -2000, 16);
+    s.requestCalibrate(100.0f);
+    ScaleCore::Event e = ScaleCore::Event::None;
+    for (int i = 0; i < 40 && e == ScaleCore::Event::None; i++) e = s.onRaw(-2000 + 107000);
+    TEST_ASSERT_EQUAL((int)ScaleCore::Event::Calibrated, (int)e);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 1070.0f, s.factor());
+    feed(s, -2000 + 107000, 10);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, s.weight());
+}
+
+static void test_calibration_without_load_fails() {
+    ScaleCore s(cfg());
+    s.requestTare();
+    feed(s, 0, 16);
+    s.requestCalibrate(100.0f);
+    ScaleCore::Event e = ScaleCore::Event::None;
+    for (int i = 0; i < 40 && e == ScaleCore::Event::None; i++) e = s.onRaw(10);
+    TEST_ASSERT_EQUAL((int)ScaleCore::Event::CalFailed, (int)e);
+    TEST_ASSERT_EQUAL_FLOAT(1000.0f, s.factor());
+}
+
+static void test_stability() {
+    ScaleCore s(cfg());
+    for (int i = 0; i < kStableWindow; i++) { feed(s, 0, 4); s.tick(); }
+    TEST_ASSERT_TRUE(s.stable());
+    // A pour: the reading climbs 1 g per tick.
+    for (int i = 0; i < kStableWindow; i++) { feed(s, (i + 1) * 1000, 20); s.tick(); }
+    TEST_ASSERT_FALSE(s.stable());
+    s.requestTare();
+    TEST_ASSERT_FALSE(s.stable());
+}
+
+static void test_noise_meter() {
+    ScaleCore s(cfg());
+    s.requestNoise(4);
+    ScaleCore::Event e = ScaleCore::Event::None;
+    const int32_t raws[] = {-100, 100, -100, 100};   // +-0.1 g
+    for (int32_t r : raws) e = s.onRaw(r);
+    TEST_ASSERT_EQUAL((int)ScaleCore::Event::NoiseDone, (int)e);
+    TEST_ASSERT_EQUAL(4, s.noise().n);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.2f, s.noise().ppG);
+    TEST_ASSERT_FLOAT_WITHIN(1e-3f, 0.11547f, s.noise().sdG);   // sample sd
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, s.noise().meanG);
+}
+
+int main() {
+    UNITY_BEGIN();
+    RUN_TEST(test_uuid_bytes_match_strings);
+    RUN_TEST(test_encode_matches_readme_example);
+    RUN_TEST(test_encode_negative);
+    RUN_TEST(test_sign_extend_24);
+    RUN_TEST(test_tare_then_weight);
+    RUN_TEST(test_average_of_10);
+    RUN_TEST(test_continuous_mean);
+    RUN_TEST(test_encode_mode_bits);
+    RUN_TEST(test_spike_is_ignored);
+    RUN_TEST(test_steady_noise_is_smoothed);
+    RUN_TEST(test_pour_is_followed);
+    RUN_TEST(test_zero_tracking);
+    RUN_TEST(test_encode_info);
+    RUN_TEST(test_calibration_after_zero_tracking);
+    RUN_TEST(test_calibration);
+    RUN_TEST(test_calibration_without_load_fails);
+    RUN_TEST(test_stability);
+    RUN_TEST(test_noise_meter);
+    RUN_TEST(test_battery_percent);
+    return UNITY_END();
+}

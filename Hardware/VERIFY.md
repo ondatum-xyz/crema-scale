@@ -1,0 +1,41 @@
+# To check on a physical print
+
+CAD proves that parts fit each other at nominal size. It doesn't prove anything below. **None of it has been tested on rev B.**
+
+## Measure before printing
+
+- [ ] Load cell: 58 × 12.7 × 12.7 mm; holes 4.5 and 12 mm from the ends; M4 at **both** ends
+- [ ] Gauge potting no more than 1.9 mm proud, and inside x = −12 … +9 mm from the middle
+- [ ] Microcontroller 33 × 18 × 1.0 mm; USB-C overhangs its end by about 1 mm; underside clear 4 mm either side of the centre line
+- [ ] Header plastic 2.5 mm; ADC board 1.6 mm thick (both assumed)
+
+## Print and fit
+
+- [ ] Every coupon feature
+- [ ] Bridges over the USB opening and the screw recesses are flat enough for heads to seat
+- [ ] Inserts stay put when a stop is pressed hard. The floor under the cell's stop is only 0.8 mm
+- [ ] Tray face plate sits flush in the wall; two screws hold it against pushing and pulling a USB cable
+- [ ] Tare cap moves freely, clicks, and doesn't rattle or stick when wet
+- [ ] Magnets hold the platter when the scale is picked up by it, and let go without straining the cell
+
+## Weighing
+
+- [ ] **Corner test:** the same 200 g at the centre and near all four corners. Aim for under 0.2 g difference
+- [ ] **USB-edge test:** 500 g at the left edge. This is what the carrier is meant to fix
+- [ ] Noise: `noise 800`. The rev A prototype measured about 0.017 g sd filtered at rest; rev B should be compared with that, not assumed equal
+- [ ] Linearity with at least three weights; return to zero after each
+- [ ] Creep: 300 g for 10 minutes with `log`. Repeat a week later, since PETG settles under screws
+- [ ] Heat: a cup of hot water for 5 minutes, then remove it and watch the zero
+
+## Overload and load path
+
+- [ ] Real deflection at 2.5 kg. If it is over about 0.8 mm, raise `stop_gap`
+- [ ] Carrier stiffness. Calculated about 0.4 mm of sag at its far edge per kg placed there, for solid PETG at 1.8 GPa, ignoring the platter
+- [ ] After pressing hard on each corner, the zero returns
+
+## Not covered at all
+
+- Battery operation, charging and heat in the closed case
+- Splash resistance: nothing has been wetted. No IP rating is claimed
+- Bluetooth range in the case. The board's antenna may sit under the ADC board, depending on the clone
+- Drop, dishwasher, and food-contact safety. PETG prints have gaps that hold dirt; use a cup

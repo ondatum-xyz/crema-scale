@@ -1,0 +1,3964 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "P",
+    "expression": "100 mm",
+    "unit": "mm",
+    "comment": "platter outer size"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "R_plat",
+    "expression": "10 mm",
+    "unit": "mm",
+    "comment": "platter corner radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "skirt_t",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "skirt thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gap_r",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "radial gap, skirt to base wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "B",
+    "expression": "P - 2*(skirt_t + gap_r)",
+    "unit": "mm",
+    "comment": "base outer size"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "base wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "floor_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "base floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "plat_t",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "platter plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "vgap",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "wall top to platter underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "skirt_ovl",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "skirt overlap below the wall top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stop_gap",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "printed gap at the overload stops"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "beam_L",
+    "expression": "58 mm",
+    "unit": "mm",
+    "comment": "load cell length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "beam_W",
+    "expression": "12.7 mm",
+    "unit": "mm",
+    "comment": "load cell width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "beam_H",
+    "expression": "12.7 mm",
+    "unit": "mm",
+    "comment": "load cell height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hole_a",
+    "expression": "4.5 mm",
+    "unit": "mm",
+    "comment": "outer hole centre from the cell end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hole_b",
+    "expression": "12 mm",
+    "unit": "mm",
+    "comment": "inner hole centre from the cell end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cell_tol",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "extra slot length each way for hole-position variation between cells"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shcs_head_d",
+    "expression": "7 mm",
+    "unit": "mm",
+    "comment": "M4 socket head diameter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shcs_head_h",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "M4 socket head height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "shcs_L",
+    "expression": "10 mm",
+    "unit": "mm",
+    "comment": "M4 screw length (reference model)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_clear",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "clearance round and above a head"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "m4_clear",
+    "expression": "4.5 mm",
+    "unit": "mm",
+    "comment": "M4 clearance hole"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "head_seat",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "plastic between a head and the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_wall",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "wall outside a counterbore"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_d",
+    "expression": "shcs_head_d + 2*cbore_clear",
+    "unit": "mm",
+    "comment": "counterbore, across flats"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_x",
+    "expression": "cbore_d/2 + cell_tol",
+    "unit": "mm",
+    "comment": "counterbore half length along the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_h",
+    "expression": "shcs_head_h + cbore_clear",
+    "unit": "mm",
+    "comment": "counterbore depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "end_ext",
+    "expression": "max(0, cbore_x + cbore_wall - hole_a)",
+    "unit": "mm",
+    "comment": "pedestal and carrier run-out past the cell ends"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ped_h",
+    "expression": "max(3, cbore_h + head_seat - floor_t)",
+    "unit": "mm",
+    "comment": "pedestal height above the floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clamp_fix",
+    "expression": "15 mm",
+    "unit": "mm",
+    "comment": "pedestal length on the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clamp_L",
+    "expression": "hole_b + cbore_x + cbore_wall",
+    "unit": "mm",
+    "comment": "carrier clamp length on the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_h",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "platter slot depth over the carrier rib"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_clr",
+    "expression": "0.2 mm",
+    "unit": "mm",
+    "comment": "rib to slot floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_t",
+    "expression": "max(4, cbore_h + head_seat - (rib_h - rib_clr))",
+    "unit": "mm",
+    "comment": "carrier plate thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_half",
+    "expression": "beam_L/2 + end_ext",
+    "unit": "mm",
+    "comment": "half size of the square carrier"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "car_slot",
+    "expression": "beam_W/2 + 1.75",
+    "unit": "mm",
+    "comment": "half width of the carrier's slot over the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fit",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "locating clearance, platter to carrier"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "frame_t",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "platter locating frame thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "frame_h",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "platter locating frame depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "beam_z0",
+    "expression": "floor_t + ped_h",
+    "unit": "mm",
+    "comment": "cell underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "beam_z1",
+    "expression": "beam_z0 + beam_H",
+    "unit": "mm",
+    "comment": "cell top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "plat_z0",
+    "expression": "beam_z1 + car_t",
+    "unit": "mm",
+    "comment": "platter underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "plat_z1",
+    "expression": "plat_z0 + plat_t",
+    "unit": "mm",
+    "comment": "platter top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall_z",
+    "expression": "plat_z0 - vgap",
+    "unit": "mm",
+    "comment": "base wall top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "skirt_z",
+    "expression": "wall_z - skirt_ovl",
+    "unit": "mm",
+    "comment": "skirt lower lip"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "post_z",
+    "expression": "plat_z0 - stop_gap",
+    "unit": "mm",
+    "comment": "corner stop post top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bstop_z",
+    "expression": "beam_z0 - stop_gap",
+    "unit": "mm",
+    "comment": "beam stop boss top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "post_xy",
+    "expression": "38 mm",
+    "unit": "mm",
+    "comment": "corner stop posts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "post_d",
+    "expression": "8 mm",
+    "unit": "mm",
+    "comment": "corner stop post diameter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "insert_d",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "M3 heat-set insert hole (2.7 to self-tap instead)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "insert_h",
+    "expression": "4.5 mm",
+    "unit": "mm",
+    "comment": "insert hole depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "key_d",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "hex key hole, across flats"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bstop_x",
+    "expression": "(beam_L/2 - hole_a + beam_L/2 - hole_b)/2",
+    "unit": "mm",
+    "comment": "beam stop position"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mag_d",
+    "expression": "4.2 mm",
+    "unit": "mm",
+    "comment": "magnet pocket diameter (4 x 1.5 magnets)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mag_h",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "magnet pocket depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mag_xy",
+    "expression": "25 mm",
+    "unit": "mm",
+    "comment": "magnet positions"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "brd_y",
+    "expression": "23 mm",
+    "unit": "mm",
+    "comment": "board stack centre line"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tray_z",
+    "expression": "6 mm",
+    "unit": "mm",
+    "comment": "tray underside (boss tops, window sill)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tray_t",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "tray plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rail_h",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "rails: room for solder joints under the board"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pm_L",
+    "expression": "33 mm",
+    "unit": "mm",
+    "comment": "MCU board length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pm_W",
+    "expression": "18 mm",
+    "unit": "mm",
+    "comment": "MCU board width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pm_pcb_t",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "MCU board thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hdr_h",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "header plastic between the boards"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ads_L",
+    "expression": "23.5 mm",
+    "unit": "mm",
+    "comment": "ADC board length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ads_W",
+    "expression": "18.5 mm",
+    "unit": "mm",
+    "comment": "ADC board width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ads_over",
+    "expression": "0.34 mm",
+    "unit": "mm",
+    "comment": "ADC board overhang past the MCU board's far end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pcb_t",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "ADC board thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pin_proud",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "pins left above the ADC board"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "board_clr",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "board to tray clearance"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_over",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "USB-C shell overhang past the board end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_c",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "USB-C centre above the board's top face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_w",
+    "expression": "12.5 mm",
+    "unit": "mm",
+    "comment": "USB-C opening width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_h",
+    "expression": "7 mm",
+    "unit": "mm",
+    "comment": "USB-C opening height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "win_w",
+    "expression": "17 mm",
+    "unit": "mm",
+    "comment": "base window width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "win_clr",
+    "expression": "0.2 mm",
+    "unit": "mm",
+    "comment": "face plate to window clearance, each side"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_t",
+    "expression": "1.2 mm",
+    "unit": "mm",
+    "comment": "face plate flange thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_ovl",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "flange overlap behind the wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_clr",
+    "expression": "0.15 mm",
+    "unit": "mm",
+    "comment": "flange to wall, flange to board"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "m3_clear",
+    "expression": "3.4 mm",
+    "unit": "mm",
+    "comment": "M3 clearance hole"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "boss_d",
+    "expression": "7 mm",
+    "unit": "mm",
+    "comment": "tray screw boss"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pm_z",
+    "expression": "tray_z + tray_t + rail_h",
+    "unit": "mm",
+    "comment": "MCU board underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ads_z",
+    "expression": "pm_z + pm_pcb_t + hdr_h",
+    "unit": "mm",
+    "comment": "ADC board underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stack_z",
+    "expression": "ads_z + pcb_t + pin_proud",
+    "unit": "mm",
+    "comment": "stack top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_z",
+    "expression": "pm_z + pm_pcb_t + usb_c",
+    "unit": "mm",
+    "comment": "USB-C centre height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "brd_x0",
+    "expression": "-B/2 + wall + 2*fl_clr + fl_t",
+    "unit": "mm",
+    "comment": "MCU board, USB end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "brd_x1",
+    "expression": "brd_x0 + pm_L",
+    "unit": "mm",
+    "comment": "MCU board, far end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ads_x1",
+    "expression": "brd_x1 + ads_over",
+    "unit": "mm",
+    "comment": "ADC board, far end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_L",
+    "expression": "40 mm",
+    "unit": "mm",
+    "comment": "LiPo length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_W",
+    "expression": "30 mm",
+    "unit": "mm",
+    "comment": "LiPo width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_T",
+    "expression": "6 mm",
+    "unit": "mm",
+    "comment": "LiPo thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_x",
+    "expression": "-11.5 mm",
+    "unit": "mm",
+    "comment": "LiPo centre x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_y",
+    "expression": "-25.5 mm",
+    "unit": "mm",
+    "comment": "LiPo centre y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "btn_x",
+    "expression": "24 mm",
+    "unit": "mm",
+    "comment": "tare button x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "btn_z",
+    "expression": "10 mm",
+    "unit": "mm",
+    "comment": "tare button z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "btn_h",
+    "expression": "5 mm",
+    "unit": "mm",
+    "comment": "tact switch total height, legs excluded"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "btn_body",
+    "expression": "6 mm",
+    "unit": "mm",
+    "comment": "tact switch body, square"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cap_d",
+    "expression": "8.4 mm",
+    "unit": "mm",
+    "comment": "tare cap diameter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cap_clr",
+    "expression": "0.25 mm",
+    "unit": "mm",
+    "comment": "cap to hole, radial"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cap_cone",
+    "expression": "1.3 mm",
+    "unit": "mm",
+    "comment": "45 degree cone that keeps the cap captive"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cap_proud",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "cap proud of the wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "btn_depth",
+    "expression": "8 mm",
+    "unit": "mm",
+    "comment": "wall inner face to switch back"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "feet_xy",
+    "expression": "32 mm",
+    "unit": "mm",
+    "comment": "feet positions"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "feet_d",
+    "expression": "10.5 mm",
+    "unit": "mm",
+    "comment": "feet pocket diameter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "feet_dp",
+    "expression": "0.5 mm",
+    "unit": "mm",
+    "comment": "feet pocket depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tb_ax",
+    "expression": "brd_x0 + 5",
+    "unit": "mm",
+    "comment": "tray boss A x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tb_ay",
+    "expression": "10 mm",
+    "unit": "mm",
+    "comment": "tray boss A y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "tb_bx",
+    "expression": "ads_x1 + board_clr + 1.5 + 3.9",
+    "unit": "mm",
+    "comment": "tray boss B x"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2",
+     "-B/2",
+     "0"
+    ],
+    "length": "(B/2) - (-B/2)",
+    "width": "(B/2) - (-B/2)",
+    "height": "(wall_z) - (0)",
+    "operation": "new",
+    "name": "BaseBlock",
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      46,
+      46,
+      10
+     ],
+     [
+      46,
+      -46,
+      10
+     ],
+     [
+      -46,
+      46,
+      10
+     ],
+     [
+      -46,
+      -46,
+      10
+     ]
+    ],
+    "radius": "R_plat - skirt_t - gap_r",
+    "body": "Base",
+    "name": "BaseCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall)",
+     "-(B/2 - wall)",
+     "floor_t"
+    ],
+    "length": "(B/2 - wall) - (-(B/2 - wall))",
+    "width": "(B/2 - wall) - (-(B/2 - wall))",
+    "height": "(wall_z + 5) - (floor_t)",
+    "operation": "new",
+    "name": "BasePocketTool",
+    "body_name": "PocketTool"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      43.5,
+      43.5,
+      10
+     ],
+     [
+      43.5,
+      -43.5,
+      10
+     ],
+     [
+      -43.5,
+      43.5,
+      10
+     ],
+     [
+      -43.5,
+      -43.5,
+      10
+     ]
+    ],
+    "radius": "R_plat - skirt_t - gap_r - wall",
+    "body": "PocketTool",
+    "name": "BasePocketCorners"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Base",
+    "tools": [
+     "PocketTool"
+    ],
+    "operation": "cut",
+    "name": "BasePocket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(beam_L/2 + end_ext)",
+     "-10",
+     "floor_t - 0.5"
+    ],
+    "length": "(-(beam_L/2) + clamp_fix) - (-(beam_L/2 + end_ext))",
+    "width": "(10) - (-10)",
+    "height": "(beam_z0) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "Pedestal",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "FixCboreOuterSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-(beam_L/2) + hole_a)+cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_a)+cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_a)",
+      "(0)+(((cbore_d)/2)*1.1547)"
+     ],
+     [
+      "(-(beam_L/2) + hole_a)-cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_a)-cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_a)",
+      "(0)-(((cbore_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(cbore_h) - (-1)",
+    "operation": "cut",
+    "name": "FixCboreOuter",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(-(beam_L/2) + hole_a)-cell_tol",
+     "(0)-m4_clear/2",
+     "cbore_h - 0.5"
+    ],
+    "length": "((-(beam_L/2) + hole_a)+cell_tol) - ((-(beam_L/2) + hole_a)-cell_tol)",
+    "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "operation": "cut",
+    "name": "FixHoleOuterMid",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "FixHoleOuterA",
+    "base": [
+     "(-(beam_L/2) + hole_a)-cell_tol",
+     "0",
+     "cbore_h - 0.5"
+    ],
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "FixHoleOuterB",
+    "base": [
+     "(-(beam_L/2) + hole_a)+cell_tol",
+     "0",
+     "cbore_h - 0.5"
+    ],
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "FixCboreInnerSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-(beam_L/2) + hole_b)+cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_b)+cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_b)",
+      "(0)+(((cbore_d)/2)*1.1547)"
+     ],
+     [
+      "(-(beam_L/2) + hole_b)-cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_b)-cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(-(beam_L/2) + hole_b)",
+      "(0)-(((cbore_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(cbore_h) - (-1)",
+    "operation": "cut",
+    "name": "FixCboreInner",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(-(beam_L/2) + hole_b)-cell_tol",
+     "(0)-m4_clear/2",
+     "cbore_h - 0.5"
+    ],
+    "length": "((-(beam_L/2) + hole_b)+cell_tol) - ((-(beam_L/2) + hole_b)-cell_tol)",
+    "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "operation": "cut",
+    "name": "FixHoleInnerMid",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "FixHoleInnerA",
+    "base": [
+     "(-(beam_L/2) + hole_b)-cell_tol",
+     "0",
+     "cbore_h - 0.5"
+    ],
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "FixHoleInnerB",
+    "base": [
+     "(-(beam_L/2) + hole_b)+cell_tol",
+     "0",
+     "cbore_h - 0.5"
+    ],
+    "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "post_d",
+    "operation": "join",
+    "name": "Post1",
+    "base": [
+     "1*post_xy",
+     "1*post_xy",
+     "floor_t - 0.5"
+    ],
+    "height": "(post_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy - post_d/2",
+     "post_xy",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (post_xy - post_d/2)",
+    "width": "(B/2 - wall + 0.3) - (post_xy)",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb1A",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy",
+     "post_xy - post_d/2",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (post_xy)",
+    "width": "(B/2 - wall + 0.3) - (post_xy - post_d/2)",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb1B",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "PostInsert1",
+    "base": [
+     "1*post_xy",
+     "1*post_xy",
+     "post_z - insert_h"
+    ],
+    "height": "(post_z + 1) - (post_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "PostKey1Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(1*post_xy)+(key_d/2)",
+      "(1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)+(key_d/2)",
+      "(1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)",
+      "(1*post_xy)+(((key_d)/2)*1.1547)"
+     ],
+     [
+      "(1*post_xy)-(key_d/2)",
+      "(1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)-(key_d/2)",
+      "(1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)",
+      "(1*post_xy)-(((key_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(post_z - insert_h + 0.5) - (-1)",
+    "operation": "cut",
+    "name": "PostKey1",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "post_d",
+    "operation": "join",
+    "name": "Post2",
+    "base": [
+     "-1*post_xy",
+     "1*post_xy",
+     "floor_t - 0.5"
+    ],
+    "height": "(post_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "post_xy",
+     "floor_t - 0.5"
+    ],
+    "length": "(-(post_xy - post_d/2)) - (-(B/2 - wall + 0.3))",
+    "width": "(B/2 - wall + 0.3) - (post_xy)",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb2A",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "post_xy - post_d/2",
+     "floor_t - 0.5"
+    ],
+    "length": "(-post_xy) - (-(B/2 - wall + 0.3))",
+    "width": "(B/2 - wall + 0.3) - (post_xy - post_d/2)",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb2B",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "PostInsert2",
+    "base": [
+     "-1*post_xy",
+     "1*post_xy",
+     "post_z - insert_h"
+    ],
+    "height": "(post_z + 1) - (post_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "PostKey2Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-1*post_xy)+(key_d/2)",
+      "(1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)+(key_d/2)",
+      "(1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)",
+      "(1*post_xy)+(((key_d)/2)*1.1547)"
+     ],
+     [
+      "(-1*post_xy)-(key_d/2)",
+      "(1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)-(key_d/2)",
+      "(1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)",
+      "(1*post_xy)-(((key_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(post_z - insert_h + 0.5) - (-1)",
+    "operation": "cut",
+    "name": "PostKey2",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "post_d",
+    "operation": "join",
+    "name": "Post3",
+    "base": [
+     "-1*post_xy",
+     "-1*post_xy",
+     "floor_t - 0.5"
+    ],
+    "height": "(post_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "-(B/2 - wall + 0.3)",
+     "floor_t - 0.5"
+    ],
+    "length": "(-(post_xy - post_d/2)) - (-(B/2 - wall + 0.3))",
+    "width": "(-post_xy) - (-(B/2 - wall + 0.3))",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb3A",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "-(B/2 - wall + 0.3)",
+     "floor_t - 0.5"
+    ],
+    "length": "(-post_xy) - (-(B/2 - wall + 0.3))",
+    "width": "(-(post_xy - post_d/2)) - (-(B/2 - wall + 0.3))",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb3B",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "PostInsert3",
+    "base": [
+     "-1*post_xy",
+     "-1*post_xy",
+     "post_z - insert_h"
+    ],
+    "height": "(post_z + 1) - (post_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "PostKey3Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-1*post_xy)+(key_d/2)",
+      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)+(key_d/2)",
+      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)",
+      "(-1*post_xy)+(((key_d)/2)*1.1547)"
+     ],
+     [
+      "(-1*post_xy)-(key_d/2)",
+      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)-(key_d/2)",
+      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(-1*post_xy)",
+      "(-1*post_xy)-(((key_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(post_z - insert_h + 0.5) - (-1)",
+    "operation": "cut",
+    "name": "PostKey3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "post_d",
+    "operation": "join",
+    "name": "Post4",
+    "base": [
+     "1*post_xy",
+     "-1*post_xy",
+     "floor_t - 0.5"
+    ],
+    "height": "(post_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy - post_d/2",
+     "-(B/2 - wall + 0.3)",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (post_xy - post_d/2)",
+    "width": "(-post_xy) - (-(B/2 - wall + 0.3))",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb4A",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy",
+     "-(B/2 - wall + 0.3)",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (post_xy)",
+    "width": "(-(post_xy - post_d/2)) - (-(B/2 - wall + 0.3))",
+    "height": "(wall_z) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PostWeb4B",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "PostInsert4",
+    "base": [
+     "1*post_xy",
+     "-1*post_xy",
+     "post_z - insert_h"
+    ],
+    "height": "(post_z + 1) - (post_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "PostKey4Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(1*post_xy)+(key_d/2)",
+      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)+(key_d/2)",
+      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)",
+      "(-1*post_xy)+(((key_d)/2)*1.1547)"
+     ],
+     [
+      "(1*post_xy)-(key_d/2)",
+      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)-(key_d/2)",
+      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(1*post_xy)",
+      "(-1*post_xy)-(((key_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(post_z - insert_h + 0.5) - (-1)",
+    "operation": "cut",
+    "name": "PostKey4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "9",
+    "operation": "join",
+    "name": "BeamStop",
+    "base": [
+     "bstop_x",
+     "0",
+     "floor_t - 0.5"
+    ],
+    "height": "(bstop_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "BeamStopInsert",
+    "base": [
+     "bstop_x",
+     "0",
+     "bstop_z - insert_h"
+    ],
+    "height": "(bstop_z + 1) - (bstop_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-1",
+    "name": "BeamStopKeySk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(bstop_x)+(key_d/2)",
+      "(0)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(bstop_x)+(key_d/2)",
+      "(0)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(bstop_x)",
+      "(0)+(((key_d)/2)*1.1547)"
+     ],
+     [
+      "(bstop_x)-(key_d/2)",
+      "(0)+(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(bstop_x)-(key_d/2)",
+      "(0)-(((key_d)/2)*0.57735)"
+     ],
+     [
+      "(bstop_x)",
+      "(0)-(((key_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(bstop_z - insert_h + 0.2) - (-1)",
+    "operation": "cut",
+    "name": "BeamStopKey",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 - 1",
+     "brd_y - win_w/2",
+     "tray_z"
+    ],
+    "length": "(-B/2 + wall + 0.5) - (-B/2 - 1)",
+    "width": "(brd_y + win_w/2) - (brd_y - win_w/2)",
+    "height": "(wall_z + 1) - (tray_z)",
+    "operation": "cut",
+    "name": "TrayWindow",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "boss_d",
+    "operation": "join",
+    "name": "TrayBossA",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "floor_t - 0.5"
+    ],
+    "height": "(tray_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "TrayInsertA",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z - insert_h"
+    ],
+    "height": "(tray_z + 1) - (tray_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "boss_d",
+    "operation": "join",
+    "name": "TrayBossB",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "floor_t - 0.5"
+    ],
+    "height": "(tray_z) - (floor_t - 0.5)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "TrayInsertB",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z - insert_h"
+    ],
+    "height": "(tray_z + 1) - (tray_z - insert_h)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x - bat_L/2 - 0.5 - 1.5",
+     "bat_y + bat_W/2 + 0.5",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + bat_L/2 + 0.5) - (bat_x - bat_L/2 - 0.5 - 1.5)",
+    "width": "(bat_y + bat_W/2 + 0.5 + 1.5) - (bat_y + bat_W/2 + 0.5)",
+    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatRibN",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x + bat_L/2 + 0.5",
+     "bat_y - bat_W/2 - 0.5 + 8",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + bat_L/2 + 0.5 + 1.5) - (bat_x + bat_L/2 + 0.5)",
+    "width": "(bat_y + bat_W/2 + 0.5 + 1.5) - (bat_y - bat_W/2 - 0.5 + 8)",
+    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatRibE",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x - bat_L/2 - 0.5 - 1.5",
+     "bat_y - bat_W/2 - 0.5 + 8",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x - bat_L/2 - 0.5) - (bat_x - bat_L/2 - 0.5 - 1.5)",
+    "width": "(bat_y + bat_W/2 + 0.5 + 1.5) - (bat_y - bat_W/2 - 0.5 + 8)",
+    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatRibW",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-39.5",
+     "-4",
+     "floor_t - 0.5"
+    ],
+    "length": "(-34.5) - (-39.5)",
+    "width": "(4) - (-4)",
+    "height": "(floor_t + 4.5) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "TieAnchor",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-41",
+     "-1.75",
+     "floor_t + 1"
+    ],
+    "length": "(-33) - (-41)",
+    "width": "(1.75) - (-1.75)",
+    "height": "(floor_t + 3) - (floor_t + 1)",
+    "operation": "cut",
+    "name": "TieTunnel",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cap_d + 2*cap_clr",
+    "operation": "cut",
+    "name": "CapHole",
+    "base": [
+     "btn_x",
+     "-B/2 - 1",
+     "btn_z"
+    ],
+    "height": "wall + 2",
+    "axis": "Y",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "btn_x",
+     "-(B/2 - wall) - cap_cone",
+     "btn_z"
+    ],
+    "axis": "Y",
+    "radius": "cap_d/2 + cap_clr",
+    "top_radius": "cap_d/2 + cap_clr + cap_cone + 0.01",
+    "height": "cap_cone + 0.01",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "CapSeat"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - btn_body/2 - 2.4",
+     "-(B/2 - wall) + btn_depth - 3.4",
+     "floor_t - 0.5"
+    ],
+    "length": "(btn_x - btn_body/2 - 0.8) - (btn_x - btn_body/2 - 2.4)",
+    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth - 3.4)",
+    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "SwCheekL",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + btn_body/2 + 0.8",
+     "-(B/2 - wall) + btn_depth - 3.4",
+     "floor_t - 0.5"
+    ],
+    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x + btn_body/2 + 0.8)",
+    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth - 3.4)",
+    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "SwCheekR",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - 2",
+     "-(B/2 - wall) + btn_depth",
+     "floor_t - 0.5"
+    ],
+    "length": "(btn_x + 2) - (btn_x - 2)",
+    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth)",
+    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "SwBack",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - btn_body/2 - 2.4",
+     "-(B/2 - wall) + btn_depth",
+     "floor_t - 0.5"
+    ],
+    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x - btn_body/2 - 2.4)",
+    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth)",
+    "height": "(btn_z - btn_body/2 - 1.5) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "SwBackFoot",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - btn_body/2 - 2.4",
+     "-(B/2 - wall) + btn_depth - 3.4",
+     "floor_t - 0.5"
+    ],
+    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x - btn_body/2 - 2.4)",
+    "width": "(-(B/2 - wall) + btn_depth + 1) - (-(B/2 - wall) + btn_depth - 3.4)",
+    "height": "(btn_z - btn_body/2) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "SwSill",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "feet_d",
+    "operation": "cut",
+    "name": "FootPocket1",
+    "base": [
+     "1*feet_xy",
+     "1*feet_xy",
+     "-1"
+    ],
+    "height": "(feet_dp) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "feet_d",
+    "operation": "cut",
+    "name": "FootPocket2",
+    "base": [
+     "-1*feet_xy",
+     "1*feet_xy",
+     "-1"
+    ],
+    "height": "(feet_dp) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "feet_d",
+    "operation": "cut",
+    "name": "FootPocket3",
+    "base": [
+     "-1*feet_xy",
+     "-1*feet_xy",
+     "-1"
+    ],
+    "height": "(feet_dp) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "feet_d",
+    "operation": "cut",
+    "name": "FootPocket4",
+    "base": [
+     "1*feet_xy",
+     "-1*feet_xy",
+     "-1"
+    ],
+    "height": "(feet_dp) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 + wall + fl_clr",
+     "brd_y - (win_w/2 + fl_ovl)",
+     "tray_z"
+    ],
+    "length": "(ads_x1 + board_clr + 1.5) - (-B/2 + wall + fl_clr)",
+    "width": "(brd_y + (win_w/2 + fl_ovl)) - (brd_y - (win_w/2 + fl_ovl))",
+    "height": "(tray_z + tray_t) - (tray_z)",
+    "operation": "new",
+    "name": "TrayPlate",
+    "body_name": "Tray"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 + wall + fl_clr",
+     "brd_y - (win_w/2 + fl_ovl)",
+     "tray_z"
+    ],
+    "length": "(-B/2 + wall + fl_clr + fl_t) - (-B/2 + wall + fl_clr)",
+    "width": "(brd_y + (win_w/2 + fl_ovl)) - (brd_y - (win_w/2 + fl_ovl))",
+    "height": "(wall_z - 0.2) - (tray_z)",
+    "operation": "join",
+    "name": "TrayFlange",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2",
+     "brd_y - (win_w/2 - win_clr)",
+     "tray_z"
+    ],
+    "length": "(-B/2 + wall + fl_clr + 0.5) - (-B/2)",
+    "width": "(brd_y + (win_w/2 - win_clr)) - (brd_y - (win_w/2 - win_clr))",
+    "height": "(wall_z - 0.2) - (tray_z)",
+    "operation": "join",
+    "name": "TrayFace",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "tb_ax - boss_d/2",
+     "tb_ay - boss_d/2",
+     "tray_z"
+    ],
+    "length": "(tb_ax + boss_d/2) - (tb_ax - boss_d/2)",
+    "width": "(brd_y - (win_w/2 + fl_ovl) + 1) - (tb_ay - boss_d/2)",
+    "height": "(tray_z + tray_t) - (tray_z)",
+    "operation": "join",
+    "name": "TrayEarA",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "ads_x1",
+     "brd_y - boss_d/2",
+     "tray_z"
+    ],
+    "length": "(tb_bx + boss_d/2) - (ads_x1)",
+    "width": "(brd_y + boss_d/2) - (brd_y - boss_d/2)",
+    "height": "(tray_z + tray_t) - (tray_z)",
+    "operation": "join",
+    "name": "TrayEarB",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "operation": "cut",
+    "name": "TrayHoleA",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z - 1"
+    ],
+    "height": "(tray_z + tray_t + 1) - (tray_z - 1)",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "operation": "cut",
+    "name": "TrayHoleB",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z - 1"
+    ],
+    "height": "(tray_z + tray_t + 1) - (tray_z - 1)",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 + wall + fl_clr + fl_t - 0.5",
+     "brd_y - 4 - 1",
+     "tray_z + tray_t - 0.5"
+    ],
+    "length": "(brd_x1) - (-B/2 + wall + fl_clr + fl_t - 0.5)",
+    "width": "(brd_y - 4 + 1) - (brd_y - 4 - 1)",
+    "height": "(pm_z) - (tray_z + tray_t - 0.5)",
+    "operation": "join",
+    "name": "RailS",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 + wall + fl_clr + fl_t - 0.5",
+     "brd_y + 4 - 1",
+     "tray_z + tray_t - 0.5"
+    ],
+    "length": "(brd_x1) - (-B/2 + wall + fl_clr + fl_t - 0.5)",
+    "width": "(brd_y + 4 + 1) - (brd_y + 4 - 1)",
+    "height": "(pm_z) - (tray_z + tray_t - 0.5)",
+    "operation": "join",
+    "name": "RailN",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 9",
+     "brd_y - pm_W/2 - board_clr - 1.5",
+     "tray_z"
+    ],
+    "length": "(brd_x1 - 1) - (brd_x0 + 9)",
+    "width": "(brd_y - pm_W/2 - board_clr) - (brd_y - pm_W/2 - board_clr - 1.5)",
+    "height": "(ads_z - 0.5) - (tray_z)",
+    "operation": "join",
+    "name": "SideS",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 9",
+     "brd_y + pm_W/2 + board_clr",
+     "tray_z"
+    ],
+    "length": "(brd_x1 - 1) - (brd_x0 + 9)",
+    "width": "(brd_y + pm_W/2 + board_clr + 1.5) - (brd_y + pm_W/2 + board_clr)",
+    "height": "(ads_z - 0.5) - (tray_z)",
+    "operation": "join",
+    "name": "SideN",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "ads_x1 + board_clr",
+     "brd_y - 6",
+     "tray_z"
+    ],
+    "length": "(ads_x1 + board_clr + 1.5) - (ads_x1 + board_clr)",
+    "width": "(brd_y + 6) - (brd_y - 6)",
+    "height": "(ads_z + pcb_t) - (tray_z)",
+    "operation": "join",
+    "name": "EndStop",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x1 + 0.1",
+     "brd_y - 6",
+     "tray_z"
+    ],
+    "length": "(ads_x1 + board_clr + 0.5) - (brd_x1 + 0.1)",
+    "width": "(brd_y + 6) - (brd_y - 6)",
+    "height": "(ads_z - 0.5) - (tray_z)",
+    "operation": "join",
+    "name": "EndStopMcu",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-B/2 - 1",
+     "brd_y - usb_w/2",
+     "usb_z - usb_h/2"
+    ],
+    "length": "(-B/2 + wall + fl_clr + fl_t + 0.1) - (-B/2 - 1)",
+    "width": "(brd_y + usb_w/2) - (brd_y - usb_w/2)",
+    "height": "(usb_z + usb_h/2) - (usb_z - usb_h/2)",
+    "operation": "cut",
+    "name": "UsbOpening",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-car_half",
+     "-car_half",
+     "beam_z1"
+    ],
+    "length": "(car_half) - (-car_half)",
+    "width": "(car_half) - (-car_half)",
+    "height": "(plat_z0) - (beam_z1)",
+    "operation": "new",
+    "name": "CarrierPlate",
+    "body_name": "Carrier"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      30.6,
+      30.6,
+      21
+     ],
+     [
+      30.6,
+      -30.6,
+      21
+     ],
+     [
+      -30.6,
+      30.6,
+      21
+     ],
+     [
+      -30.6,
+      -30.6,
+      21
+     ]
+    ],
+    "radius": "4",
+    "body": "Carrier",
+    "name": "CarrierCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-car_half - 1",
+     "-car_slot",
+     "beam_z1 - 1"
+    ],
+    "length": "(beam_L/2 - clamp_L) - (-car_half - 1)",
+    "width": "(car_slot) - (-car_slot)",
+    "height": "(plat_z0 + 1) - (beam_z1 - 1)",
+    "operation": "cut",
+    "name": "CarrierSlot",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "beam_L/2 - clamp_L",
+     "-beam_W/2",
+     "plat_z0 - 1"
+    ],
+    "length": "(car_half) - (beam_L/2 - clamp_L)",
+    "width": "(beam_W/2) - (-beam_W/2)",
+    "height": "(plat_z0 + rib_h - rib_clr) - (plat_z0 - 1)",
+    "operation": "join",
+    "name": "CarrierRib",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "beam_z1 + head_seat",
+    "name": "LoadCboreOuterSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(beam_L/2 - hole_a)+cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_a)+cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_a)",
+      "(0)+(((cbore_d)/2)*1.1547)"
+     ],
+     [
+      "(beam_L/2 - hole_a)-cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_a)-cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_a)",
+      "(0)-(((cbore_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "operation": "cut",
+    "name": "LoadCboreOuter",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(beam_L/2 - hole_a)-cell_tol",
+     "(0)-m4_clear/2",
+     "beam_z1 - 1"
+    ],
+    "length": "((beam_L/2 - hole_a)+cell_tol) - ((beam_L/2 - hole_a)-cell_tol)",
+    "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "operation": "cut",
+    "name": "LoadHoleOuterMid",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "LoadHoleOuterA",
+    "base": [
+     "(beam_L/2 - hole_a)-cell_tol",
+     "0",
+     "beam_z1 - 1"
+    ],
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "LoadHoleOuterB",
+    "base": [
+     "(beam_L/2 - hole_a)+cell_tol",
+     "0",
+     "beam_z1 - 1"
+    ],
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "beam_z1 + head_seat",
+    "name": "LoadCboreInnerSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(beam_L/2 - hole_b)+cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_b)+cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_b)",
+      "(0)+(((cbore_d)/2)*1.1547)"
+     ],
+     [
+      "(beam_L/2 - hole_b)-cbore_x",
+      "(0)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_b)-cbore_x",
+      "(0)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(beam_L/2 - hole_b)",
+      "(0)-(((cbore_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "operation": "cut",
+    "name": "LoadCboreInner",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(beam_L/2 - hole_b)-cell_tol",
+     "(0)-m4_clear/2",
+     "beam_z1 - 1"
+    ],
+    "length": "((beam_L/2 - hole_b)+cell_tol) - ((beam_L/2 - hole_b)-cell_tol)",
+    "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "operation": "cut",
+    "name": "LoadHoleInnerMid",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "LoadHoleInnerA",
+    "base": [
+     "(beam_L/2 - hole_b)-cell_tol",
+     "0",
+     "beam_z1 - 1"
+    ],
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "LoadHoleInnerB",
+    "base": [
+     "(beam_L/2 - hole_b)+cell_tol",
+     "0",
+     "beam_z1 - 1"
+    ],
+    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "CarrierMag1",
+    "base": [
+     "1*mag_xy",
+     "1*mag_xy",
+     "plat_z0 - mag_h"
+    ],
+    "height": "(plat_z0 + 1) - (plat_z0 - mag_h)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "CarrierMag2",
+    "base": [
+     "-1*mag_xy",
+     "1*mag_xy",
+     "plat_z0 - mag_h"
+    ],
+    "height": "(plat_z0 + 1) - (plat_z0 - mag_h)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "CarrierMag3",
+    "base": [
+     "-1*mag_xy",
+     "-1*mag_xy",
+     "plat_z0 - mag_h"
+    ],
+    "height": "(plat_z0 + 1) - (plat_z0 - mag_h)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "CarrierMag4",
+    "base": [
+     "1*mag_xy",
+     "-1*mag_xy",
+     "plat_z0 - mag_h"
+    ],
+    "height": "(plat_z0 + 1) - (plat_z0 - mag_h)",
+    "targets": [
+     "Carrier"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-P/2",
+     "-P/2",
+     "skirt_z"
+    ],
+    "length": "(P/2) - (-P/2)",
+    "width": "(P/2) - (-P/2)",
+    "height": "(plat_z1) - (skirt_z)",
+    "operation": "new",
+    "name": "PlatterBlock",
+    "body_name": "Platter"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      50,
+      50,
+      20
+     ],
+     [
+      50,
+      -50,
+      20
+     ],
+     [
+      -50,
+      50,
+      20
+     ],
+     [
+      -50,
+      -50,
+      20
+     ]
+    ],
+    "radius": "R_plat",
+    "body": "Platter",
+    "name": "PlatterCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(P/2 - skirt_t)",
+     "-(P/2 - skirt_t)",
+     "skirt_z - 5"
+    ],
+    "length": "(P/2 - skirt_t) - (-(P/2 - skirt_t))",
+    "width": "(P/2 - skirt_t) - (-(P/2 - skirt_t))",
+    "height": "(plat_z0) - (skirt_z - 5)",
+    "operation": "new",
+    "name": "PlatterPocketTool",
+    "body_name": "PocketTool2"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      48,
+      48,
+      20
+     ],
+     [
+      48,
+      -48,
+      20
+     ],
+     [
+      -48,
+      48,
+      20
+     ],
+     [
+      -48,
+      -48,
+      20
+     ]
+    ],
+    "radius": "R_plat - skirt_t",
+    "body": "PocketTool2",
+    "name": "PlatterPocketCorners"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Platter",
+    "tools": [
+     "PocketTool2"
+    ],
+    "operation": "cut",
+    "name": "PlatterPocket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(car_half + fit)",
+     "-(car_half + fit + frame_t)",
+     "plat_z0 - frame_h"
+    ],
+    "length": "((car_half + fit + frame_t)) - ((car_half + fit))",
+    "width": "((car_half + fit + frame_t)) - (-(car_half + fit + frame_t))",
+    "height": "(plat_z0 + 0.5) - (plat_z0 - frame_h)",
+    "operation": "join",
+    "name": "FrameE",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(car_half + fit + frame_t)",
+     "-(car_half + fit + frame_t)",
+     "plat_z0 - frame_h"
+    ],
+    "length": "(-(car_half + fit)) - (-(car_half + fit + frame_t))",
+    "width": "((car_half + fit + frame_t)) - (-(car_half + fit + frame_t))",
+    "height": "(plat_z0 + 0.5) - (plat_z0 - frame_h)",
+    "operation": "join",
+    "name": "FrameW",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(car_half + fit + frame_t)",
+     "(car_half + fit)",
+     "plat_z0 - frame_h"
+    ],
+    "length": "((car_half + fit + frame_t)) - (-(car_half + fit + frame_t))",
+    "width": "((car_half + fit + frame_t)) - ((car_half + fit))",
+    "height": "(plat_z0 + 0.5) - (plat_z0 - frame_h)",
+    "operation": "join",
+    "name": "FrameN",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(car_half + fit + frame_t)",
+     "-(car_half + fit + frame_t)",
+     "plat_z0 - frame_h"
+    ],
+    "length": "((car_half + fit + frame_t)) - (-(car_half + fit + frame_t))",
+    "width": "(-(car_half + fit)) - (-(car_half + fit + frame_t))",
+    "height": "(plat_z0 + 0.5) - (plat_z0 - frame_h)",
+    "operation": "join",
+    "name": "FrameS",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "beam_L/2 - clamp_L - fit",
+     "-beam_W/2 - fit",
+     "plat_z0 - 1"
+    ],
+    "length": "(car_half + fit) - (beam_L/2 - clamp_L - fit)",
+    "width": "(beam_W/2 + fit) - (-beam_W/2 - fit)",
+    "height": "(plat_z0 + rib_h) - (plat_z0 - 1)",
+    "operation": "cut",
+    "name": "RibSlot",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "PlatterMag1",
+    "base": [
+     "1*mag_xy",
+     "1*mag_xy",
+     "plat_z0 - 1"
+    ],
+    "height": "(plat_z0 + mag_h) - (plat_z0 - 1)",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "PlatterMag2",
+    "base": [
+     "-1*mag_xy",
+     "1*mag_xy",
+     "plat_z0 - 1"
+    ],
+    "height": "(plat_z0 + mag_h) - (plat_z0 - 1)",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "PlatterMag3",
+    "base": [
+     "-1*mag_xy",
+     "-1*mag_xy",
+     "plat_z0 - 1"
+    ],
+    "height": "(plat_z0 + mag_h) - (plat_z0 - 1)",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "PlatterMag4",
+    "base": [
+     "1*mag_xy",
+     "-1*mag_xy",
+     "plat_z0 - 1"
+    ],
+    "height": "(plat_z0 + mag_h) - (plat_z0 - 1)",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      0,
+      -50,
+      27.5
+     ]
+    ],
+    "distance": "1",
+    "body": "Platter",
+    "name": "PlatterEdge"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cap_d",
+    "operation": "new",
+    "name": "CapShaft",
+    "base": [
+     "btn_x",
+     "-B/2 - cap_proud",
+     "btn_z"
+    ],
+    "height": "(-(B/2 - wall) - cap_cone) - (-B/2 - cap_proud) + 0.01",
+    "axis": "Y",
+    "body_name": "TareCap"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "btn_x",
+     "-(B/2 - wall) - cap_cone",
+     "btn_z"
+    ],
+    "axis": "Y",
+    "radius": "cap_d/2",
+    "top_radius": "cap_d/2 + cap_cone",
+    "height": "cap_cone",
+    "operation": "join",
+    "targets": [
+     "TareCap"
+    ],
+    "name": "CapCone"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cap_d + 2*cap_cone",
+    "operation": "join",
+    "name": "CapFlange",
+    "base": [
+     "btn_x",
+     "-(B/2 - wall) - 0.01",
+     "btn_z"
+    ],
+    "height": "0.81",
+    "axis": "Y",
+    "targets": [
+     "TareCap"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5",
+    "operation": "join",
+    "name": "CapTail",
+    "base": [
+     "btn_x",
+     "-(B/2 - wall) + 0.5",
+     "btn_z"
+    ],
+    "height": "btn_depth - btn_h - 0.1 - 0.5",
+    "axis": "Y",
+    "targets": [
+     "TareCap"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "70",
+     "-20",
+     "0"
+    ],
+    "length": "(132) - (70)",
+    "width": "(-4) - (-20)",
+    "height": "(7) - (0)",
+    "operation": "new",
+    "name": "CouponBlock",
+    "body_name": "FitCoupon"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "7 - cbore_h",
+    "name": "CouponCboreSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(78)+cbore_x",
+      "(-12)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(78)+cbore_x",
+      "(-12)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(78)",
+      "(-12)+(((cbore_d)/2)*1.1547)"
+     ],
+     [
+      "(78)-cbore_x",
+      "(-12)+(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(78)-cbore_x",
+      "(-12)-(((cbore_d)/2)*0.57735)"
+     ],
+     [
+      "(78)",
+      "(-12)-(((cbore_d)/2)*1.1547)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(8) - (7 - cbore_h)",
+    "operation": "cut",
+    "name": "CouponCbore",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "(78)-cell_tol",
+     "(-12)-m4_clear/2",
+     "-1"
+    ],
+    "length": "((78)+cell_tol) - ((78)-cell_tol)",
+    "width": "((-12)+m4_clear/2) - ((-12)-m4_clear/2)",
+    "height": "(5) - (-1)",
+    "operation": "cut",
+    "name": "CouponHoleMid",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "CouponHoleA",
+    "base": [
+     "(78)-cell_tol",
+     "-12",
+     "-1"
+    ],
+    "height": "(5) - (-1)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "CouponHoleB",
+    "base": [
+     "(78)+cell_tol",
+     "-12",
+     "-1"
+    ],
+    "height": "(5) - (-1)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "CouponInsert",
+    "base": [
+     "89",
+     "-12",
+     "7 - insert_h"
+    ],
+    "height": "(8) - (7 - insert_h)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mag_d",
+    "operation": "cut",
+    "name": "CouponMagnet",
+    "base": [
+     "97",
+     "-12",
+     "7 - mag_h"
+    ],
+    "height": "(8) - (7 - mag_h)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cap_d + 2*cap_clr",
+    "operation": "cut",
+    "name": "CouponCap",
+    "base": [
+     "107",
+     "-12",
+     "-1"
+    ],
+    "height": "(8) - (-1)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "116",
+     "-12 - usb_w/2",
+     "-1"
+    ],
+    "length": "(116 + usb_h) - (116)",
+    "width": "(-12 + usb_w/2) - (-12 - usb_w/2)",
+    "height": "(8) - (-1)",
+    "operation": "cut",
+    "name": "CouponUsb",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "126",
+     "-12 - btn_body/2 - 0.8",
+     "3"
+    ],
+    "length": "(133) - (126)",
+    "width": "(-12 + btn_body/2 + 0.8) - (-12 - btn_body/2 - 0.8)",
+    "height": "(8) - (3)",
+    "operation": "cut",
+    "name": "CouponSwitch",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-beam_L/2",
+     "-beam_W/2",
+     "beam_z0"
+    ],
+    "length": "(beam_L/2) - (-beam_L/2)",
+    "width": "(beam_W/2) - (-beam_W/2)",
+    "height": "(beam_z1) - (beam_z0)",
+    "operation": "new",
+    "name": "REF_Cell",
+    "body_name": "REF_LoadCell"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3",
+    "operation": "cut",
+    "name": "REF_CellTap-hole_a",
+    "base": [
+     "-(beam_L/2 - hole_a)",
+     "0",
+     "beam_z0 - 1"
+    ],
+    "height": "(beam_z1 + 1) - (beam_z0 - 1)",
+    "targets": [
+     "REF_LoadCell"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3",
+    "operation": "cut",
+    "name": "REF_CellTap-hole_b",
+    "base": [
+     "-(beam_L/2 - hole_b)",
+     "0",
+     "beam_z0 - 1"
+    ],
+    "height": "(beam_z1 + 1) - (beam_z0 - 1)",
+    "targets": [
+     "REF_LoadCell"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3",
+    "operation": "cut",
+    "name": "REF_CellTaphole_a",
+    "base": [
+     "(beam_L/2 - hole_a)",
+     "0",
+     "beam_z0 - 1"
+    ],
+    "height": "(beam_z1 + 1) - (beam_z0 - 1)",
+    "targets": [
+     "REF_LoadCell"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3",
+    "operation": "cut",
+    "name": "REF_CellTaphole_b",
+    "base": [
+     "(beam_L/2 - hole_b)",
+     "0",
+     "beam_z0 - 1"
+    ],
+    "height": "(beam_z1 + 1) - (beam_z0 - 1)",
+    "targets": [
+     "REF_LoadCell"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-12",
+     "-5",
+     "beam_z1"
+    ],
+    "length": "(9) - (-12)",
+    "width": "(5) - (-5)",
+    "height": "(beam_z1 + 1.1) - (beam_z1)",
+    "operation": "new",
+    "name": "REF_PotTop",
+    "body_name": "REF_GaugeTop"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-12",
+     "-5",
+     "beam_z0 - 1.1"
+    ],
+    "length": "(9) - (-12)",
+    "width": "(5) - (-5)",
+    "height": "(beam_z0) - (beam_z0 - 1.1)",
+    "operation": "new",
+    "name": "REF_PotBot",
+    "body_name": "REF_GaugeBottom"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0",
+     "brd_y - pm_W/2",
+     "pm_z"
+    ],
+    "length": "(brd_x1) - (brd_x0)",
+    "width": "(brd_y + pm_W/2) - (brd_y - pm_W/2)",
+    "height": "(pm_z + pm_pcb_t) - (pm_z)",
+    "operation": "new",
+    "name": "REF_Mcu",
+    "body_name": "REF_MCU"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 - usb_over",
+     "brd_y - 4.47",
+     "pm_z + pm_pcb_t"
+    ],
+    "length": "(brd_x0 + 6.5) - (brd_x0 - usb_over)",
+    "width": "(brd_y + 4.47) - (brd_y - 4.47)",
+    "height": "(pm_z + pm_pcb_t + 3.2) - (pm_z + pm_pcb_t)",
+    "operation": "new",
+    "name": "REF_Usb",
+    "body_name": "REF_USBC"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 2.5",
+     "brd_y - 7.62 - 1.27",
+     "pm_z + pm_pcb_t"
+    ],
+    "length": "(brd_x1) - (brd_x0 + 2.5)",
+    "width": "(brd_y - 7.62 + 1.27) - (brd_y - 7.62 - 1.27)",
+    "height": "(ads_z) - (pm_z + pm_pcb_t)",
+    "operation": "new",
+    "name": "REF_HdrS",
+    "body_name": "REF_HeaderS"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 3",
+     "brd_y - 7.62 - 0.32",
+     "ads_z + pcb_t"
+    ],
+    "length": "(brd_x1 - 1) - (brd_x0 + 3)",
+    "width": "(brd_y - 7.62 + 0.32) - (brd_y - 7.62 - 0.32)",
+    "height": "(stack_z) - (ads_z + pcb_t)",
+    "operation": "new",
+    "name": "REF_PinsS",
+    "body_name": "REF_PinsS"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 2.5",
+     "brd_y + 7.62 - 1.27",
+     "pm_z + pm_pcb_t"
+    ],
+    "length": "(brd_x1) - (brd_x0 + 2.5)",
+    "width": "(brd_y + 7.62 + 1.27) - (brd_y + 7.62 - 1.27)",
+    "height": "(ads_z) - (pm_z + pm_pcb_t)",
+    "operation": "new",
+    "name": "REF_HdrN",
+    "body_name": "REF_HeaderN"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "brd_x0 + 3",
+     "brd_y + 7.62 - 0.32",
+     "ads_z + pcb_t"
+    ],
+    "length": "(brd_x1 - 1) - (brd_x0 + 3)",
+    "width": "(brd_y + 7.62 + 0.32) - (brd_y + 7.62 - 0.32)",
+    "height": "(stack_z) - (ads_z + pcb_t)",
+    "operation": "new",
+    "name": "REF_PinsN",
+    "body_name": "REF_PinsN"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "ads_x1 - ads_L",
+     "brd_y - ads_W/2",
+     "ads_z"
+    ],
+    "length": "(ads_x1) - (ads_x1 - ads_L)",
+    "width": "(brd_y + ads_W/2) - (brd_y - ads_W/2)",
+    "height": "(ads_z + pcb_t) - (ads_z)",
+    "operation": "new",
+    "name": "REF_Ads",
+    "body_name": "REF_ADC"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x - bat_L/2",
+     "bat_y - bat_W/2",
+     "floor_t"
+    ],
+    "length": "(bat_x + bat_L/2) - (bat_x - bat_L/2)",
+    "width": "(bat_y + bat_W/2) - (bat_y - bat_W/2)",
+    "height": "(floor_t + bat_T) - (floor_t)",
+    "operation": "new",
+    "name": "REF_Bat",
+    "body_name": "REF_LiPo"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - btn_body/2",
+     "-(B/2 - wall) + btn_depth - 3.5",
+     "btn_z - btn_body/2"
+    ],
+    "length": "(btn_x + btn_body/2) - (btn_x - btn_body/2)",
+    "width": "(-(B/2 - wall) + btn_depth) - (-(B/2 - wall) + btn_depth - 3.5)",
+    "height": "(btn_z + btn_body/2) - (btn_z - btn_body/2)",
+    "operation": "new",
+    "name": "REF_Sw",
+    "body_name": "REF_Switch"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.4",
+    "operation": "join",
+    "name": "REF_SwStem",
+    "base": [
+     "btn_x",
+     "-(B/2 - wall) + btn_depth - btn_h",
+     "btn_z"
+    ],
+    "height": "btn_h - 3.5 + 0.1",
+    "axis": "Y",
+    "targets": [
+     "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "shcs_head_d",
+    "operation": "new",
+    "name": "REF_M4_1Head",
+    "base": [
+     "-(beam_L/2 - hole_a)",
+     "0",
+     "cbore_h - shcs_head_h"
+    ],
+    "height": "(cbore_h) - (cbore_h - shcs_head_h)",
+    "body_name": "REF_M4_1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.1",
+    "operation": "join",
+    "name": "REF_M4_1Shank",
+    "base": [
+     "-(beam_L/2 - hole_a)",
+     "0",
+     "cbore_h - 0.1"
+    ],
+    "height": "(cbore_h + shcs_L) - (cbore_h - 0.1)",
+    "targets": [
+     "REF_M4_1"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "shcs_head_d",
+    "operation": "new",
+    "name": "REF_M4_2Head",
+    "base": [
+     "-(beam_L/2 - hole_b)",
+     "0",
+     "cbore_h - shcs_head_h"
+    ],
+    "height": "(cbore_h) - (cbore_h - shcs_head_h)",
+    "body_name": "REF_M4_2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.1",
+    "operation": "join",
+    "name": "REF_M4_2Shank",
+    "base": [
+     "-(beam_L/2 - hole_b)",
+     "0",
+     "cbore_h - 0.1"
+    ],
+    "height": "(cbore_h + shcs_L) - (cbore_h - 0.1)",
+    "targets": [
+     "REF_M4_2"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "shcs_head_d",
+    "operation": "new",
+    "name": "REF_M4_3Head",
+    "base": [
+     "beam_L/2 - hole_a",
+     "0",
+     "beam_z1 + head_seat"
+    ],
+    "height": "(beam_z1 + head_seat + shcs_head_h) - (beam_z1 + head_seat)",
+    "body_name": "REF_M4_3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.1",
+    "operation": "join",
+    "name": "REF_M4_3Shank",
+    "base": [
+     "beam_L/2 - hole_a",
+     "0",
+     "beam_z1 + head_seat - shcs_L"
+    ],
+    "height": "(beam_z1 + head_seat + 0.1) - (beam_z1 + head_seat - shcs_L)",
+    "targets": [
+     "REF_M4_3"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "shcs_head_d",
+    "operation": "new",
+    "name": "REF_M4_4Head",
+    "base": [
+     "beam_L/2 - hole_b",
+     "0",
+     "beam_z1 + head_seat"
+    ],
+    "height": "(beam_z1 + head_seat + shcs_head_h) - (beam_z1 + head_seat)",
+    "body_name": "REF_M4_4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.1",
+    "operation": "join",
+    "name": "REF_M4_4Shank",
+    "base": [
+     "beam_L/2 - hole_b",
+     "0",
+     "beam_z1 + head_seat - shcs_L"
+    ],
+    "height": "(beam_z1 + head_seat + 0.1) - (beam_z1 + head_seat - shcs_L)",
+    "targets": [
+     "REF_M4_4"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5.5",
+    "operation": "new",
+    "name": "REF_M3AHead",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z + tray_t"
+    ],
+    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
+    "body_name": "REF_M3_A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.9",
+    "operation": "join",
+    "name": "REF_M3AShank",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z + tray_t - 6 + 2"
+    ],
+    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
+    "targets": [
+     "REF_M3_A"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5.5",
+    "operation": "new",
+    "name": "REF_M3BHead",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z + tray_t"
+    ],
+    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
+    "body_name": "REF_M3_B"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.9",
+    "operation": "join",
+    "name": "REF_M3BShank",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z + tray_t - 6 + 2"
+    ],
+    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
+    "targets": [
+     "REF_M3_B"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Base"
+    ],
+    "color": "#3b4652"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Tray"
+    ],
+    "color": "#c98a3c"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Carrier"
+    ],
+    "color": "#8c97a3"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Platter"
+    ],
+    "color": "#e4e0d8"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "TareCap"
+    ],
+    "color": "#c98a3c"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "FitCoupon"
+    ],
+    "color": "#8c97a3"
+   }
+  }
+ ]
+}

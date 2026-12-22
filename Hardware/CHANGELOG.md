@@ -1,0 +1,39 @@
+# Changelog
+
+## Rev B, against rev A
+
+Rev A was the first printed prototype. Its files aren't published.
+
+**Kept:** the 100 mm footprint and 27.5 mm height, the cell and its orientation, hex recesses for M4 socket heads, 2 mm of plastic under each head, simple corner posts, screw-adjusted stops, the skirt, the 4 × 1.5 mm magnets, the board stack and its firmware pin map.
+
+| Change | Why |
+|---|---|
+| **The load spacer became a carrier under the whole platter** | See below. This is the important one |
+| Electronics on a removable tray with its own USB face plate | Clone boards differ. A mismatch now costs a 3 cm³ part instead of the base, and the electronics come out with two screws |
+| USB opening raised: its sill is 6.6 mm above the inside floor (1.1 mm in rev A) | Water on the floor no longer reaches the connector |
+| Captive tare cap with a cone seat | Rev A needed a tall switch poking through an open hole. The common 5 mm switch now fits, and other heights only need a new cap |
+| Screw holes stretched ±0.3 mm along the cell | Hole spacing varies between cells |
+| Cable-tie anchor for the cell lead | Rev A had no strain relief |
+| Set screws M3 × 4 instead of M3 × 5 | They can be wound fully down |
+| Fit coupon | Finds a bad fit in 5 cm³ of plastic |
+| Model rebuilt from one parameter list in a short script, with automatic checks | Rev A's cradles sat at fixed coordinates, and its hexagons didn't follow their parameters |
+| STLs in print orientation | |
+
+### Why the carrier
+
+In rev A the platter rests on the spacer between x = 11 and x = 30, but the cup stands at x = 0. The load is outside the support, so only two pairs of magnets keep the platter from tipping towards the USB side.
+
+Calculated, assuming each pair pulls 0.3 to 0.45 kgf (not measured):
+
+| Load position | Rev A platter lifts at about |
+|---|---|
+| Centre | 0.8 to 1.2 kg |
+| 30 mm towards the USB side | 0.2 to 0.35 kg |
+
+Above that, part of the load would go to the corner stops and the scale would read low. It also means the 2.5 kg stop setting can't be done as described. In rev B the support reaches 30.6 mm in every direction and that moment goes through the M4 screws.
+
+**To see it on a rev A scale:** put 300 to 500 g near the USB edge and compare the reading with the centre.
+
+### Costs
+
+One larger part (carrier 14 cm³, spacer 3 cm³), two more inserts, two more screws and four more magnets.

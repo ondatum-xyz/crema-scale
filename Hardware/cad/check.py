@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Acceptance checks for crema-open.sc: expected vs measured, then rebuilds with other parameters.
+
+    python3 check.py [design.sc]        # needs solidcraft-cli on PATH; exits 1 if a check fails
+"""
+import json, pathlib, subprocess, sys, tempfile
+HERE = pathlib.Path(__file__).parent
+SC = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "crema-open.sc")
+bad = 0
+
+def run(cmds, params=()):
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump({"commands": cmds}, f)
+    a = ["solidcraft-cli", "run", f.name, "--in", SC, "--results"]
+    for p in params: a += ["--param", p]
+    r = subprocess.run(a, capture_output=True, text=True); pathlib.Path(f.name).unlink()
+    if r.returncode: return None, (r.stderr or r.stdout)[-400:]
+    j = json.loads(r.stdout); j = j["results"] if isinstance(j, dict) else j
+    return [x.get("result", x) for x in j], ""
+
+def row(name, want, got, ok):
+    global bad; bad += not ok
+    print(f"{'PASS' if ok else 'FAIL'} | {name} | {want} | {got}")
+
+def near(name, want, got, tol=0.02): row(name, want, round(got, 3), abs(got - want) <= tol)
+
+def ray(o, d, bodies): return dict(command="view.pick", params=dict(rays=[dict(origin=o, dir=d)], bodies=bodies, all=True))
+def hits(r):
+    q = r.get("picks") or r.get("hits") or r.get("results") or [r]
+    q = q[0] if isinstance(q, list) else q
+    h = q.get("hits", q) if isinstance(q, dict) else q
+    return h if isinstance(h, list) else [h]
+def clear(a, b): return dict(command="inspect.clearance", params=dict(bodies=[a], against=[b], clearance=30))
+def dist(r):
+    n = r.get("near") or []
+    return min((x.get("distance_mm", x.get("distance", x.get("clearance"))) for x in n), default=99)
+
+print("result | check | expected | measured")
+res, err = run([{"command": "inspect.measure", "params": {}}, {"command": "inspect.interference", "params": {}},
+    clear("Base", "Platter"), clear("Carrier", "REF_PinsN"), clear("Carrier", "Base"), clear("Carrier", "Tray"),
+    clear("Platter", "Tray"), clear("Carrier", "REF_GaugeTop"), clear("Platter", "REF_GaugeTop"), clear("Base", "REF_GaugeBottom"),
+    clear("Tray", "REF_LoadCell"), clear("Carrier", "TareCap"), clear("TareCap", "Platter"), clear("REF_M4_3", "Platter"), clear("Tray", "REF_USBC"),
+    clear("Carrier", "REF_LiPo")])
+if err: sys.exit(err)
+B = {b["name"]: b for b in res[0]["bodies"]}
+def ext(n, i): return B[n]["bbox"]["max"][i] - B[n]["bbox"]["min"][i]
+row("Overlapping bodies", 0, res[1]["count"], res[1]["count"] == 0 and not res[1]["unchecked"])
+near("Platter width", 100, ext("Platter", 0)); near("Platter depth", 100, ext("Platter", 1))
+near("Base width", 92, ext("Base", 0)); near("Platter top above base underside", 27.5, B["Platter"]["bbox"]["max"][2])
+near("Skirt to base wall (radial)", 2.0, (ext("Platter", 0) - ext("Base", 0)) / 2 - 2)
+near("Platter to corner stop (printed)", 1.0, dist(res[2]))
+def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
+    """Distance along ax between the first hits of two rays on two bodies."""
+    r, err = run([ray(o1, d1, [b1]), ray(o2, d2, [b2])])
+    if err: return row(name, want, err, False)
+    p = [x["hits"][0][0]["point"][ax] for x in r]; near(name, want, abs(p[0] - p[1]))
+UP, DN = [0, 0, 1], [0, 0, -1]
+gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 6.25], DN, "Base", [20.75, 3.2, 5.6], UP, "REF_LoadCell", 2)
+gap("Plastic under a load-end head", 2.0, [24.5, 3.0, 24], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
+gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
+gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
+gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
+gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
+gap("Platter over a magnet", 2.4, [25, 25, 30], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
+gap("Rib to platter slot, sideways", 0.3, [15, 10, 25], [0, -1, 0], "Carrier", [15, 0, 25.2], [0, 1, 0], "Platter", 1)
+gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 23, 12], [0, -1, 0], "Tray", 1)
+gap("USB opening height", 7.0, [-45, 23, 12], UP, "Tray", [-45, 23, 12], DN, "Tray", 2)
+gap("Face plate beside the USB opening", 2.05, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 40, 12], [0, -1, 0], "Tray", 1)
+gap("USB sill above the base floor", 6.6, [-45, 23, 12], DN, "Tray", [30, 5, 10], DN, "Base", 2)
+near("Screw heads inside the base", 0.3, B["REF_M4_1"]["bbox"]["min"][2])
+near("Screw heads to platter", 0.5, dist(res[13]))
+for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), ("Carrier to tray", 5, 1.0), ("Platter to tray", 6, 1.0),
+                ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 1.0),
+                ("Tray to load cell", 10, 1.0), ("Carrier to tare cap", 11, 1.0), ("Platter to tare cap", 12, 1.0), ("Tray to USB-C shell", 14, 1.0), ("Carrier to LiPo", 15, 2.0)):
+    v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
+c = B["Carrier"]["bbox"]; s = min(-c["min"][0], c["max"][0], -c["min"][1], c["max"][1])
+row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
+for n in ("Base", "Tray", "Carrier", "Platter", "TareCap", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
+
+print("\nresult | rebuild with | expected | measured")
+for label, ps in {
+    "platter 110": ["P=110 mm"],
+    "wider, thicker MCU clone": ["pm_W=18.6 mm", "pm_L=34 mm", "pm_pcb_t=1.6 mm"],
+    "taller tact switch": ["btn_h=7 mm"],
+    "shorter tact switch": ["btn_h=4.3 mm"],
+    "low M4 heads": ["shcs_head_h=3 mm"],
+    "cell hole tolerance 0.5": ["cell_tol=0.5 mm"],
+    "60 mm cell": ["beam_L=60 mm"],
+    "13 mm high cell": ["beam_H=13 mm"],
+}.items():
+    r, err = run([{"command": "inspect.measure", "params": {"summary": True}}, {"command": "inspect.interference", "params": {}}], ps)
+    ok = r is not None and r[1]["count"] == 0 and len(r[0]["bodies"]) == len(B) and all(b["closed"] for b in r[0]["bodies"])
+    row(f"{label}: {', '.join(ps)}", "rebuilds, 0 overlaps", err or f"{r[1]['count']} overlaps " + str([(i.get('a'), i.get('b')) for i in r[1].get('interferences', [])][:4]), ok)
+print(f"\n{bad} failed"); sys.exit(bool(bad))

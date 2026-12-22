@@ -1,0 +1,93 @@
+# Crema Open: a Bluetooth espresso scale you can print
+
+Rev B prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Five printed parts, no supports, off-the-shelf electronics.
+
+![Assembled](images/assembled.png)
+
+> **Status: designed and checked in CAD, not yet printed.** Its predecessor, rev A, has been printed and works. Go through [VERIFY.md](VERIFY.md) on your first build. Accuracy hasn't been measured on this enclosure.
+
+| | |
+|---|---|
+| Size | 100 × 100 mm, 27.5 mm to the top, about 29.5 mm on its feet |
+| Load cell | 2 kg single-point, 58 × 12.7 × 12.7 mm, 4 × M4. Use it for cups, not for tamping |
+| Electronics | Pro Micro nRF52840 (nice!nano v2 compatible) with a CJMCU-1232 (ADS1232) stacked on top |
+| Power | USB-C, or an optional 1S LiPo charged through the board. The battery option is **unproven** |
+| Display | None: the phone is the display. The floor at the back right is free for one later |
+| Printer | Any bed of 105 mm or more, PETG, 0.4 mm nozzle |
+| Tools | Soldering iron, 1.5 / 2.5 / 3 mm hex keys, side cutters, multimeter |
+
+## Where to start
+
+1. [BOM.md](BOM.md): what to buy, and which clone dimensions matter.
+2. Print `stl/fit-coupon.stl`, a small block with every critical fit, before the real parts.
+3. [BUILD.md](BUILD.md): print, wire, assemble, set the stops, calibrate.
+4. [VERIFY.md](VERIFY.md): what CAD can't prove.
+5. [CHANGELOG.md](CHANGELOG.md): what changed since rev A, and why.
+
+## How it works
+
+![Exploded](images/exploded.png)
+
+- **Load path:** platter → carrier → load cell → base. The **carrier** is bolted to the free end of the cell and reaches back under the whole platter, so the platter rests on a 61 mm square centred under the cup. The other end of the cell is bolted to the base. Nothing else may touch the carrier or platter.
+- **Platter:** drops onto the carrier. Weight holds it down, a frame locates it, and magnets stop it lifting off. Pull it off to wash it; the calibration isn't disturbed.
+- **Overload stops:** four corner screws and one under the cell, set from below. They take the load before the cell bends too far.
+- **Electronics tray:** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
+- **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The tare button has a cone seat. It shrugs off drips; **it isn't waterproof**. Don't rinse the base.
+
+![Section through the load cell](images/section.png)
+
+## Files
+
+| Path | What |
+|---|---|
+| `stl/` | Print files, already in print orientation |
+| `step/` | One STEP per part, plus `assembly.step`, for any CAD program |
+| `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
+| `cad/crema-open.batch.json` | Generated SolidCraft command script |
+| `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
+| `cad/check.py`, `cad/export.py` | The acceptance checks, and the STEP/STL export |
+
+To change something: edit `PARAMS` in `build.py`, then
+
+```
+cd cad
+python3 build.py
+solidcraft-cli run crema-open.batch.json --save crema-open.sc
+python3 check.py && python3 export.py
+```
+
+| If yours differs | Change | Reprint |
+|---|---|---|
+| Microcontroller board size | `pm_L`, `pm_W`, `pm_pcb_t` | tray |
+| Header plastic height, ADC board size | `hdr_h`, `ads_L`, `ads_W` | tray |
+| USB plug won't fit the opening | `usb_w`, `usb_h` | tray |
+| Tact switch height | `btn_h` (4.3 to 7) | tare cap |
+| Load cell length or height | `beam_L` (up to 60), `beam_H` | base, carrier, platter |
+| Magnet size | `mag_d`, `mag_h` | carrier, platter |
+| Battery | `bat_L`, `bat_W`, `bat_T` | base |
+
+Lengths need care beyond the values in `check.py`: rerun it after every change.
+
+## Checks
+
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **48 of 48 pass**.
+
+| Check | Expected | Measured |
+|---|---|---|
+| Overlaps between any two bodies, bought parts included | 0 | 0 |
+| Platter / base / height | 100 / 92 / 27.5 mm | 100 / 92 / 27.5 |
+| Skirt to wall, radial | 2.0 | 2.0 |
+| Platter to corner stops, cell to its stop (as printed) | 1.0, 1.0 | 1.0, 1.0 |
+| Plastic under a screw head | 2.0 | 2.0 |
+| Base wall, floor | 2.5, 2.5 | 2.5, 2.5 |
+| Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
+| Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
+| Platter supported out to | ≥ 30 | 30.6 |
+| USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
+| Rebuild with 8 parameter sets (110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
+
+The STLs are watertight, one shell each. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.2 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 8.9 mm button hole and the 3.5 mm cable-tie tunnel.
+
+## Licence
+
+See the [main README](../README.md#licence).
