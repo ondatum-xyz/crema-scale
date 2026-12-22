@@ -8,12 +8,14 @@ Every dimension is a named parameter in PARAMS. Units are mm, z is up, z = 0 is 
 underside of the base, x = 0 / y = 0 is the centre of the platter and of the load cell.
 Python 3 standard library only.
 """
-import json, pathlib
+import json, math, pathlib
 
 PARAMS = [
  # name, expression, meaning
  ("P", "100", "platter outer size"),
- ("R_plat", "10", "platter corner radius"),
+ ("R_plat", "17", "platter corner radius"),
+ ("edge_c", "1.6", "chamfer round the platter top"),
+ ("foot_c", "2.5", "45 degree taper at the bottom of the base"),
  ("skirt_t", "2", "skirt thickness"),
  ("gap_r", "2", "radial gap, skirt to base wall"),
  ("B", "P - 2*(skirt_t + gap_r)", "base outer size"),
@@ -38,7 +40,7 @@ PARAMS = [
  ("m4_clear", "4.5", "M4 clearance hole"),
  ("head_seat", "2", "plastic between a head and the cell"),
  ("cbore_wall", "2", "wall outside a counterbore"),
- ("cbore_d", "shcs_head_d + 2*cbore_clear", "counterbore, across flats"),
+ ("cbore_d", "shcs_head_d + 2*cbore_clear", "counterbore diameter"),
  ("cbore_x", "cbore_d/2 + cell_tol", "counterbore half length along the cell"),
  ("cbore_h", "shcs_head_h + cbore_clear", "counterbore depth"),
  ("end_ext", "max(0, cbore_x + cbore_wall - hole_a)", "pedestal and carrier run-out past the cell ends"),
@@ -68,7 +70,7 @@ PARAMS = [
  ("post_d", "8", "corner stop post diameter"),
  ("insert_d", "4", "M3 heat-set insert hole (2.7 to self-tap instead)"),
  ("insert_h", "4.5", "insert hole depth"),
- ("key_d", "2.5", "hex key hole, across flats"),
+ ("key_d", "2.5", "key hole, across flats"),
  ("bstop_x", "(beam_L/2 - hole_a + beam_L/2 - hole_b)/2", "beam stop position"),
  # magnets
  ("mag_d", "4.2", "magnet pocket diameter (4 x 1.5 magnets)"),
@@ -93,6 +95,7 @@ PARAMS = [
  ("usb_c", "1.6", "USB-C centre above the board's top face"),
  ("usb_w", "12.5", "USB-C opening width"),
  ("usb_h", "7", "USB-C opening height"),
+ ("usb_r", "1.5", "USB-C opening corner radius"),
  ("win_w", "17", "base window width"),
  ("win_clr", "0.2", "face plate to window clearance, each side"),
  ("fl_t", "1.2", "face plate flange thickness"),
@@ -152,13 +155,17 @@ def poly(name, pts, z, op="cut", on=None, body=None):
     if body: p["body_name"] = body
     cmd("solid.extrude", **p)
 
-def hexpocket(name, x, y, hx, af, z, on):
-    """Hexagon, flats facing +/-x (half length hx along x), corners on +/-y."""
-    h = f"(({e(af)})/2)"
-    fy, cy = f"({h}*0.57735)", f"({h}*1.1547)"
-    X, Y = f"({e(x)})", f"({e(y)})"
-    poly(name, [(f"{X}+{hx}", f"{Y}-{fy}"), (f"{X}+{hx}", f"{Y}+{fy}"), (X, f"{Y}+{cy}"),
-                (f"{X}-{hx}", f"{Y}+{fy}"), (f"{X}-{hx}", f"{Y}-{fy}"), (X, f"{Y}-{cy}")], z, "cut", on)
+def headpocket(name, x1, x2, z, on):
+    """Round-ended counterbore for the two M4 socket heads at x1 < x2 (one pocket: the heads are 0.5 mm apart)."""
+    a, b = f"({e(x1)}) - cell_tol", f"({e(x2)}) + cell_tol"
+    box(name + "Mid", (a, b), ("-cbore_d/2", "cbore_d/2"), z, "cut", on=on)
+    cyl(name + "A", "cbore_d", a, 0, z, "cut", on=on)
+    cyl(name + "B", "cbore_d", b, 0, z, "cut", on=on)
+
+def keyhole(name, x, y, z, on):
+    """12-sided hole, key_d across flats. A true 2.5 mm circle exports as very short segments that make some printers stutter."""
+    r = "(key_d/2/cos(15 deg))"
+    poly(name, [(f"({e(x)}) + {r}*{math.cos(math.radians(a)):.6f}", f"({e(y)}) + {r}*{math.sin(math.radians(a)):.6f}") for a in range(15, 375, 30)], z, "cut", on)
 
 def slot(name, x, y, dia, ext, z, on):
     """Hole stretched along x by ext each way (box plus two cylinders)."""
@@ -182,15 +189,15 @@ def write(path): pathlib.Path(path).write_text(json.dumps({"commands": S}, inden
 def base():
     b = "Base"; hi = "B/2 - wall"
     box("BaseBlock", ("-B/2", "B/2"), ("-B/2", "B/2"), (0, "wall_z"), body=b)
-    fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
+    # the outer corners are rounded at the end, after the post webs that fill them
     box("BasePocketTool", (f"-({hi})", hi), (f"-({hi})", hi), ("floor_t", "wall_z + 5"), body="PocketTool")
     fillet("BasePocketCorners", corners(43.5, 10), "R_plat - skirt_t - gap_r - wall", "PocketTool")
     cmd("solid.combine", target=b, tools=["PocketTool"], operation="cut", name="BasePocket")
     # fixed end of the cell
     box("Pedestal", ("-(beam_L/2 + end_ext)", "-(beam_L/2) + clamp_fix"), (-10, 10), ("floor_t - 0.5", "beam_z0"), "join", on=b)
+    headpocket("FixCbore", "-(beam_L/2) + hole_a", "-(beam_L/2) + hole_b", (-1, "cbore_h"), b)
     for n, a in (("Outer", "hole_a"), ("Inner", "hole_b")):
         x = f"-(beam_L/2) + {a}"
-        hexpocket(f"FixCbore{n}", x, 0, "cbore_x", "cbore_d", (-1, "cbore_h"), b)
         slot(f"FixHole{n}", x, 0, "m4_clear", "cell_tol", ("cbore_h - 0.5", "beam_z0 + 1"), b)
     # overload stops: corner posts merged into the wall corners, and a boss under the load end
     for i, (sx, sy) in enumerate(SIGNS, 1):
@@ -202,10 +209,10 @@ def base():
         box(f"PostWeb{i}A", Xw, Y, ("floor_t - 0.5", "wall_z"), "join", on=b)
         box(f"PostWeb{i}B", X, Yw, ("floor_t - 0.5", "wall_z"), "join", on=b)
         cyl(f"PostInsert{i}", "insert_d", f"{sx}*post_xy", f"{sy}*post_xy", ("post_z - insert_h", "post_z + 1"), "cut", on=b)
-        hexpocket(f"PostKey{i}", f"{sx}*post_xy", f"{sy}*post_xy", "(key_d/2)", "key_d", (-1, "post_z - insert_h + 0.5"), b)
+        keyhole(f"PostKey{i}", f"{sx}*post_xy", f"{sy}*post_xy", (-1, "post_z - insert_h + 0.5"), b)
     cyl("BeamStop", 9, "bstop_x", 0, ("floor_t - 0.5", "bstop_z"), "join", on=b)
     cyl("BeamStopInsert", "insert_d", "bstop_x", 0, ("bstop_z - insert_h", "bstop_z + 1"), "cut", on=b)
-    hexpocket("BeamStopKey", "bstop_x", 0, "(key_d/2)", "key_d", (-1, "bstop_z - insert_h + 0.2"), b)
+    keyhole("BeamStopKey", "bstop_x", 0, (-1, "bstop_z - insert_h + 0.2"), b)
     # tray window in the -X wall (open at the top: no bridge) and tray bosses
     box("TrayWindow", ("-B/2 - 1", "-B/2 + wall + 0.5"), ("brd_y - win_w/2", "brd_y + win_w/2"), ("tray_z", "wall_z + 1"), "cut", on=b)
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
@@ -232,6 +239,8 @@ def base():
     box("SwSill", ("btn_x - btn_body/2 - 2.4", "btn_x + btn_body/2 + 2.4"), (yb + " - 3.4", yb + " + 1"), ("floor_t - 0.5", "btn_z - btn_body/2"), "join", on=b)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
+    fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
+    chamfer("BaseTaper", [[0, -46, 0]], "foot_c", b)
 
 def tray():
     t = "Tray"
@@ -255,6 +264,7 @@ def tray():
     box("EndStop", ("ads_x1 + board_clr", "ads_x1 + board_clr + 1.5"), ("brd_y - 6", "brd_y + 6"), ("tray_z", "ads_z + pcb_t"), "join", on=t)
     box("EndStopMcu", ("brd_x1 + 0.1", "ads_x1 + board_clr + 0.5"), ("brd_y - 6", "brd_y + 6"), zt, "join", on=t)
     box("UsbOpening", ("-B/2 - 1", f"{xf2} + 0.1"), ("brd_y - usb_w/2", "brd_y + usb_w/2"), ("usb_z - usb_h/2", "usb_z + usb_h/2"), "cut", on=t)
+    fillet("UsbCorners", [[-44, 23 + a*6.25, 12.6 + b*3.5] for a in (1, -1) for b in (1, -1)], "usb_r", t)
 
 def carrier():
     c = "Carrier"; z = ("beam_z1", "plat_z0")
@@ -262,9 +272,9 @@ def carrier():
     fillet("CarrierCorners", corners(30.6, 21), 4, c)
     box("CarrierSlot", ("-car_half - 1", "beam_L/2 - clamp_L"), ("-car_slot", "car_slot"), ("beam_z1 - 1", "plat_z0 + 1"), "cut", on=c)
     box("CarrierRib", ("beam_L/2 - clamp_L", "car_half"), ("-beam_W/2", "beam_W/2"), ("plat_z0 - 1", "plat_z0 + rib_h - rib_clr"), "join", on=c)
+    headpocket("LoadCbore", "beam_L/2 - hole_b", "beam_L/2 - hole_a", ("beam_z1 + head_seat", "plat_z0 + rib_h + 1"), c)
     for n, a in (("Outer", "hole_a"), ("Inner", "hole_b")):
         x = f"beam_L/2 - {a}"
-        hexpocket(f"LoadCbore{n}", x, 0, "cbore_x", "cbore_d", ("beam_z1 + head_seat", "plat_z0 + rib_h + 1"), c)
         slot(f"LoadHole{n}", x, 0, "m4_clear", "cell_tol", ("beam_z1 - 1", "beam_z1 + head_seat + 0.5"), c)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"CarrierMag{i}", "mag_d", f"{sx}*mag_xy", f"{sy}*mag_xy", ("plat_z0 - mag_h", "plat_z0 + 1"), "cut", on=c)
@@ -284,7 +294,7 @@ def platter():
     box("RibSlot", ("beam_L/2 - clamp_L - fit", "car_half + fit"), ("-beam_W/2 - fit", "beam_W/2 + fit"), ("plat_z0 - 1", "plat_z0 + rib_h"), "cut", on=p)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"PlatterMag{i}", "mag_d", f"{sx}*mag_xy", f"{sy}*mag_xy", ("plat_z0 - 1", "plat_z0 + mag_h"), "cut", on=p)
-    chamfer("PlatterEdge", [[0, -50, 27.5]], 1, p)
+    chamfer("PlatterEdge", [[0, -50, 27.5]], "edge_c", p)
 
 def tare_cap():
     c = "TareCap"; yi = "-(B/2 - wall)"
@@ -298,7 +308,7 @@ def coupon():
     """20-minute test print: every fit in one small block."""
     c = "FitCoupon"; x0, y0 = 70, -20
     box("CouponBlock", (x0, x0 + 62), (y0, y0 + 16), (0, 7), body=c)
-    hexpocket("CouponCbore", x0 + 8, y0 + 8, "cbore_x", "cbore_d", ("7 - cbore_h", 8), c)
+    slot("CouponCbore", x0 + 8, y0 + 8, "cbore_d", "cell_tol", ("7 - cbore_h", 8), c)
     slot("CouponHole", x0 + 8, y0 + 8, "m4_clear", "cell_tol", (-1, 5), c)
     cyl("CouponInsert", "insert_d", x0 + 19, y0 + 8, ("7 - insert_h", 8), "cut", on=c)
     cyl("CouponMagnet", "mag_d", x0 + 27, y0 + 8, ("7 - mag_h", 8), "cut", on=c)
@@ -337,7 +347,7 @@ def refs():
         cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z + tray_t - 6 + 2", "tray_z + tray_t + 0.1"), "join", on=f"REF_M3_{n}")
 
 PARAMS += [("tb_ax", "brd_x0 + 5", "tray boss A x"), ("tb_ay", "10", "tray boss A y"), ("tb_bx", "ads_x1 + board_clr + 1.5 + 3.9", "tray boss B x")]
-PRINTED = {"Base": "#3b4652", "Tray": "#c98a3c", "Carrier": "#8c97a3", "Platter": "#e4e0d8", "TareCap": "#c98a3c", "FitCoupon": "#8c97a3"}
+PRINTED = {"Base": "#2b2a28", "Tray": "#2b2a28", "Carrier": "#8f8a82", "Platter": "#ece6da", "TareCap": "#b88a44", "FitCoupon": "#8f8a82"}
 
 if __name__ == "__main__":
     params(PARAMS)

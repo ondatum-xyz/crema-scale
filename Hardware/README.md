@@ -1,8 +1,12 @@
 # Crema Open: a Bluetooth espresso scale you can print
 
-Rev B prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Five printed parts, no supports, off-the-shelf electronics.
+Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Five printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
+
+| USB side | Underside |
+|---|---|
+| ![USB side](images/rear.png) | ![Underside](images/underside.png) |
 
 > **Status: designed and checked in CAD, not yet printed.** Its predecessor, rev A, has been printed and works. Go through [VERIFY.md](VERIFY.md) on your first build. Accuracy hasn't been measured on this enclosure.
 
@@ -66,11 +70,11 @@ python3 check.py && python3 export.py
 | Magnet size | `mag_d`, `mag_h` | carrier, platter |
 | Battery | `bat_L`, `bat_W`, `bat_T` | base |
 
-Lengths need care beyond the values in `check.py`: rerun it after every change.
+Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **48 of 48 pass**.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **50 of 50 pass**.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -80,13 +84,14 @@ Lengths need care beyond the values in `check.py`: rerun it after every change.
 | Platter to corner stops, cell to its stop (as printed) | 1.0, 1.0 | 1.0, 1.0 |
 | Plastic under a screw head | 2.0 | 2.0 |
 | Base wall, floor | 2.5, 2.5 | 2.5, 2.5 |
+| Plastic outside a corner insert, on the diagonal | 3.9 | 3.9 |
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
 | Rebuild with 8 parameter sets (110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
 
-The STLs are watertight, one shell each. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.2 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 8.9 mm button hole and the 3.5 mm cable-tie tunnel.
+The STLs are watertight, one shell each. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 7.6 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 8.9 mm button hole and the 3.5 mm cable-tie tunnel.
 
 ## Licence
 

@@ -4,7 +4,7 @@ A Bluetooth espresso scale you can print and build yourself. It streams weight t
 
 ![The assembled scale](Hardware/images/assembled.png)
 
-> **Prototype.** The electronics and firmware run on a working prototype. This enclosure (rev B) has been designed and checked in CAD but not printed yet, and its accuracy hasn't been measured.
+> **Prototype.** The electronics and firmware run on a working prototype. This enclosure (rev B.1) has been designed and checked in CAD but not printed yet, and its accuracy hasn't been measured.
 
 | Folder | What |
 |---|---|

@@ -13,9 +13,27 @@
    "command": "parameters.add",
    "params": {
     "name": "R_plat",
-    "expression": "10 mm",
+    "expression": "17 mm",
     "unit": "mm",
     "comment": "platter corner radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "edge_c",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "chamfer round the platter top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "foot_c",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "45 degree taper at the bottom of the base"
    }
   },
   {
@@ -222,7 +240,7 @@
     "name": "cbore_d",
     "expression": "shcs_head_d + 2*cbore_clear",
     "unit": "mm",
-    "comment": "counterbore, across flats"
+    "comment": "counterbore diameter"
    }
   },
   {
@@ -465,7 +483,7 @@
     "name": "key_d",
     "expression": "2.5 mm",
     "unit": "mm",
-    "comment": "hex key hole, across flats"
+    "comment": "key hole, across flats"
    }
   },
   {
@@ -664,6 +682,15 @@
     "expression": "7 mm",
     "unit": "mm",
     "comment": "USB-C opening height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "usb_r",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "USB-C opening corner radius"
    }
   },
   {
@@ -989,36 +1016,6 @@
    }
   },
   {
-   "command": "solid.fillet",
-   "params": {
-    "edges": [
-     [
-      46,
-      46,
-      10
-     ],
-     [
-      46,
-      -46,
-      10
-     ],
-     [
-      -46,
-      46,
-      10
-     ],
-     [
-      -46,
-      -46,
-      10
-     ]
-    ],
-    "radius": "R_plat - skirt_t - gap_r",
-    "body": "Base",
-    "name": "BaseCorners"
-   }
-  },
-  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -1094,55 +1091,52 @@
    }
   },
   {
-   "command": "sketch.create",
+   "command": "solid.box",
    "params": {
-    "plane": "XY",
-    "offset": "-1",
-    "name": "FixCboreOuterSk"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "(-(beam_L/2) + hole_a)+cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_a)+cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_a)",
-      "(0)+(((cbore_d)/2)*1.1547)"
-     ],
-     [
-      "(-(beam_L/2) + hole_a)-cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_a)-cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_a)",
-      "(0)-(((cbore_d)/2)*1.1547)"
-     ]
+    "corner": [
+     "(-(beam_L/2) + hole_a) - cell_tol",
+     "-cbore_d/2",
+     "-1"
     ],
-    "closed": true
+    "length": "((-(beam_L/2) + hole_b) + cell_tol) - ((-(beam_L/2) + hole_a) - cell_tol)",
+    "width": "(cbore_d/2) - (-cbore_d/2)",
+    "height": "(cbore_h) - (-1)",
+    "operation": "cut",
+    "name": "FixCboreMid",
+    "targets": [
+     "Base"
+    ]
    }
   },
   {
-   "command": "sketch.finish",
-   "params": {}
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cbore_d",
+    "operation": "cut",
+    "name": "FixCboreA",
+    "base": [
+     "(-(beam_L/2) + hole_a) - cell_tol",
+     "0",
+     "-1"
+    ],
+    "height": "(cbore_h) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
   },
   {
-   "command": "solid.extrude",
+   "command": "solid.cylinder",
    "params": {
-    "distance": "(cbore_h) - (-1)",
+    "diameter": "cbore_d",
     "operation": "cut",
-    "name": "FixCboreOuter",
+    "name": "FixCboreB",
+    "base": [
+     "(-(beam_L/2) + hole_b) + cell_tol",
+     "0",
+     "-1"
+    ],
+    "height": "(cbore_h) - (-1)",
     "targets": [
      "Base"
     ]
@@ -1195,61 +1189,6 @@
      "cbore_h - 0.5"
     ],
     "height": "(beam_z0 + 1) - (cbore_h - 0.5)",
-    "targets": [
-     "Base"
-    ]
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XY",
-    "offset": "-1",
-    "name": "FixCboreInnerSk"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "(-(beam_L/2) + hole_b)+cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_b)+cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_b)",
-      "(0)+(((cbore_d)/2)*1.1547)"
-     ],
-     [
-      "(-(beam_L/2) + hole_b)-cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_b)-cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(-(beam_L/2) + hole_b)",
-      "(0)-(((cbore_d)/2)*1.1547)"
-     ]
-    ],
-    "closed": true
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "distance": "(cbore_h) - (-1)",
-    "operation": "cut",
-    "name": "FixCboreInner",
     "targets": [
      "Base"
     ]
@@ -1390,28 +1329,52 @@
    "params": {
     "points": [
      [
-      "(1*post_xy)+(key_d/2)",
-      "(1*post_xy)-(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
      ],
      [
-      "(1*post_xy)+(key_d/2)",
-      "(1*post_xy)+(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(1*post_xy)",
-      "(1*post_xy)+(((key_d)/2)*1.1547)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(1*post_xy)-(key_d/2)",
-      "(1*post_xy)+(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(1*post_xy)-(key_d/2)",
-      "(1*post_xy)-(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(1*post_xy)",
-      "(1*post_xy)-(((key_d)/2)*1.1547)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
      ]
     ],
     "closed": true
@@ -1515,28 +1478,52 @@
    "params": {
     "points": [
      [
-      "(-1*post_xy)+(key_d/2)",
-      "(1*post_xy)-(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
      ],
      [
-      "(-1*post_xy)+(key_d/2)",
-      "(1*post_xy)+(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(-1*post_xy)",
-      "(1*post_xy)+(((key_d)/2)*1.1547)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(-1*post_xy)-(key_d/2)",
-      "(1*post_xy)+(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(-1*post_xy)-(key_d/2)",
-      "(1*post_xy)-(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(-1*post_xy)",
-      "(1*post_xy)-(((key_d)/2)*1.1547)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
      ]
     ],
     "closed": true
@@ -1640,28 +1627,52 @@
    "params": {
     "points": [
      [
-      "(-1*post_xy)+(key_d/2)",
-      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
      ],
      [
-      "(-1*post_xy)+(key_d/2)",
-      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(-1*post_xy)",
-      "(-1*post_xy)+(((key_d)/2)*1.1547)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(-1*post_xy)-(key_d/2)",
-      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(-1*post_xy)-(key_d/2)",
-      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(-1*post_xy)",
-      "(-1*post_xy)-(((key_d)/2)*1.1547)"
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
      ]
     ],
     "closed": true
@@ -1765,28 +1776,52 @@
    "params": {
     "points": [
      [
-      "(1*post_xy)+(key_d/2)",
-      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
      ],
      [
-      "(1*post_xy)+(key_d/2)",
-      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(1*post_xy)",
-      "(-1*post_xy)+(((key_d)/2)*1.1547)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(1*post_xy)-(key_d/2)",
-      "(-1*post_xy)+(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(1*post_xy)-(key_d/2)",
-      "(-1*post_xy)-(((key_d)/2)*0.57735)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(1*post_xy)",
-      "(-1*post_xy)-(((key_d)/2)*1.1547)"
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*0.258819"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*-0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.258819",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.707107",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(1*post_xy) + (key_d/2/cos(15 deg))*0.965926",
+      "(-1*post_xy) + (key_d/2/cos(15 deg))*-0.258819"
      ]
     ],
     "closed": true
@@ -1854,28 +1889,52 @@
    "params": {
     "points": [
      [
-      "(bstop_x)+(key_d/2)",
-      "(0)-(((key_d)/2)*0.57735)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.965926",
+      "(0) + (key_d/2/cos(15 deg))*0.258819"
      ],
      [
-      "(bstop_x)+(key_d/2)",
-      "(0)+(((key_d)/2)*0.57735)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.707107",
+      "(0) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(bstop_x)",
-      "(0)+(((key_d)/2)*1.1547)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.258819",
+      "(0) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(bstop_x)-(key_d/2)",
-      "(0)+(((key_d)/2)*0.57735)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.258819",
+      "(0) + (key_d/2/cos(15 deg))*0.965926"
      ],
      [
-      "(bstop_x)-(key_d/2)",
-      "(0)-(((key_d)/2)*0.57735)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.707107",
+      "(0) + (key_d/2/cos(15 deg))*0.707107"
      ],
      [
-      "(bstop_x)",
-      "(0)-(((key_d)/2)*1.1547)"
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.965926",
+      "(0) + (key_d/2/cos(15 deg))*0.258819"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.965926",
+      "(0) + (key_d/2/cos(15 deg))*-0.258819"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.707107",
+      "(0) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*-0.258819",
+      "(0) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.258819",
+      "(0) + (key_d/2/cos(15 deg))*-0.965926"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.707107",
+      "(0) + (key_d/2/cos(15 deg))*-0.707107"
+     ],
+     [
+      "(bstop_x) + (key_d/2/cos(15 deg))*0.965926",
+      "(0) + (key_d/2/cos(15 deg))*-0.258819"
      ]
     ],
     "closed": true
@@ -2268,6 +2327,51 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      46,
+      46,
+      10
+     ],
+     [
+      46,
+      -46,
+      10
+     ],
+     [
+      -46,
+      46,
+      10
+     ],
+     [
+      -46,
+      -46,
+      10
+     ]
+    ],
+    "radius": "R_plat - skirt_t - gap_r",
+    "body": "Base",
+    "name": "BaseCorners"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      0,
+      -46,
+      0
+     ]
+    ],
+    "distance": "foot_c",
+    "body": "Base",
+    "name": "BaseTaper"
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -2516,6 +2620,36 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -44,
+      29.25,
+      16.1
+     ],
+     [
+      -44,
+      29.25,
+      9.1
+     ],
+     [
+      -44,
+      16.75,
+      16.1
+     ],
+     [
+      -44,
+      16.75,
+      9.1
+     ]
+    ],
+    "radius": "usb_r",
+    "body": "Tray",
+    "name": "UsbCorners"
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -2598,55 +2732,52 @@
    }
   },
   {
-   "command": "sketch.create",
+   "command": "solid.box",
    "params": {
-    "plane": "XY",
-    "offset": "beam_z1 + head_seat",
-    "name": "LoadCboreOuterSk"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "(beam_L/2 - hole_a)+cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_a)+cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_a)",
-      "(0)+(((cbore_d)/2)*1.1547)"
-     ],
-     [
-      "(beam_L/2 - hole_a)-cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_a)-cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_a)",
-      "(0)-(((cbore_d)/2)*1.1547)"
-     ]
+    "corner": [
+     "(beam_L/2 - hole_b) - cell_tol",
+     "-cbore_d/2",
+     "beam_z1 + head_seat"
     ],
-    "closed": true
+    "length": "((beam_L/2 - hole_a) + cell_tol) - ((beam_L/2 - hole_b) - cell_tol)",
+    "width": "(cbore_d/2) - (-cbore_d/2)",
+    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "operation": "cut",
+    "name": "LoadCboreMid",
+    "targets": [
+     "Carrier"
+    ]
    }
   },
   {
-   "command": "sketch.finish",
-   "params": {}
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cbore_d",
+    "operation": "cut",
+    "name": "LoadCboreA",
+    "base": [
+     "(beam_L/2 - hole_b) - cell_tol",
+     "0",
+     "beam_z1 + head_seat"
+    ],
+    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "targets": [
+     "Carrier"
+    ]
+   }
   },
   {
-   "command": "solid.extrude",
+   "command": "solid.cylinder",
    "params": {
-    "distance": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "diameter": "cbore_d",
     "operation": "cut",
-    "name": "LoadCboreOuter",
+    "name": "LoadCboreB",
+    "base": [
+     "(beam_L/2 - hole_a) + cell_tol",
+     "0",
+     "beam_z1 + head_seat"
+    ],
+    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
     "targets": [
      "Carrier"
     ]
@@ -2699,61 +2830,6 @@
      "beam_z1 - 1"
     ],
     "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
-    "targets": [
-     "Carrier"
-    ]
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XY",
-    "offset": "beam_z1 + head_seat",
-    "name": "LoadCboreInnerSk"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "(beam_L/2 - hole_b)+cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_b)+cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_b)",
-      "(0)+(((cbore_d)/2)*1.1547)"
-     ],
-     [
-      "(beam_L/2 - hole_b)-cbore_x",
-      "(0)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_b)-cbore_x",
-      "(0)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(beam_L/2 - hole_b)",
-      "(0)-(((cbore_d)/2)*1.1547)"
-     ]
-    ],
-    "closed": true
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "distance": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
-    "operation": "cut",
-    "name": "LoadCboreInner",
     "targets": [
      "Carrier"
     ]
@@ -3150,7 +3226,7 @@
       27.5
      ]
     ],
-    "distance": "1",
+    "distance": "edge_c",
     "body": "Platter",
     "name": "PlatterEdge"
    }
@@ -3243,55 +3319,52 @@
    }
   },
   {
-   "command": "sketch.create",
+   "command": "solid.box",
    "params": {
-    "plane": "XY",
-    "offset": "7 - cbore_h",
-    "name": "CouponCboreSk"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "(78)+cbore_x",
-      "(-12)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(78)+cbore_x",
-      "(-12)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(78)",
-      "(-12)+(((cbore_d)/2)*1.1547)"
-     ],
-     [
-      "(78)-cbore_x",
-      "(-12)+(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(78)-cbore_x",
-      "(-12)-(((cbore_d)/2)*0.57735)"
-     ],
-     [
-      "(78)",
-      "(-12)-(((cbore_d)/2)*1.1547)"
-     ]
+    "corner": [
+     "(78)-cell_tol",
+     "(-12)-cbore_d/2",
+     "7 - cbore_h"
     ],
-    "closed": true
+    "length": "((78)+cell_tol) - ((78)-cell_tol)",
+    "width": "((-12)+cbore_d/2) - ((-12)-cbore_d/2)",
+    "height": "(8) - (7 - cbore_h)",
+    "operation": "cut",
+    "name": "CouponCboreMid",
+    "targets": [
+     "FitCoupon"
+    ]
    }
   },
   {
-   "command": "sketch.finish",
-   "params": {}
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cbore_d",
+    "operation": "cut",
+    "name": "CouponCboreA",
+    "base": [
+     "(78)-cell_tol",
+     "-12",
+     "7 - cbore_h"
+    ],
+    "height": "(8) - (7 - cbore_h)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
   },
   {
-   "command": "solid.extrude",
+   "command": "solid.cylinder",
    "params": {
-    "distance": "(8) - (7 - cbore_h)",
+    "diameter": "cbore_d",
     "operation": "cut",
-    "name": "CouponCbore",
+    "name": "CouponCboreB",
+    "base": [
+     "(78)+cell_tol",
+     "-12",
+     "7 - cbore_h"
+    ],
+    "height": "(8) - (7 - cbore_h)",
     "targets": [
      "FitCoupon"
     ]
@@ -3912,7 +3985,7 @@
     "bodies": [
      "Base"
     ],
-    "color": "#3b4652"
+    "color": "#2b2a28"
    }
   },
   {
@@ -3921,7 +3994,7 @@
     "bodies": [
      "Tray"
     ],
-    "color": "#c98a3c"
+    "color": "#2b2a28"
    }
   },
   {
@@ -3930,7 +4003,7 @@
     "bodies": [
      "Carrier"
     ],
-    "color": "#8c97a3"
+    "color": "#8f8a82"
    }
   },
   {
@@ -3939,7 +4012,7 @@
     "bodies": [
      "Platter"
     ],
-    "color": "#e4e0d8"
+    "color": "#ece6da"
    }
   },
   {
@@ -3948,7 +4021,7 @@
     "bodies": [
      "TareCap"
     ],
-    "color": "#c98a3c"
+    "color": "#b88a44"
    }
   },
   {
@@ -3957,7 +4030,7 @@
     "bodies": [
      "FitCoupon"
     ],
-    "color": "#8c97a3"
+    "color": "#8f8a82"
    }
   }
  ]

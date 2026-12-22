@@ -1,10 +1,18 @@
 # Changelog
 
+## Rev B.1
+
+- **Round recesses for the M4 socket heads**, in place of hexagons. The heads are round, so the hexagons were wrong. Each pair of screws shares one round-ended pocket.
+- Key holes are 12-sided, so they look round. True 2.5 mm circles export as very short segments, which make some printers stutter.
+- Softer shape: 17 mm corners instead of 10, a 2.5 mm taper under the base, a 1.6 mm chamfer on the platter, and rounded USB corners. The working heights, the load path and the fits are unchanged.
+- New suggested colours: off-white platter, near-black base and tray, gold button.
+- Print the base, tray, carrier, platter and coupon again if you started from rev B. The tare cap is unchanged.
+
 ## Rev B, against rev A
 
 Rev A was the first printed prototype. Its files aren't published.
 
-**Kept:** the 100 mm footprint and 27.5 mm height, the cell and its orientation, hex recesses for M4 socket heads, 2 mm of plastic under each head, simple corner posts, screw-adjusted stops, the skirt, the 4 × 1.5 mm magnets, the board stack and its firmware pin map.
+**Kept:** the 100 mm footprint and 27.5 mm height, the cell and its orientation, recesses for M4 socket heads, 2 mm of plastic under each head, simple corner posts, screw-adjusted stops, the skirt, the 4 × 1.5 mm magnets, the board stack and its firmware pin map.
 
 | Change | Why |
 |---|---|

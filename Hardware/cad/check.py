@@ -4,6 +4,7 @@
     python3 check.py [design.sc]        # needs solidcraft-cli on PATH; exits 1 if a check fails
 """
 import json, pathlib, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).parent
 SC = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "crema-open.sc")
 bad = 0
@@ -66,6 +67,8 @@ gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 23, 12], 
 gap("USB opening height", 7.0, [-45, 23, 12], UP, "Tray", [-45, 23, 12], DN, "Tray", 2)
 gap("Face plate beside the USB opening", 2.05, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 40, 12], [0, -1, 0], "Tray", 1)
 gap("USB sill above the base floor", 6.6, [-45, 23, 12], DN, "Tray", [30, 5, 10], DN, "Base", 2)
+gap("Base tapers in at the bottom, 0.5 mm up", 2.0, [50, 0, 0.5], [-1, 0, 0], "Base", [50, 0, 12], [-1, 0, 0], "Base", 0)
+gap("Plastic outside a corner insert (3.93 on the diagonal, x part)", 2.778, [50, 50, 20], [-0.70710678, -0.70710678, 0], "Base", [38, 38, 20], [0.70710678, 0.70710678, 0], "Base", 0)
 near("Screw heads inside the base", 0.3, B["REF_M4_1"]["bbox"]["min"][2])
 near("Screw heads to platter", 0.5, dist(res[13]))
 for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), ("Carrier to tray", 5, 1.0), ("Platter to tray", 6, 1.0),
@@ -77,7 +80,7 @@ row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
 for n in ("Base", "Tray", "Carrier", "Platter", "TareCap", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
 
 print("\nresult | rebuild with | expected | measured")
-for label, ps in {
+VARIANTS = {
     "platter 110": ["P=110 mm"],
     "wider, thicker MCU clone": ["pm_W=18.6 mm", "pm_L=34 mm", "pm_pcb_t=1.6 mm"],
     "taller tact switch": ["btn_h=7 mm"],
@@ -86,8 +89,10 @@ for label, ps in {
     "cell hole tolerance 0.5": ["cell_tol=0.5 mm"],
     "60 mm cell": ["beam_L=60 mm"],
     "13 mm high cell": ["beam_H=13 mm"],
-}.items():
-    r, err = run([{"command": "inspect.measure", "params": {"summary": True}}, {"command": "inspect.interference", "params": {}}], ps)
+}
+CMDS = [{"command": "inspect.measure", "params": {"summary": True}}, {"command": "inspect.interference", "params": {}}]
+with ThreadPoolExecutor(4) as pool: built = list(pool.map(lambda ps: run(CMDS, ps), VARIANTS.values()))
+for (label, ps), (r, err) in zip(VARIANTS.items(), built):
     ok = r is not None and r[1]["count"] == 0 and len(r[0]["bodies"]) == len(B) and all(b["closed"] for b in r[0]["bodies"])
     row(f"{label}: {', '.join(ps)}", "rebuilds, 0 overlaps", err or f"{r[1]['count']} overlaps " + str([(i.get('a'), i.get('b')) for i in r[1].get('interferences', [])][:4]), ok)
 print(f"\n{bad} failed"); sys.exit(bool(bad))

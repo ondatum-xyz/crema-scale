@@ -15,11 +15,11 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The STLs are already the ri
 | `tray` | 4 | 100 % | |
 | `tare-cap` | 4 | 100 % | print with a brim |
 
-**Check the coupon**, from the hexagon end:
+**Check the coupon**, from the end with the wide round pocket:
 
 | Feature | Should | If not |
 |---|---|---|
-| Hexagon | M4 socket head drops in and sits 0.3 mm below the top | raise `cbore_clear` |
+| Wide round pocket | M4 socket head drops in and sits 0.3 mm below the top | raise `cbore_clear` |
 | 4.0 mm hole | insert starts by hand, sinks with heat | `insert_d` |
 | 4.2 mm pocket | magnet pushes in flush | `mag_d` |
 | 8.9 mm hole | tare cap slides freely | `cap_clr` |
