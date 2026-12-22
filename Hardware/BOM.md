@@ -14,6 +14,8 @@ Specs only, so you can buy anywhere. **Measure what arrives:** clones vary.
 | 1 | LiPo (optional) | 1S 3.7 V, 603040 (6 × 30 × 40 mm), **with a protection circuit** |
 | – | Wire | 28–30 AWG silicone, 0.5 m in total |
 
+**With the [carrier board](pcb/README.md)** you don't need the 1 × 12 headers or most of the wire. Its own parts list is on that page.
+
 ## Hardware
 
 | Qty | Part | Use |
@@ -38,6 +40,7 @@ Specs only, so you can buy anywhere. **Measure what arrives:** clones vary.
 | 1 | `platter.stl` | 44 cm³ |
 | 1 | `carrier.stl` | 14 cm³ |
 | 1 | `tray.stl` | 3 cm³ |
+| – | `usb-face.stl` | replaces the tray if you use the carrier board |
 | 1 | `tare-cap.stl` | 0.3 cm³ |
 | 1 | `fit-coupon.stl` | 5 cm³ |
 

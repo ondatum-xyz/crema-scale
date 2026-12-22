@@ -14,7 +14,7 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 |---|---|
 | Size | 100 × 100 mm, 27.5 mm to the top, about 29.5 mm on its feet |
 | Load cell | 2 kg single-point, 58 × 12.7 × 12.7 mm, 4 × M4. Use it for cups, not for tamping |
-| Electronics | Pro Micro nRF52840 (nice!nano v2 compatible) with a CJMCU-1232 (ADS1232) stacked on top |
+| Electronics | Pro Micro nRF52840 (nice!nano v2 compatible) and a CJMCU-1232 (ADS1232), either stacked and hand-wired or on the [carrier board](pcb/README.md) |
 | Power | USB-C, or an optional 1S LiPo charged through the board. The battery option is **unproven** |
 | Display | None: the phone is the display. The floor at the back right is free for one later |
 | Printer | Any bed of 105 mm or more, PETG, 0.4 mm nozzle |
@@ -36,6 +36,7 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 - **Platter:** drops onto the carrier. Weight holds it down, a frame locates it, and magnets stop it lifting off. Pull it off to wash it; the calibration isn't disturbed.
 - **Overload stops:** four corner screws and one under the cell, set from below. They take the load before the cell bends too far.
 - **Electronics tray:** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
+- **Or the carrier board:** both modules side by side on a small circuit board, with plugs for the load cell, button and battery. It screws to the same two bosses and needs `usb-face.stl` instead of the tray.
 - **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The tare button has a cone seat. It shrugs off drips; **it isn't waterproof**. Don't rinse the base.
 
 ![Section through the load cell](images/section.png)
@@ -49,6 +50,8 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 | `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
 | `cad/crema-open.batch.json` | Generated SolidCraft command script |
 | `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
+| `cad/crema-carrier.*` | The same design with the carrier board in place of the tray |
+| `pcb/` | [The carrier board](pcb/README.md): KiCad project, factory files, build notes |
 | `cad/check.py`, `cad/export.py` | The acceptance checks, and the STEP/STL export |
 
 To change something: edit `PARAMS` in `build.py`, then
@@ -57,7 +60,9 @@ To change something: edit `PARAMS` in `build.py`, then
 cd cad
 python3 build.py
 solidcraft-cli run crema-open.batch.json --save crema-open.sc
-python3 check.py && python3 export.py
+python3 build.py --carrier
+solidcraft-cli run crema-carrier.batch.json --save crema-carrier.sc
+python3 check.py && python3 check.py crema-carrier.sc && python3 export.py
 ```
 
 | If yours differs | Change | Reprint |
@@ -74,7 +79,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **50 of 50 pass**.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **50 of 50 pass** for the stacked build, and **58 of 58** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -95,4 +100,4 @@ The STLs are watertight, one shell each. In print orientation the only unsupport
 
 ## Licence
 
-See the [main README](../README.md#licence).
+CERN-OHL-S-2.0. The published copy, with the licence text, is [crema-scale](https://github.com/ondatum-xyz/crema-scale).

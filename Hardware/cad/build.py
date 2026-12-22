@@ -4,11 +4,14 @@
     python3 build.py                                  # write the script
     solidcraft-cli run crema-open.batch.json --save crema-open.sc
 
+Add --carrier for the build with the carrier board (../pcb): it swaps the tray for a small USB face
+plate and writes crema-carrier.batch.json. The base, carrier, platter and cap are the same.
+
 Every dimension is a named parameter in PARAMS. Units are mm, z is up, z = 0 is the
 underside of the base, x = 0 / y = 0 is the centre of the platter and of the load cell.
 Python 3 standard library only.
 """
-import json, math, pathlib
+import json, math, pathlib, sys
 
 PARAMS = [
  # name, expression, meaning
@@ -266,6 +269,46 @@ def tray():
     box("UsbOpening", ("-B/2 - 1", f"{xf2} + 0.1"), ("brd_y - usb_w/2", "brd_y + usb_w/2"), ("usb_z - usb_h/2", "usb_z + usb_h/2"), "cut", on=t)
     fillet("UsbCorners", [[-44, 23 + a*6.25, 12.6 + b*3.5] for a in (1, -1) for b in (1, -1)], "usb_r", t)
 
+PCB_OUTLINE = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (31.5, 41.5), (31.5, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]   # as in ../pcb/build.py
+PCB_PARAMS = [
+ ("cb_z", "tray_z", "carrier board underside, on the tray bosses"), ("cb_t", "1.6", "carrier board thickness"),
+ ("cb_pm_z", "cb_z + cb_t + hdr_h", "module undersides"), ("cb_usb_z", "cb_pm_z + pm_pcb_t + usb_c", "USB-C centre height"),
+ ("cb_ads_x0", "1", "ADC module, USB side"), ("cb_tail", "1.5", "solder tails under the board"), ("face_t", "2", "face plate foot on the board"),
+]
+
+def usb_face():
+    """Carrier-board build: the USB face plate, held by the screw at tray boss A."""
+    t = "UsbFace"
+    xf1 = "-B/2 + wall + fl_clr"; xf2 = f"{xf1} + fl_t"; hw = "(win_w/2 - win_clr)"; fw = "(win_w/2 + fl_ovl)"
+    box("FaceFlange", (xf1, xf2), (f"brd_y - {fw}", f"brd_y + {fw}"), ("tray_z", "wall_z - 0.2"), body=t)
+    box("FacePlate", ("-B/2", f"{xf1} + 0.5"), (f"brd_y - {hw}", f"brd_y + {hw}"), ("tray_z", "wall_z - 0.2"), "join", on=t)
+    box("FaceRib", (xf1, xf2), ("tb_ay - 3.4", "brd_y - 9"), ("cb_z + cb_t", "cb_z + cb_t + 7"), "join", on=t)
+    box("FaceFoot", (xf1, "tb_ax + 3.5"), ("tb_ay - 3.4", "tb_ay + 3.4"), ("cb_z + cb_t", "cb_z + cb_t + face_t"), "join", on=t)
+    cyl("FaceHole", "m3_clear", "tb_ax", "tb_ay", ("cb_z", "cb_z + cb_t + face_t + 1"), "cut", on=t)
+    box("FaceOpening", ("-B/2 - 1", f"{xf2} + 0.1"), ("brd_y - usb_w/2", "brd_y + usb_w/2"), ("cb_usb_z - usb_h/2", "cb_usb_z + usb_h/2"), "cut", on=t)
+    fillet("FaceCorners", [[-44, 23 + a*6.25, 12.7 + b*3.5] for a in (1, -1) for b in (1, -1)], "usb_r", t)
+
+def carrier_refs():
+    """The carrier board and what sits on it, for fit checks only."""
+    poly("REF_Board", PCB_OUTLINE, ("cb_z", "cb_z + cb_t"), "new", body="REF_Carrier_PCB")
+    for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
+        cyl(f"REF_BoardHole{n}", 3.2, x, y, ("cb_z - 1", "cb_z + cb_t + 1"), "cut", on="REF_Carrier_PCB")
+        z = "cb_z + cb_t + face_t" if n == "A" else "cb_z + cb_t"
+        cyl(f"REF_M3{n}Head", 5.5, x, y, (z, z + " + 3"), body=f"REF_M3_{n}")
+        cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z - 3", z + " + 0.1"), "join", on=f"REF_M3_{n}")
+    box("REF_Mcu", ("-42", "-42 + pm_L"), ("brd_y - pm_W/2", "brd_y + pm_W/2"), ("cb_pm_z", "cb_pm_z + pm_pcb_t"), body="REF_MCU")
+    box("REF_Usb", ("-42 - usb_over", "-35.5"), ("brd_y - 4.47", "brd_y + 4.47"), ("cb_pm_z + pm_pcb_t", "cb_pm_z + pm_pcb_t + 3.2"), body="REF_USBC")
+    box("REF_Ads", ("cb_ads_x0", "cb_ads_x0 + ads_L"), ("brd_y - ads_W/2", "brd_y + ads_W/2"), ("cb_pm_z", "cb_pm_z + pcb_t"), body="REF_ADC")
+    box("REF_AdsParts", ("cb_ads_x0 + 2", "cb_ads_x0 + 21.5"), ("brd_y - 5", "brd_y + 5"), ("cb_pm_z + pcb_t", "cb_pm_z + pcb_t + 4"), body="REF_ADC_Parts")
+    for n, y in (("S", "brd_y - 7.62"), ("N", "brd_y + 7.62")):
+        for m, a, b in (("Mcu", -42, "-9.2"), ("Ads", "cb_ads_x0 + 0.3", "cb_ads_x0 + ads_L - 0.3")):
+            box(f"REF_{m}Hdr{n}", (a, b), (y + " - 1.27", y + " + 1.27"), ("cb_z + cb_t", "cb_pm_z"), body=f"REF_{m}Header{n}")
+            box(f"REF_{m}Tail{n}", (a, b), (y + " - 0.8", y + " + 0.8"), ("cb_z - cb_tail", "cb_z"), body=f"REF_{m}Tails{n}")
+    # JST PH plugs, 10 mm to the top of the bent wires; capacitors
+    for n, X, Y in (("Cell", (3.05, 14.95), (34.8, 39.3)), ("LiPo", (-30.45, -24.55), (34.8, 39.3)), ("Tare", (25.6, 30.1), (15.45, 21.35))):
+        box(f"REF_Plug{n}", X, Y, ("cb_z + cb_t", "cb_z + cb_t + 10"), body=f"REF_Plug_{n}")
+    box("REF_Caps", (15.2, 27), (35.7, 38.3), ("cb_z + cb_t", "cb_z + cb_t + 6"), body="REF_Capacitors")
+
 def carrier():
     c = "Carrier"; z = ("beam_z1", "plat_z0")
     box("CarrierPlate", ("-car_half", "car_half"), ("-car_half", "car_half"), z, body=c)
@@ -316,7 +359,7 @@ def coupon():
     box("CouponUsb", (x0 + 46, f"{x0 + 46} + usb_h"), (f"{y0 + 8} - usb_w/2", f"{y0 + 8} + usb_w/2"), (-1, 8), "cut", on=c)
     box("CouponSwitch", (x0 + 56, x0 + 63), (f"{y0 + 8} - btn_body/2 - 0.8", f"{y0 + 8} + btn_body/2 + 0.8"), (3, 8), "cut", on=c)
 
-def refs():
+def refs(stack=True):
     """Bought parts, for fit checks only. Not for printing."""
     box("REF_Cell", ("-beam_L/2", "beam_L/2"), ("-beam_W/2", "beam_W/2"), ("beam_z0", "beam_z1"), body="REF_LoadCell")
     for s in ("-", ""):
@@ -324,12 +367,7 @@ def refs():
             cyl(f"REF_CellTap{s}{a}", 3.3, f"{s}(beam_L/2 - {a})", 0, ("beam_z0 - 1", "beam_z1 + 1"), "cut", on="REF_LoadCell")
     box("REF_PotTop", (-12, 9), (-5, 5), ("beam_z1", "beam_z1 + 1.1"), body="REF_GaugeTop")
     box("REF_PotBot", (-12, 9), (-5, 5), ("beam_z0 - 1.1", "beam_z0"), body="REF_GaugeBottom")
-    box("REF_Mcu", ("brd_x0", "brd_x1"), ("brd_y - pm_W/2", "brd_y + pm_W/2"), ("pm_z", "pm_z + pm_pcb_t"), body="REF_MCU")
-    box("REF_Usb", ("brd_x0 - usb_over", "brd_x0 + 6.5"), ("brd_y - 4.47", "brd_y + 4.47"), ("pm_z + pm_pcb_t", "pm_z + pm_pcb_t + 3.2"), body="REF_USBC")
-    for n, s in (("S", "-"), ("N", "+")):
-        box(f"REF_Hdr{n}", ("brd_x0 + 2.5", "brd_x1"), (f"brd_y {s} 7.62 - 1.27", f"brd_y {s} 7.62 + 1.27"), ("pm_z + pm_pcb_t", "ads_z"), body=f"REF_Header{n}")
-        box(f"REF_Pins{n}", ("brd_x0 + 3", "brd_x1 - 1"), (f"brd_y {s} 7.62 - 0.32", f"brd_y {s} 7.62 + 0.32"), ("ads_z + pcb_t", "stack_z"), body=f"REF_Pins{n}")
-    box("REF_Ads", ("ads_x1 - ads_L", "ads_x1"), ("brd_y - ads_W/2", "brd_y + ads_W/2"), ("ads_z", "ads_z + pcb_t"), body="REF_ADC")
+    if stack: stack_refs()
     box("REF_Bat", ("bat_x - bat_L/2", "bat_x + bat_L/2"), ("bat_y - bat_W/2", "bat_y + bat_W/2"), ("floor_t", "floor_t + bat_T"), body="REF_LiPo")
     yb = "-(B/2 - wall) + btn_depth"
     box("REF_Sw", ("btn_x - btn_body/2", "btn_x + btn_body/2"), (yb + " - 3.5", yb), ("btn_z - btn_body/2", "btn_z + btn_body/2"), body="REF_Switch")
@@ -342,6 +380,14 @@ def refs():
         else:
             cyl(n + "Head", "shcs_head_d", x, 0, ("beam_z1 + head_seat", "beam_z1 + head_seat + shcs_head_h"), body=n)
             cyl(n + "Shank", 3.1, x, 0, ("beam_z1 + head_seat - shcs_L", "beam_z1 + head_seat + 0.1"), "join", on=n)
+
+def stack_refs():
+    box("REF_Mcu", ("brd_x0", "brd_x1"), ("brd_y - pm_W/2", "brd_y + pm_W/2"), ("pm_z", "pm_z + pm_pcb_t"), body="REF_MCU")
+    box("REF_Usb", ("brd_x0 - usb_over", "brd_x0 + 6.5"), ("brd_y - 4.47", "brd_y + 4.47"), ("pm_z + pm_pcb_t", "pm_z + pm_pcb_t + 3.2"), body="REF_USBC")
+    for n, s in (("S", "-"), ("N", "+")):
+        box(f"REF_Hdr{n}", ("brd_x0 + 2.5", "brd_x1"), (f"brd_y {s} 7.62 - 1.27", f"brd_y {s} 7.62 + 1.27"), ("pm_z + pm_pcb_t", "ads_z"), body=f"REF_Header{n}")
+        box(f"REF_Pins{n}", ("brd_x0 + 3", "brd_x1 - 1"), (f"brd_y {s} 7.62 - 0.32", f"brd_y {s} 7.62 + 0.32"), ("ads_z + pcb_t", "stack_z"), body=f"REF_Pins{n}")
+    box("REF_Ads", ("ads_x1 - ads_L", "ads_x1"), ("brd_y - ads_W/2", "brd_y + ads_W/2"), ("ads_z", "ads_z + pcb_t"), body="REF_ADC")
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
         cyl(f"REF_M3{n}Head", 5.5, x, y, ("tray_z + tray_t", "tray_z + tray_t + 3"), body=f"REF_M3_{n}")
         cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z + tray_t - 6 + 2", "tray_z + tray_t + 0.1"), "join", on=f"REF_M3_{n}")
@@ -351,6 +397,9 @@ PRINTED = {"Base": "#2b2a28", "Tray": "#2b2a28", "Carrier": "#8f8a82", "Platter"
 
 if __name__ == "__main__":
     params(PARAMS)
-    base(); tray(); carrier(); platter(); tare_cap(); coupon(); refs()
+    PCB = "--carrier" in sys.argv
+    if PCB: params(PCB_PARAMS); PRINTED["UsbFace"] = PRINTED.pop("Tray")
+    base(); usb_face() if PCB else tray(); carrier(); platter(); tare_cap(); coupon(); refs(not PCB)
+    if PCB: carrier_refs()
     for b, col in PRINTED.items(): cmd("appearance.assign", bodies=[b], color=col)
-    out = pathlib.Path(__file__).with_name("crema-open.batch.json"); write(out); print(out.name, len(S), "steps")
+    out = pathlib.Path(__file__).with_name("crema-carrier.batch.json" if PCB else "crema-open.batch.json"); write(out); print(out.name, len(S), "steps")

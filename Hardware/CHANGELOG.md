@@ -1,5 +1,10 @@
 # Changelog
 
+## Carrier board, rev A
+
+- An optional [circuit board](pcb/README.md) that replaces the hand wiring. The base, carrier, platter and tare cap don't change; the tray becomes a small USB face plate.
+- Firmware build `nrf52840_carrier` for its pin map.
+
 ## Rev B.1
 
 - **Round recesses for the M4 socket heads**, in place of hexagons. The heads are round, so the hexagons were wrong. Each pair of screws shares one round-ended pocket.
@@ -8,9 +13,7 @@
 - New suggested colours: off-white platter, near-black base and tray, gold button.
 - Print the base, tray, carrier, platter and coupon again if you started from rev B. The tare cap is unchanged.
 
-## Rev B, against rev A
-
-Rev A was the first printed prototype. Its files aren't published.
+## Rev B (this folder), against rev A (`Hardware/`)
 
 **Kept:** the 100 mm footprint and 27.5 mm height, the cell and its orientation, recesses for M4 socket heads, 2 mm of plastic under each head, simple corner posts, screw-adjusted stops, the skirt, the 4 × 1.5 mm magnets, the board stack and its firmware pin map.
 

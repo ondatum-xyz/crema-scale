@@ -28,7 +28,9 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The STLs are already the ri
 
 ## 2. Solder the boards
 
-Follow **[Stacked build](../Firmware/BREADBOARD.md#stacked-build-the-default)**, drawn to scale in [`stack.png`](../Firmware/docs/stack.png). In short:
+**Using the carrier board?** Follow [its page](pcb/README.md) for this step and step 3, and print `usb-face` instead of `tray`. What follows is the stacked build.
+
+Follow **[Stacked build](../../Firmware/BREADBOARD.md#stacked-build-the-default)**, drawn to scale in [`stack.png`](../../Firmware/docs/stack.png). In short:
 
 1. Header strips into the Pro Micro, long pins up, plastic on the component side. Trim the pins under the board: there is 2 mm of room.
 2. Rest the CJMCU-1232 on the pins, chip up, crystal away from the USB-C. **Check before soldering:** AINP2 must sit over VCC and GAIN0 over GND.
@@ -51,7 +53,7 @@ Cell wire colours vary. If pressing down makes the weight fall, swap green and w
 
 Do this before anything goes in the case: the reset button ends up under the ADC board.
 
-1. In `Firmware/`: `pio run -e nrf52840 -t upload`, then `pio device monitor` ([details](../Firmware/README.md)).
+1. In `Firmware/`: `pio run -e nrf52840 -t upload`, then `pio device monitor` ([details](../../Firmware/README.md)).
 2. Type `info` and press on the cell: `raw` must change. Short D0 to GND: it must say it is taring.
 3. If the VCC pin reads 0 V, see `VCC_CTRL_ACTIVE_LOW` in `Firmware/src/nrf52/config.h`.
 
@@ -83,6 +85,8 @@ Nobody has run this design from a battery yet. Leave it out if you're unsure.
 - Battery level relies on a divider that some clones leave out; then it shows as unknown.
 
 ## 8. Electronics tray
+
+**Carrier board:** put the face plate in the window, lower the board under its foot, then fit the M3 × 8 steel screw through the foot and the M3 × 6 nylon screw beside the antenna. Go to step 4 below.
 
 1. Slide the board stack onto the tray with the USB-C in the opening. The far end drops in front of the end wall.
 2. Fix the Pro Micro to the side walls with two dabs of hot glue.

@@ -18,6 +18,13 @@ CAD proves that parts fit each other at nominal size. It doesn't prove anything 
 - [ ] Tare cap moves freely, clicks, and doesn't rattle or stick when wet
 - [ ] Magnets hold the platter when the scale is picked up by it, and let go without straining the cell
 
+## Carrier board
+
+- [ ] Bench checks on [its page](pcb/README.md) pass before power is applied
+- [ ] USB cable goes fully home, and pushing it doesn't flex the board
+- [ ] Bluetooth range compared with the stacked build
+- [ ] `noise 800` compared with the stacked build
+
 ## Weighing
 
 - [ ] **Corner test:** the same 200 g at the centre and near all four corners. Aim for under 0.2 g difference

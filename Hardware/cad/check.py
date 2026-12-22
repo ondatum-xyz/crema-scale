@@ -2,12 +2,16 @@
 """Acceptance checks for crema-open.sc: expected vs measured, then rebuilds with other parameters.
 
     python3 check.py [design.sc]        # needs solidcraft-cli on PATH; exits 1 if a check fails
+
+Works on both builds: crema-open.sc (stacked boards on a tray) and crema-carrier.sc (carrier board).
 """
 import json, pathlib, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).parent
 SC = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "crema-open.sc")
 bad = 0
+PCB = "carrier" in pathlib.Path(SC).name; T = "UsbFace" if PCB else "Tray"   # what holds the USB opening
+TOP = "REF_ADC_Parts" if PCB else "REF_PinsN"                                 # the tallest electronics
 
 def run(cmds, params=()):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump({"commands": cmds}, f)
@@ -35,12 +39,14 @@ def dist(r):
     n = r.get("near") or []
     return min((x.get("distance_mm", x.get("distance", x.get("clearance"))) for x in n), default=99)
 
+EXTRA = [("Base", "REF_McuTailsS", 0.5, "Base to MCU solder tails"), ("Base", "REF_AdsTailsS", 0.5, "Base to ADC solder tails"), ("Base", "REF_AdsTailsN", 0.5, "Base to ADC solder tails, far row"), ("Carrier", "REF_Plug_Tare", 1.0, "Carrier to the tare plug and wires"),
+         ("Platter", "REF_Plug_Cell", 1.0, "Platter to the load cell plug and wires"), ("Platter", "REF_Plug_LiPo", 1.0, "Platter to the battery plug and wires"), ("Carrier", "REF_Plug_Cell", 1.0, "Carrier to the load cell plug"), ("REF_M3_A", "REF_MCU", 0.5, "Face plate screw to the MCU module")] if PCB else []
 print("result | check | expected | measured")
 res, err = run([{"command": "inspect.measure", "params": {}}, {"command": "inspect.interference", "params": {}},
-    clear("Base", "Platter"), clear("Carrier", "REF_PinsN"), clear("Carrier", "Base"), clear("Carrier", "Tray"),
-    clear("Platter", "Tray"), clear("Carrier", "REF_GaugeTop"), clear("Platter", "REF_GaugeTop"), clear("Base", "REF_GaugeBottom"),
-    clear("Tray", "REF_LoadCell"), clear("Carrier", "TareCap"), clear("TareCap", "Platter"), clear("REF_M4_3", "Platter"), clear("Tray", "REF_USBC"),
-    clear("Carrier", "REF_LiPo")])
+    clear("Base", "Platter"), clear("Carrier", TOP), clear("Carrier", "Base"), clear("Carrier", T),
+    clear("Platter", T), clear("Carrier", "REF_GaugeTop"), clear("Platter", "REF_GaugeTop"), clear("Base", "REF_GaugeBottom"),
+    clear("REF_Carrier_PCB" if PCB else T, "REF_LoadCell"), clear("Carrier", "TareCap"), clear("TareCap", "Platter"), clear("REF_M4_3", "Platter"), clear(T, "REF_USBC"),
+    clear("Carrier", "REF_LiPo")] + [clear(a, b) for a, b, *_ in EXTRA])
 if err: sys.exit(err)
 B = {b["name"]: b for b in res[0]["bodies"]}
 def ext(n, i): return B[n]["bbox"]["max"][i] - B[n]["bbox"]["min"][i]
@@ -63,26 +69,28 @@ gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "
 gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
 gap("Platter over a magnet", 2.4, [25, 25, 30], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
 gap("Rib to platter slot, sideways", 0.3, [15, 10, 25], [0, -1, 0], "Carrier", [15, 0, 25.2], [0, 1, 0], "Platter", 1)
-gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 23, 12], [0, -1, 0], "Tray", 1)
-gap("USB opening height", 7.0, [-45, 23, 12], UP, "Tray", [-45, 23, 12], DN, "Tray", 2)
-gap("Face plate beside the USB opening", 2.05, [-45, 23, 12], [0, 1, 0], "Tray", [-45, 40, 12], [0, -1, 0], "Tray", 1)
-gap("USB sill above the base floor", 6.6, [-45, 23, 12], DN, "Tray", [30, 5, 10], DN, "Base", 2)
+gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], T, [-45, 23, 12], [0, -1, 0], T, 1)
+gap("USB opening height", 7.0, [-45, 23, 12], UP, T, [-45, 23, 12], DN, T, 2)
+gap("Face plate beside the USB opening", 2.05, [-45, 23, 12], [0, 1, 0], T, [-45, 40, 12], [0, -1, 0], T, 1)
+gap("USB sill above the base floor", 6.7 if PCB else 6.6, [-45, 23, 12], DN, T, [30, 5, 10], DN, "Base", 2)
 gap("Base tapers in at the bottom, 0.5 mm up", 2.0, [50, 0, 0.5], [-1, 0, 0], "Base", [50, 0, 12], [-1, 0, 0], "Base", 0)
 gap("Plastic outside a corner insert (3.93 on the diagonal, x part)", 2.778, [50, 50, 20], [-0.70710678, -0.70710678, 0], "Base", [38, 38, 20], [0.70710678, 0.70710678, 0], "Base", 0)
 near("Screw heads inside the base", 0.3, B["REF_M4_1"]["bbox"]["min"][2])
 near("Screw heads to platter", 0.5, dist(res[13]))
-for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), ("Carrier to tray", 5, 1.0), ("Platter to tray", 6, 1.0),
+for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), (f"Carrier to {T}", 5, 1.0), (f"Platter to {T}", 6, 1.0),
                 ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 1.0),
-                ("Tray to load cell", 10, 1.0), ("Carrier to tare cap", 11, 1.0), ("Platter to tare cap", 12, 1.0), ("Tray to USB-C shell", 14, 1.0), ("Carrier to LiPo", 15, 2.0)):
+                ("Carrier board to load cell" if PCB else "Tray to load cell", 10, 0.25 if PCB else 1.0), ("Carrier to tare cap", 11, 1.0), ("Platter to tare cap", 12, 1.0), (f"{T} to USB-C shell", 14, 1.0), ("Carrier to LiPo", 15, 2.0)):
     v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
+for i, (_, _, w, n) in enumerate(EXTRA, 16): v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
+if PCB: v = B["Platter"]["bbox"]["min"][2] - (12.7 + 3.5); row("Skirt lip above the USB opening", ">= 1.5", round(v, 2), v >= 1.5)
 c = B["Carrier"]["bbox"]; s = min(-c["min"][0], c["max"][0], -c["min"][1], c["max"][1])
 row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
-for n in ("Base", "Tray", "Carrier", "Platter", "TareCap", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
+for n in ("Base", T, "Carrier", "Platter", "TareCap", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
 
 print("\nresult | rebuild with | expected | measured")
 VARIANTS = {
     "platter 110": ["P=110 mm"],
-    "wider, thicker MCU clone": ["pm_W=18.6 mm", "pm_L=34 mm", "pm_pcb_t=1.6 mm"],
+    "thicker MCU clone" if PCB else "wider, thicker MCU clone": ["pm_pcb_t=1.6 mm"] if PCB else ["pm_W=18.6 mm", "pm_L=34 mm", "pm_pcb_t=1.6 mm"],
     "taller tact switch": ["btn_h=7 mm"],
     "shorter tact switch": ["btn_h=4.3 mm"],
     "low M4 heads": ["shcs_head_h=3 mm"],
@@ -90,6 +98,7 @@ VARIANTS = {
     "60 mm cell": ["beam_L=60 mm"],
     "13 mm high cell": ["beam_H=13 mm"],
 }
+if PCB: del VARIANTS["platter 110"]   # the carrier board only fits the 100 mm scale
 CMDS = [{"command": "inspect.measure", "params": {"summary": True}}, {"command": "inspect.interference", "params": {}}]
 with ThreadPoolExecutor(4) as pool: built = list(pool.map(lambda ps: run(CMDS, ps), VARIANTS.values()))
 for (label, ps), (r, err) in zip(VARIANTS.items(), built):

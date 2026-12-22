@@ -3738,6 +3738,70 @@
    }
   },
   {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5.5",
+    "operation": "new",
+    "name": "REF_M3AHead",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z + tray_t"
+    ],
+    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
+    "body_name": "REF_M3_A"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.9",
+    "operation": "join",
+    "name": "REF_M3AShank",
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "tray_z + tray_t - 6 + 2"
+    ],
+    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
+    "targets": [
+     "REF_M3_A"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5.5",
+    "operation": "new",
+    "name": "REF_M3BHead",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z + tray_t"
+    ],
+    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
+    "body_name": "REF_M3_B"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.9",
+    "operation": "join",
+    "name": "REF_M3BShank",
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "tray_z + tray_t - 6 + 2"
+    ],
+    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
+    "targets": [
+     "REF_M3_B"
+    ]
+   }
+  },
+  {
    "command": "solid.box",
    "params": {
     "corner": [
@@ -3912,70 +3976,6 @@
     "height": "(beam_z1 + head_seat + 0.1) - (beam_z1 + head_seat - shcs_L)",
     "targets": [
      "REF_M4_4"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "5.5",
-    "operation": "new",
-    "name": "REF_M3AHead",
-    "base": [
-     "tb_ax",
-     "tb_ay",
-     "tray_z + tray_t"
-    ],
-    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
-    "body_name": "REF_M3_A"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "2.9",
-    "operation": "join",
-    "name": "REF_M3AShank",
-    "base": [
-     "tb_ax",
-     "tb_ay",
-     "tray_z + tray_t - 6 + 2"
-    ],
-    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
-    "targets": [
-     "REF_M3_A"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "5.5",
-    "operation": "new",
-    "name": "REF_M3BHead",
-    "base": [
-     "tb_bx",
-     "brd_y",
-     "tray_z + tray_t"
-    ],
-    "height": "(tray_z + tray_t + 3) - (tray_z + tray_t)",
-    "body_name": "REF_M3_B"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "2.9",
-    "operation": "join",
-    "name": "REF_M3BShank",
-    "base": [
-     "tb_bx",
-     "brd_y",
-     "tray_z + tray_t - 6 + 2"
-    ],
-    "height": "(tray_z + tray_t + 0.1) - (tray_z + tray_t - 6 + 2)",
-    "targets": [
-     "REF_M3_B"
     ]
    }
   },
