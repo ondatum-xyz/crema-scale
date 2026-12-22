@@ -79,7 +79,8 @@ Do this before anything goes in the case: the reset button ends up under the ADC
 
 Nobody has run this design from a battery yet. Leave it out if you're unsure.
 
-- **Check polarity with a multimeter.** LiPo plugs aren't standardised, and reversed polarity destroys the board.
+- **Check polarity with a multimeter.** LiPo plugs aren't standardised. In the hand-wired build, reversed polarity destroys the board. The carrier board has a transistor (Q1) to block it, not yet tested.
+- **LiPo or Li-ion only.** The board charges to 4.2 V, which is unsafe for a LiFePO4 cell.
 - Hold the cell in its pocket with foam tape. Nothing sharp may touch it, and it needs a little room to swell.
 - The board charges at 100 mA. Only bridge the BOOST jumper (300 mA) for a cell above 500 mAh.
 - Battery level relies on a divider that some clones leave out; then it shows as unknown.

@@ -4,6 +4,7 @@
 
 - An optional [circuit board](pcb/README.md) that replaces the hand wiring. The base, carrier, platter and tare cap don't change; the tray becomes a small USB face plate.
 - Firmware build `nrf52840_carrier` for its pin map.
+- One transistor (Q1) blocks a battery plugged in backwards.
 
 ## Rev B.1
 

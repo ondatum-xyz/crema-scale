@@ -1,6 +1,6 @@
 # Carrier board
 
-A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the CJMCU-1232 solder onto it side by side, and the load cell, tare button and battery plug in. Through-hole parts only.
+A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the CJMCU-1232 solder onto it side by side, and the load cell, tare button and battery plug in. Everything is through-hole except one small transistor, Q1, and you can leave that off if you don't use a battery.
 
 ![Carrier board](../images/carrier-board.png)
 
@@ -16,6 +16,7 @@ Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to a
 | U2 | CJMCU-1232 | 2 × 9 pins, rows 15.24 mm apart |
 | J1 | JST PH, 4-pin, vertical (B4B-PH-K) | load cell |
 | J2, J3 | JST PH, 2-pin, vertical (B2B-PH-K) | battery (optional), tare button |
+| Q1 | AO3401A, SOT-23 | blocks a reversed battery. Only needed with a battery |
 | C1 | 10 µF ceramic, 5 mm radial | |
 | C2 | 100 nF ceramic, 5 mm radial | |
 | – | Pin header, 2.54 mm: 2 × 13 and 2 × 9 | plain headers. Sockets make it too tall for the case |
@@ -24,16 +25,19 @@ Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to a
 
 ## Build it
 
-1. Solder C1, C2 and the three connectors.
+1. Solder Q1 first if you're using a battery: three legs, it only fits one way. Then C1, C2 and the three connectors.
 2. Solder the header strips to the board, short ends down. Trim the tails to 1.5 mm.
 3. Fit the modules chip side up: USB-C and the crystal end where the board says. Solder, then trim the pins.
 4. Join the load cell to the J1 lead by colour: R (E+), G (S+), W (S−), B (E−). If pressing down makes the weight fall, swap green and white.
 
-**Before you connect a battery:** JST PH battery leads come in both polarities. Check yours against the + and − marks with a multimeter. The wrong way round destroys the board.
+**Before you connect a battery:** JST PH battery leads come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. Don't bridge Q1's pads: without it a reversed cell destroys the board.
+
+Q1 doesn't replace the cell's own protection circuit. Only use a LiPo or Li-ion cell: the module charges to 4.2 V, which is **unsafe for LiFePO4**.
 
 **Bench checks, unpowered, with a multimeter:**
 
 - No short between VCC and GND, or between battery + and −.
+- Q1 fitted: diode test, red probe on J2 +, black on the Pro Micro's B+. Expect about 0.5 to 0.7 V, and no reading with the probes swapped. A beep both ways means a solder bridge.
 - The Pro Micro's B− connects to its GND. The board assumes it does; if yours doesn't, don't fit J2.
 
 ## Firmware

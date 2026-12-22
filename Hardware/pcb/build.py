@@ -53,7 +53,9 @@ PARTS = [
  dict(ref="U1", sym="crema:ProMicro_nRF52840", val="ProMicro_nRF52840", fp="crema:ProMicro_nRF52840", nets=mcu, at=(80, 80), pinnames=names(MCU_A, MCU_B), desc="SuperMini nRF52840 / nice!nano v2 compatible module"),
  dict(ref="U2", sym="crema:CJMCU-1232", val="CJMCU-1232", fp="crema:CJMCU-1232", nets=adc, at=(170, 80), pinnames=names(ADC_A, ADC_B), desc="ADS1232 load cell ADC module"),
  dict(ref="J1", sym="Connector_Generic:Conn_01x04", val="Load cell", fp=PH % (4, 4), nets={"1": V, "2": "CELL_S+", "3": "CELL_S-", "4": G}, at=(240, 60), desc="JST PH 4-pin, vertical"),
- dict(ref="J2", sym="Connector_Generic:Conn_01x02", val="LiPo 1S", fp=PH % (2, 2), nets={"1": "BAT+", "2": G}, at=(240, 90), desc="JST PH 2-pin, vertical. Optional", dnp=False),
+ dict(ref="J2", sym="Connector_Generic:Conn_01x02", val="LiPo 1S", fp=PH % (2, 2), nets={"1": "BAT_IN", "2": G}, at=(240, 90), desc="JST PH 2-pin, vertical. Optional", dnp=False),
+ # gate at ground: Q1 only conducts when the plug's + is positive, so a reversed cell is blocked
+ dict(ref="Q1", sym="Transistor_FET:AO3401A", val="AO3401A", fp="Package_TO_SOT_SMD:SOT-23", nets={"1": G, "2": "BAT+", "3": "BAT_IN"}, at=(285, 90), desc="P-channel MOSFET, SOT-23. Reversed battery protection"),
  dict(ref="J3", sym="Connector_Generic:Conn_01x02", val="Tare", fp=PH % (2, 2), nets={"1": "TARE", "2": G}, at=(240, 115), desc="JST PH 2-pin, vertical"),
  dict(ref="C1", sym="Device:C", val="10uF", fp="Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", nets={"1": V, "2": G}, at=(80, 135), desc="Ceramic, 10 V or more, 2.5 mm pitch"),
  dict(ref="C2", sym="Device:C", val="100nF", fp="Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", nets={"1": V, "2": G}, at=(110, 135), desc="Ceramic, 2.5 mm pitch"),
@@ -66,7 +68,7 @@ def board():
     B = k.Board(HERE / f"{NAME}.kicad_pcb", HERE)
     def P(r, *a): return B.place(BYREF[r], NAME, *a)
     P("U1", -25.5, 23); P("U2", 12.75, 23)
-    P("J1", 6, 37.6); P("J2", -28.5, 37.6); P("J3", 28.4, 17.4, 90)
+    P("J1", 6, 37.6); P("J2", -28.5, 37.6); P("J3", 28.4, 17.4, 90); P("Q1", -21.5, 37.4, 180)
     P("C1", 16.5, 37); P("C2", 23, 37); P("H1", -37, 10); P("H2", -2.96, 23)
     # USB end; ear on tray boss A clears the cell pedestal; notches at both top corners clear the stop posts
     out = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (31.5, 41.5), (31.5, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]
@@ -83,19 +85,22 @@ def board():
     for r in ("J1", "C1", "C2"): c = pad(r, 1); B.track(V, [c, (c[0], y)], 0.6)
     c = pad("J1", 2); q = a("B", "AINP1"); B.track("CELL_S+", [c, (c[0], 32.4), (q[0], 32.4 - (c[0] - q[0])), q], layer="B.Cu")
     c = pad("J1", 3); q = a("B", "AINN1"); B.track("CELL_S-", [c, (c[0], 32.4), (q[0], 32.4 - (q[0] - c[0])), q], layer="B.Cu")
-    c = pad("J2", 1); q = m("B", "B+"); B.track("BAT+", [q, (q[0], 32.2), (q[0] + 0.5, 32.7), (-33.4, 32.7), (c[0] , 32.7 + (c[0] + 33.4)), c], 0.8, "B.Cu")
+    c, d, s = pad("J2", 1), pad("Q1", 3), pad("Q1", 2); q = m("B", "B+"); vx = -18.9
+    B.track("BAT_IN", [c, (c[0], 39), (c[0] + 0.5, 39.5), (d[0] - 1, 39.5), (d[0], 38.5), d], 0.8)
+    B.track("BAT+", [s, (vx, s[1])], 0.8); B.via("BAT+", vx, s[1], 0.8, 0.4)
+    B.track("BAT+", [q, (q[0], 32.2), (q[0] + 0.5, 32.7), (vx - 0.5, 32.7), (vx, 33.2), (vx, s[1])], 0.8, "B.Cu")
     B.keepout("Antenna", [(-14.2, 14.7), (0.4, 14.7), (0.4, 32.8), (-14.2, 32.8)], ["F.Cu", "B.Cu"], tracks=False)   # no copper area; one slow button trace leaves the module here
     ins = [(-41.7, 33.0), (-32.8, 33.0), (-32.8, 41.1), (31.1, 41.1), (31.1, 11.4), (-32.6, 11.4), (-32.6, 7.0), (-41.7, 7.0)]
     B.zone(G, ins, ["F.Cu", "B.Cu"])
-    for x, yy in ((-20, 36), (-10, 36), (-2, 36), (-15, 40), (14, 40), (27, 40), (29, 31), (29, 25), (-39, 24), (-28, 22), (-20, 22), (3, 28), (8, 24), (18, 24), (0.8, 40)): B.via(G, x, yy)
+    for x, yy in ((-20.6, 34.9), (-10, 36), (-2, 36), (-15, 40), (14, 40), (27, 40), (29, 31), (29, 25), (-39, 24), (-28, 22), (-20, 22), (3, 28), (8, 24), (18, 24), (0.8, 40)): B.via(G, x, yy)
     T = B.text
     for s, x in (("RED E+", 6), ("GRN S+", 8), ("WHT S-", 10), ("BLK E-", 12)): T(s.split()[1], x, 40.6, 0.8); T(s.split()[0][0], x, 33.55, 0.8)
-    T("LOAD CELL", 2.9, 37.6, 0.8, rot=90); T("+", -28.5, 40.6, 1.0); T("-", -26.5, 40.6, 1.0); T("LiPo 1S", -19.5, 38.4, 1.0); T("check polarity!", -18.2, 36.8, 0.8)
+    T("LOAD CELL", 2.9, 37.6, 0.8, rot=90); T("+", -28.5, 40.6, 1.0); T("-", -26.5, 40.6, 1.0); T("LiPo 1S", -14, 38.2, 1.0); T("check polarity!", -12.8, 36.8, 0.8)
     T("TARE", 28.4, 13.6, 1.0); T("USB-C", -40.2, 23, 1.0, rot=90); T("CREMA CARRIER A", -11.5, 40, 1.0)
     T("ANTENNA", -4, 29, 0.8); T("keep clear", -4, 27.6, 0.8); T("crystal end", 22.6, 23, 0.8, rot=90)
     T("CREMA CARRIER rev A", -22, 24.5, 1.2, "B.SilkS"); T("CERN-OHL-S-2.0", -22, 22.3, 1.0, "B.SilkS")
     for r in ("H1", "H2"): B.fp[r].Reference().SetVisible(False)
-    for r, x, yy in (("J1", 14.2, 33.9), ("J2", -31.6, 38.6), ("J3", 28.4, 22.6), ("C1", 17.75, 39.4), ("C2", 24.25, 39.4)): f = B.fp[r].Reference(); f.SetPosition(B.pt(x, yy)); f.SetTextSize(k.VECTOR2I(k.FromMM(.8), k.FromMM(.8))); f.SetTextAngleDegrees(0)
+    for r, x, yy in (("J1", 14.2, 33.9), ("J2", -31.6, 38.6), ("J3", 28.4, 22.6), ("Q1", -23.3, 35.2), ("C1", 17.75, 39.4), ("C2", 24.25, 39.4)): f = B.fp[r].Reference(); f.SetPosition(B.pt(x, yy)); f.SetTextSize(k.VECTOR2I(k.FromMM(.8), k.FromMM(.8))); f.SetTextAngleDegrees(0)
     for f in B.fp.values(): f.Value().SetVisible(False)
     B.save()
 

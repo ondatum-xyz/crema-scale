@@ -21,6 +21,7 @@ CAD proves that parts fit each other at nominal size. It doesn't prove anything 
 ## Carrier board
 
 - [ ] Bench checks on [its page](pcb/README.md) pass before power is applied
+- [ ] Reversed battery: before fitting the modules, feed J2 backwards from a bench supply (4.2 V, 50 mA limit). No current, and nothing on the Pro Micro's B+ pad
 - [ ] USB cable goes fully home, and pushing it doesn't flex the board
 - [ ] Bluetooth range compared with the stacked build
 - [ ] `noise 800` compared with the stacked build
