@@ -86,7 +86,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **76 of 76 pass** for the stacked build, and **84 of 84** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **78 of 78 pass** for the stacked build, and **86 of 86** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -104,6 +104,7 @@ Rerun `check.py` after every change.
 | Floor-to-wall corner, across | 2.6 | 2.6 |
 | Floor ribs, tall rib beside the battery | 2.5, 8 | 2.5, 8 |
 | Rib under the load cell to the cell, which can move 1.0 | 1.3 | 1.3 |
+| Rib width, on the floor and up the wall | 1.6, 1.6 | 1.6, 1.6 |
 | Four wire clips: channel, mouth | 3.2, 1.6 | 3.2, 1.6 |
 | Depth of the engraved names | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
@@ -117,15 +118,15 @@ Rerun `check.py` after every change.
 
 ![Ribs, gussets and wire clips in the base](images/ribs.png)
 
-A simple stress model compared the base with and without its ribs, corner radius, flares and gussets. They add 5% to its volume.
+A simple stress model compared the base with and without its ribs, corner radius, flares and gussets. They add 6% to its volume.
 
 | Load | Moves less by |
 |---|---|
-| 2 kg on the platter: tilt of the load cell's mount | 39% |
-| 2 kg on the platter: sag of the floor | 34% |
-| One foot off the table: twist | 24% |
-| Squeezing the walls | 19 to 32% |
-| 6 kg on the overload stop | 34% |
+| 2 kg on the platter: tilt of the load cell's mount | 48% |
+| 2 kg on the platter: sag of the floor | 42% |
+| One foot off the table: twist | 25% |
+| Squeezing the walls | 19 to 35% |
+| 6 kg on the overload stop | 37% |
 
 This is a comparison on a coarse 1 × 1 × 0.5 mm grid with solid plastic, not a strength rating. Nothing has been load tested.
 

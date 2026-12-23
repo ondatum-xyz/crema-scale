@@ -69,6 +69,8 @@ gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3
 gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
 gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
 gap("Tall rib beside the battery", 8, [0, -9.2, 18], DN, "Base", [30, 5, 10], DN, "Base", 2)
+for n, z in (("floor rib", 4), ("upright on the wall", 14)):
+    gap(f"Width of the {n}, same for both", 1.6, [-8, 42.6, z], [1, 0, 0], "Base", [2, 42.6, z], [-1, 0, 0], "Base", 0)
 gap("Floor rib height", 2.5, [15, 9.2, 5.9], DN, "Base", [30, 5, 10], DN, "Base", 2)
 gap("Rib under the load cell to the cell (1.0 of overload travel)", 1.3, [20.75, 5.8, 6], DN, "Base", [20.75, 5.8, 5.6], UP, "REF_LoadCell", 2)
 D = 0.70710678
