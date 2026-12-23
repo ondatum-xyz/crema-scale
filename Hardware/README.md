@@ -49,7 +49,8 @@ Rev B.2 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 
 | Path | What |
 |---|---|
-| `stl/` | Print files, already in print orientation |
+| `stl/` | Print files for a home printer, already in print orientation |
+| `stl/nylon/`, `stl/resin/` | Looser fits for a printing service: see [ORDERING.md](ORDERING.md#1-printed-parts) |
 | `step/` | One STEP per part, plus `assembly.step`, for any CAD program |
 | `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
 | `cad/crema-open.batch.json` | Generated SolidCraft command script |
@@ -85,7 +86,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **56 of 56 pass** for the stacked build, and **64 of 64** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **63 of 63 pass** for the stacked build, and **71 of 71** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -98,10 +99,13 @@ Rerun `check.py` after every change.
 | Plastic outside a corner insert, on the diagonal | 3.9 | 3.9 |
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
+| Base to the gauge potting | ≥ 0.7 | 0.75 |
+| Wall that closes the inner screw recess | 2.0 | 2.0 |
+| Depth of the engraved names | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
 | Tightest gap while each part is put in: tare cap, switch bracket, electronics, load cell, carrier | ≥ 0.3, 0.25, 0.14, 0.25, 0.25 | 0.35, 0.30, 0.15, 0.30, 0.30 |
-| Rebuild with 8 parameter sets (110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
+| Rebuild with 10 parameter sets (nylon and resin fits, 110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
 
 `export.py` also checks that both wiring versions give an identical base.
 

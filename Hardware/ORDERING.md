@@ -9,7 +9,22 @@ The files work with any 3D printing service and board maker. JLC is used as the 
 
 ## 1. Printed parts
 
-Upload the files from [`stl/`](stl) one by one, in **millimetres**, one of each. Order `fit-coupon.stl` by itself first.
+Pick a finish, then upload the files from its folder one by one, in **millimetres**, one of each. Order `fit-coupon.stl` by itself first.
+
+| | Black nylon | Opaque white | Clear |
+|---|---|---|---|
+| | ![Black nylon](images/finishes/nylon-black.jpg) | ![White resin](images/finishes/resin-white.jpg) | ![Clear resin](images/finishes/resin-clear.jpg) |
+| Folder | [`stl/nylon/`](stl/nylon) | [`stl/resin/`](stl/resin) | [`stl/resin/`](stl/resin) |
+| JLC3DP material | [MJF PA12-HP](https://jlc3dp.com/help/article/PA12-HP-Nylon), black | [SLA 9600](https://jlc3dp.com/help/article/photosensitive-9600-resin), matte white | [SLA 8001](https://jlc3dp.com/help/article/photosensitive-8001-resin), transparent |
+| Print in it | everything | everything **except** `carrier` and `switch-bracket`: take those from `stl/nylon/`, in nylon | the same as white |
+| Softens at about | 175 °C | 59 °C | 53 °C |
+| Inserts | melted in | **glued in** | **glued in** |
+| Good for | daily use: **the one to choose** | looks | looks |
+
+These are pictures of the model, not of real parts.
+
+> [!CAUTION]
+> **The two resins are for looks more than for use.** They soften near the temperature of a hot cup, so the platter can sag or mark. Resin is also brittle, and a load cell mounted on it may drift. Always use a mat, don't stand hot metal on it, and keep it out of the sun. Nobody has tested either one.
 
 | File | Size, mm | Volume | Needed for |
 |---|---|---|---|
@@ -24,15 +39,11 @@ Upload the files from [`stl/`](stl) one by one, in **millimetres**, one of each.
 
 The last two are small. Order both if you haven't decided. Leave out `small-parts.stl`: it is those parts in one file for home printing, and services may refuse several parts in one file.
 
-**Material:** choose **MJF nylon (PA12)**. It is tough, and takes heat-set inserts. ABS or ASA by FDM is the second choice.
+**Resin builds:** never heat an insert in resin, because it can crack. The insert holes in `stl/resin/` are 4.8 mm wide so that inserts drop in. Fix each one with a little epoxy, with an oiled screw in it to keep glue out of the thread. Ask for clear parts to be finished on the outside only, since sanding changes the fits. Clear parts also show every wire and solder joint.
 
-| Avoid | Why |
-|---|---|
-| Resin (SLA) | brittle, and heat-set inserts can crack it |
-| PLA | softens under hot cups and creeps under load |
-| PA12-CF, metal | carbon fibre and metal near the antenna can weaken Bluetooth |
+**Other materials:** ABS or ASA works too, with the files in `stl/nylon/`. PLA softens under hot cups and creeps under load. Carbon-fibre nylon or metal near the antenna can weaken Bluetooth.
 
-**Tolerance is the weak point.** The parts were drawn for a tuned home printer, with fits of 0.15 to 0.35 mm. [JLC3DP quotes ±0.3 mm](https://jlc3dp.com/capabilities/3d-printing-service) for MJF and FDM, and warns that large flat parts can warp. So:
+**Tolerance is the weak point.** The files directly in `stl/` are for a tuned home printer, with fits of 0.15 to 0.35 mm. Those in `stl/nylon/` and `stl/resin/` have 0.25 to 0.45 mm instead, and larger magnet pockets. [JLC3DP quotes ±0.3 mm](https://jlc3dp.com/capabilities/3d-printing-service) for MJF and FDM, and warns that large flat parts can warp. So:
 
 - Try every feature of the coupon with your own screws, inserts, magnets and switch before you order the rest.
 - Expect to file the edges of the USB face or tray, and to open a hole or two with a drill bit turned by hand.

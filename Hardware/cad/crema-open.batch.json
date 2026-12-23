@@ -1038,6 +1038,15 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "mark_dp",
+    "expression": "0.5 mm",
+    "unit": "mm",
+    "comment": "depth of the engraved names"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "tb_ax",
     "expression": "brd_x0 + 5",
     "unit": "mm",
@@ -1148,6 +1157,42 @@
     "height": "(beam_z0) - (floor_t - 0.5)",
     "operation": "join",
     "name": "Pedestal",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(beam_L/2) + clamp_fix - 0.5",
+     "-10",
+     "floor_t - 0.5"
+    ],
+    "length": "(-(beam_L/2) + hole_b + cbore_x + 0.15) - (-(beam_L/2) + clamp_fix - 0.5)",
+    "width": "(10) - (-10)",
+    "height": "(beam_z0 - 1) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PedStep",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(beam_L/2) + clamp_fix - 0.5",
+     "-10",
+     "floor_t - 0.5"
+    ],
+    "length": "(-(beam_L/2) + hole_b + cbore_x + cbore_wall) - (-(beam_L/2) + clamp_fix - 0.5)",
+    "width": "(10) - (-10)",
+    "height": "(cbore_h) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "PedEnd",
     "targets": [
      "Base"
     ]
@@ -2413,6 +2458,156 @@
     "distance": "foot_c",
     "body": "Base",
     "name": "BaseTaper"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-mark_dp",
+    "name": "MarkCremaSk"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "crema",
+    "at": [
+     0,
+     -16
+    ],
+    "height": 10,
+    "align": "center",
+    "letter_spacing": 0.4
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "mark_dp + 0.01",
+    "operation": "new",
+    "name": "MarkCrema",
+    "body_name": "MarkCrema"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MarkCrema",
+     "MarkCrema (2)",
+     "MarkCrema (3)",
+     "MarkCrema (4)",
+     "MarkCrema (5)"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": 180,
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "MarkCremaTurn"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Base",
+    "tools": [
+     "MarkCrema",
+     "MarkCrema (2)",
+     "MarkCrema (3)",
+     "MarkCrema (4)",
+     "MarkCrema (5)"
+    ],
+    "operation": "cut",
+    "name": "MarkCremaCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-mark_dp",
+    "name": "MarkOndatumSk"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "ondatum",
+    "at": [
+     0,
+     -26
+    ],
+    "height": 6,
+    "align": "center",
+    "letter_spacing": 0.4
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "mark_dp + 0.01",
+    "operation": "new",
+    "name": "MarkOndatum",
+    "body_name": "MarkOndatum"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "MarkOndatum",
+     "MarkOndatum (2)",
+     "MarkOndatum (3)",
+     "MarkOndatum (4)",
+     "MarkOndatum (5)",
+     "MarkOndatum (6)",
+     "MarkOndatum (7)"
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "angle": 180,
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "MarkOndatumTurn"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Base",
+    "tools": [
+     "MarkOndatum",
+     "MarkOndatum (2)",
+     "MarkOndatum (3)",
+     "MarkOndatum (4)",
+     "MarkOndatum (5)",
+     "MarkOndatum (6)",
+     "MarkOndatum (7)"
+    ],
+    "operation": "cut",
+    "name": "MarkOndatumCut"
    }
   },
   {

@@ -33,6 +33,7 @@ for a, n in (("GAIN0", "+3V3"), ("GAIN1", "+3V3"), ("REFP", "+3V3"), ("+5V", "+3
 for c in ("GAIN0", "GAIN1", "A0"):   # tied on the board, so the firmware's pin must not reach anything
     row(f"MCU pin the firmware drives for {c} is unconnected", True, pads["U1", str(GPIO[pin["PIN_ADC_" + c]])].startswith("unconnected"))
 row("Load cell plug E+ S+ S- E-", ["+3V3", pads["U2", str(ADC["AINP1"])], pads["U2", str(ADC["AINN1"])], "GND"], [pads["J1", str(i)] for i in (1, 2, 3, 4)])
+row("Battery plug: + on circuit 1, - on 2, as on Adafruit and SparkFun boards", ("BAT_IN", "GND"), (pads["J2", "1"].split("/")[-1], pads["J2", "2"].split("/")[-1]))
 row("Battery plug + reaches only Q1's drain", ["J2.1", "Q1.3"], sorted(f"{r}.{n}" for (r, n), v in pads.items() if v == pads["J2", "1"]))
 row("Q1 gate to ground, source to the module's B+", ["GND", pads["U1", "26"]], [pads["Q1", "1"], pads["Q1", "2"]])
 row("Battery plug - to the module's B-", pads["U1", "13"], pads["J2", "2"])

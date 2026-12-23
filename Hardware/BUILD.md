@@ -58,7 +58,7 @@ Buy what is in [BOM.md](BOM.md). To have the parts and the board made for you, s
 
 | Part | Should be | If yours differs |
 |---|---|---|
-| Load cell | 58 × 12.7 × 12.7 mm, holes 4.5 and 12 mm from each end, M4 at **both** ends | up to 60 mm long: change `beam_L`. An M5 hole at one end: wrong cell |
+| Load cell | 58 × 12.7 × 12.7 mm, holes 4.5 and 12 mm from each end, M4 at **both** ends. The coating in the middle must start at least 17 mm from the end | up to 60 mm long: change `beam_L`. An M5 hole at one end: wrong cell |
 | Pro Micro | 33 × 18 × 1.0 mm | `pm_L`, `pm_W`, `pm_pcb_t` |
 | CJMCU-1232 | 23.5 × 18.5 mm | `ads_L`, `ads_W` |
 | Tact switch | 6 × 6 mm, 5 mm tall including the stem | 4.3 to 7 mm: change `btn_h` |
@@ -104,6 +104,8 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the r
 - [ ] The switch bracket slides between its two guides
 
 ## 5. Fit the inserts
+
+> **Resin parts:** don't use heat. Glue the inserts in, as described in [ORDERING.md](ORDERING.md#1-printed-parts).
 
 ![Where the eight inserts go](images/steps/inserts.jpg)
 
@@ -236,6 +238,8 @@ Unplug it.
 
 ![The load cell and its two lower screws](images/steps/cell.jpg)
 
+![The raised block, with a step that closes the end of the screw recess](images/steps/mount.jpg)
+
 1. Find the arrow on the cell's label. It must point **down**, and the **wired end goes towards the USB window**.
 2. Stand the cell on the raised block and line up the two holes.
 3. From underneath, fit two **M4 × 10** screws. Start both by hand, then tighten with a short 3 mm key until snug. The heads bear on plastic, so stop there.
@@ -288,8 +292,8 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 > **Nobody has run this design from a battery yet.** A LiPo cell that is shorted, punctured, crushed, wet or wired backwards can catch fire. If you aren't sure, skip this step: the scale works from USB.
 
 1. Use a 1S LiPo or Li-ion cell, 603040, **with a protection circuit**. Not LiFePO4: the board charges to 4.2 V, which is unsafe for it.
-2. **Measure the polarity** at the plug with a multimeter. Battery plugs aren't standardised, and the wire colours can be wrong.
-   - Carrier board: match the + and − printed beside J2. Q1 is there to block a reversed cell, but that hasn't been tested on a real board.
+2. **Measure the polarity** at the plug with a multimeter. No standard fixes the polarity of battery plugs, and the wire colours can be wrong.
+   - Carrier board: J2 is wired like Adafruit's and SparkFun's boards, so their 1S packs should plug straight in. Packs from other sellers are often the other way round. Match the + and − printed beside J2. Q1 is there to block a reversed cell, but that hasn't been tested on a real board.
    - Hand-wired: + to **B+**, − to **B−**. There is no protection, and a reversed cell destroys the board. Insulate each wire until it is soldered.
 3. Feel the battery pocket for sharp edges or stray plastic and remove them.
 4. Hold the cell in its pocket with foam tape. Leave it a little room to swell. No screw, pin or wire end may touch it.

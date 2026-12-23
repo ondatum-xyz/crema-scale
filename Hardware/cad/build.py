@@ -129,8 +129,13 @@ PARAMS = [
  ("sb_hw", "btn_body/2 + sb_clr + sb_cheek", "bracket half width"),
  ("sb_yb", "-(B/2 - wall) + btn_depth", "switch back, front of the bracket plate"), ("sb_ys", "sb_yb + 8", "bracket screw"),
  # feet
- ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"),
+ ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"), ("mark_dp", "0.5", "depth of the engraved names"),
 ]
+
+# Looser fits for parts made by a printing service (+-0.2 to 0.3 mm). Applied on export, see export.py.
+# fl_clr and fl_t change together, so the board stays where it is. Resin can't take heat-set inserts: its holes are for gluing them in.
+_SERVICE = ["fit=0.4 mm", "fl_clr=0.25 mm", "fl_t=1 mm", "win_clr=0.35 mm", "cap_clr=0.45 mm", "sb_clr=0.4 mm", "mag_d=4.4 mm", "mag_h=1.8 mm"]
+FINISHES = {"nylon": _SERVICE, "resin": _SERVICE + ["insert_d=4.8 mm"]}
 
 S = []
 def cmd(c, **p): S.append({"command": c, "params": p})
@@ -202,6 +207,10 @@ def base():
     cmd("solid.combine", target=b, tools=["PocketTool"], operation="cut", name="BasePocket")
     # fixed end of the cell
     box("Pedestal", ("-(beam_L/2 + end_ext)", "-(beam_L/2) + clamp_fix"), (-10, 10), ("floor_t - 0.5", "beam_z0"), "join", on=b)
+    # close the end of the inner screw's recess: a roof beside the cell's coating, then a wall below it.
+    # The coating starts 17 mm from the cell's end and hangs 1.1 mm below the cell.
+    box("PedStep", ("-(beam_L/2) + clamp_fix - 0.5", "-(beam_L/2) + hole_b + cbore_x + 0.15"), (-10, 10), ("floor_t - 0.5", "beam_z0 - 1"), "join", on=b)
+    box("PedEnd", ("-(beam_L/2) + clamp_fix - 0.5", "-(beam_L/2) + hole_b + cbore_x + cbore_wall"), (-10, 10), ("floor_t - 0.5", "cbore_h"), "join", on=b)
     headpocket("FixCbore", "-(beam_L/2) + hole_a", "-(beam_L/2) + hole_b", (-1, "cbore_h"), b)
     for n, a in (("Outer", "hole_a"), ("Inner", "hole_b")):
         x = f"-(beam_L/2) + {a}"
@@ -246,6 +255,15 @@ def base():
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
     fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
     chamfer("BaseTaper", [[0, -46, 0]], "foot_c", b)
+    # names engraved in the underside, turned over so they read from below, clear of the insert holes in the floor
+    for n, words, y, h in (("Crema", "crema", -16, 10), ("Ondatum", "ondatum", -26, 6)):
+        cmd("sketch.create", plane="XY", offset="-mark_dp", name=f"Mark{n}Sk")
+        cmd("sketch.text", text=words, at=[0, y], height=h, align="center", letter_spacing=0.4)
+        cmd("sketch.finish")
+        cmd("solid.extrude", distance="mark_dp + 0.01", operation="new", name=f"Mark{n}", body_name=f"Mark{n}")
+        letters = [f"Mark{n}"] + [f"Mark{n} ({i})" for i in range(2, len(words) + 1)]   # one body per letter
+        cmd("solid.move", bodies=letters, axis=[0, 1, 0], angle=180, origin=[0, 0, 0], name=f"Mark{n}Turn")
+        cmd("solid.combine", target=b, tools=letters, operation="cut", name=f"Mark{n}Cut")
 
 def tray():
     t = "Tray"

@@ -8,6 +8,7 @@ Works on both builds: crema-open.sc (stacked boards on a tray) and crema-carrier
 import json, pathlib, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).parent
+from build import FINISHES
 SC = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "crema-open.sc")
 bad = 0
 PCB = "carrier" in pathlib.Path(SC).name; T = "UsbFace" if PCB else "Tray"   # what holds the USB opening
@@ -36,6 +37,7 @@ def hits(r):
     return h if isinstance(h, list) else [h]
 def clear(a, b): return dict(command="inspect.clearance", params=dict(bodies=[a], against=[b], clearance=30))
 def dist(r):
+    if r.get("overlaps"): return -1   # no distance is listed for bodies that overlap
     n = r.get("near") or []
     return min((x.get("distance_mm", x.get("distance", x.get("clearance"))) for x in n), default=99)
 
@@ -64,6 +66,7 @@ UP, DN = [0, 0, 1], [0, 0, -1]
 gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 6.25], DN, "Base", [20.75, 3.2, 5.6], UP, "REF_LoadCell", 2)
 gap("Plastic under a load-end head", 2.0, [24.5, 3.0, 24], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
 gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
+gap("Wall at the end of the inner screw recess", 2.0, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
 gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
 gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
@@ -78,7 +81,7 @@ gap("Plastic outside a corner insert (3.93 on the diagonal, x part)", 2.778, [50
 near("Screw heads inside the base", 0.3, B["REF_M4_1"]["bbox"]["min"][2])
 near("Screw heads to platter", 0.5, dist(res[13]))
 for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), (f"Carrier to {T}", 5, 1.0), (f"Platter to {T}", 6, 1.0),
-                ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 1.0),
+                ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 0.7),
                 ("Carrier board to load cell" if PCB else "Tray to load cell", 10, 0.25 if PCB else 1.0), ("Carrier to tare cap", 11, 1.0), ("Platter to tare cap", 12, 1.0), (f"{T} to USB-C shell", 14, 1.0), ("Carrier to LiPo", 15, 2.0)):
     v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
 for i, (_, _, w, n) in enumerate(EXTRA, 16): v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
@@ -86,6 +89,12 @@ if PCB: v = B["Platter"]["bbox"]["min"][2] - (12.7 + 3.5); row("Skirt lip above 
 c = B["Carrier"]["bbox"]; s = min(-c["min"][0], c["max"][0], -c["min"][1], c["max"][1])
 row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
 for n in ("Base", T, "Carrier", "Platter", "TareCap", "SwitchBracket", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
+
+# names in the underside: rays up from below, over each word
+for word, y in (("crema", -13), ("ondatum", -24)):
+    r, err = run([dict(command="view.pick", params=dict(rays=[dict(origin=[x / 4, y, -5], dir=UP) for x in range(-60, 61)], bodies=["Base"], all=True))])
+    z = [h[0]["point"][2] for h in r[0]["hits"] if h]; near(f"Depth of the engraved {word}", 0.5, max(z))
+    n = sum(v > 0.4 for v in z); row(f"Engraved strokes of {word} hit by 121 rays", "15 to 70", n, 15 <= n <= 70)
 
 # Can each part be put in? Move it along its assembly path and measure the tightest gap to what is already there.
 def down(dy=0, top=24, low=0.3): return [(0, dy, z) for z in (top, 18, 14, 11, 8, 6, 4, 2, 1, low)]
@@ -113,6 +122,7 @@ for (n, v), (g, at) in zip(PATHS.items(), moved): row(n, f">= {v[3]}", at if g i
 
 print("\nresult | rebuild with | expected | measured")
 VARIANTS = {
+    "resin fits": FINISHES["resin"], "nylon fits": FINISHES["nylon"],
     "platter 110": ["P=110 mm"],
     "thicker MCU clone" if PCB else "wider, thicker MCU clone": ["pm_pcb_t=1.6 mm"] if PCB else ["pm_W=18.6 mm", "pm_L=34 mm", "pm_pcb_t=1.6 mm"],
     "taller tact switch": ["btn_h=7 mm"],

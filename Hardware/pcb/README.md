@@ -32,7 +32,7 @@ The [build guide](../BUILD.md#7a-carrier-board) has this step by step, with the 
 3. Fit the modules chip side up: USB-C and the crystal end where the board says. Solder, then trim the pins.
 4. Join the load cell to the J1 lead by colour: R (E+), G (S+), W (S−), B (E−). If pressing down makes the weight fall, swap green and white.
 
-**Before you connect a battery:** JST PH battery leads come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. Don't bridge Q1's pads: without it a reversed cell destroys the board.
+**Before you connect a battery:** J2 is a 2-pin JST PH with + on circuit 1 and − on circuit 2. That is the same way round as Adafruit's Feather and SparkFun's Thing Plus boards, checked against their published board files. It is a common habit, not a standard, and packs from other sellers come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. Don't bridge Q1's pads: without it a reversed cell destroys the board.
 
 Q1 doesn't replace the cell's own protection circuit. Only use a LiPo or Li-ion cell: the module charges to 4.2 V, which is **unsafe for LiFePO4**.
 

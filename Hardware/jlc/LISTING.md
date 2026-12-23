@@ -6,13 +6,15 @@ JLC3DP lists shared models that others can [download and order](https://jlc3dp.c
 
 **The board can't go in the same listing.** We found no documented way to publish a JLCPCB board for others to order. People upload the Gerber zip themselves, as in [ORDERING.md](../ORDERING.md#2-carrier-board).
 
+**What you earn:** no share of orders that we could find. JLC3DP gives the person who shares a model a $5 coupon once it is listed, or $20 if it is featured. PCBWay's shared-project page says 10 % of orders is donated to the designer; check its terms before you count on it.
+
 ## Files
 
-From `stl/`: `base`, `platter`, `carrier`, `tare-cap`, `switch-bracket`, `usb-face`, `tray`, `fit-coupon`.
+From `stl/nylon/` for the black nylon listing (the resin files need extra explaining, so list nylon first): `base`, `platter`, `carrier`, `tare-cap`, `switch-bracket`, `usb-face`, `tray`, `fit-coupon`.
 
 ## Pictures
 
-From `images/`: `assembled`, `exploded`, `inside-carrier-board`, `inside`, `rear`, `underside`.
+From `images/`: `finishes/nylon-black`, `assembled`, `exploded`, `inside-carrier-board`, `inside`, `rear`, `underside`.
 
 ## Title
 
