@@ -1,5 +1,16 @@
 # Changelog
 
+## Rev B.6
+
+Every part checked against [JLC3DP's limits](https://jlc3dp.com/help/article/3d-printing-design-guideline) for small features.
+
+- **Switch bracket:** the ledge under the switch was 0.9 mm, below the 1.0 mm that nylon needs. It is now 1.2 mm, the bridge over the switch legs 1.2 mm, and the walls beside the legs 1.4 mm. The button sits 0.3 mm higher to make room.
+- **Wire clips:** fingers 1.6 mm thick, not 1.4. Two of them stood 0.1 mm from a rib and two 0.4 to 0.5 mm, too narrow to print or clean out. Now they join it.
+- **Tray:** two slits of 0.1 and 0.5 mm beside the board's cradle are closed.
+- **Logo** 0.8 mm deep, not 0.5, so a clear coat doesn't fill it. It sits 1 mm further from the switch bracket's insert.
+- **STEP files with the looser fits**, in `step/nylon/` and `step/resin/`. A service gets true curves from them. Those directly in `step/` have the tight fits of a home printer.
+- The base and the bracket changed: print both. The bracket is 0.8 mm wider, so it doesn't fit an older base.
+
 ## Rev B.5
 
 - **The scale has a name: Crema Tara.** The app and the firmware still call it `Crema`, so nothing needs pairing again.

@@ -14,10 +14,11 @@ PARTS = {"Base": ("base", None), "Tray": ("tray", None), "Carrier": ("carrier", 
 
 def main(sc="crema-open.sc", PARTS=PARTS, assembly="assembly.step", finish=None):
     stl = ROOT / "stl" / (finish or ""); stl.mkdir(exist_ok=True)
+    step = ROOT / "step" / (finish or ""); step.mkdir(exist_ok=True)   # one set per finish: the fits differ
     with tempfile.TemporaryDirectory() as tmp:
         cmds = []
         for b, (f, _) in PARTS.items():
-            if not finish: cmds.append(dict(command="file.export_step", params=dict(path=str(ROOT / "step" / f"{f}.step"), bodies=[b])))
+            cmds.append(dict(command="file.export_step", params=dict(path=str(step / f"{f}.step"), bodies=[b])))
             cmds.append(dict(command="file.export_stl", params=dict(path=f"{tmp}/{f}.stl", bodies=[b], chord=0.05, curved_faces="chord", flat_faces="compact")))
         if assembly: cmds.append(dict(command="file.export_step", params=dict(path=str(ROOT / "step" / assembly), bodies=[b for b in PARTS if b != "FitCoupon"])))
         s = pathlib.Path(tmp) / "x.json"; s.write_text(json.dumps({"commands": cmds}))
@@ -29,7 +30,7 @@ def main(sc="crema-open.sc", PARTS=PARTS, assembly="assembly.step", finish=None)
             v = [t[k + a] for t in tris for k in (3, 6, 9) for a in range(3)]
             lo = [min(v[a::3]) for a in range(3)]; hi = [max(v[a::3]) for a in range(3)]
             off = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
-            out = bytearray(b"Crema Tara rev B.5, mm, print orientation".ljust(80)) + struct.pack("<I", n)
+            out = bytearray(b"Crema Tara rev B.6, mm, print orientation".ljust(80)) + struct.pack("<I", n)
             for t in tris: out += struct.pack("<12fH", *t[:3], *(t[3 + i] + off[i % 3] for i in range(9)), 0)
             (stl / f"{f}.stl").write_bytes(out)
             print(f"{finish or 'home'}/{f}.stl  {hi[0]-lo[0]:.1f} x {hi[1]-lo[1]:.1f} x {hi[2]-lo[2]:.1f} mm, {n} triangles")

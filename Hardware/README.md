@@ -1,6 +1,6 @@
 # Crema Tara: a Bluetooth espresso scale you can print
 
-Rev B.5 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
+Rev B.6 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
@@ -51,7 +51,7 @@ Rev B.5 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 |---|---|
 | `stl/` | Print files for a home printer, already in print orientation |
 | `stl/nylon/`, `stl/resin/` | Looser fits for a printing service: see [ORDERING.md](ORDERING.md#1-printed-parts) |
-| `step/` | One STEP per part, plus `assembly.step`, for any CAD program. `strip.dxf` is the steel plate, for a laser cutter |
+| `step/` | One STEP per part, plus `assembly.step`, for any CAD program. `step/nylon/` and `step/resin/` have the looser fits for printing services. `strip.dxf` is the steel plate, for a laser cutter |
 | `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
 | `cad/crema-open.batch.json` | Generated SolidCraft command script |
 | `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
@@ -110,7 +110,7 @@ Rerun `check.py` after every change.
 | Pill-shaped pocket for each pair of M4 heads | 8.4 × 15.9 | 8.4 × 15.9 |
 | Chamfer at the mouth of the insert holes | 0.5 | 0.5 |
 | Four wire clips: channel, mouth | 3.2, 1.2 | 3.2, 1.2 |
-| Depth of the engraved logo. Its thinnest stroke is 0.75 wide | 0.5 | 0.5 |
+| Depth of the engraved logo. Its thinnest stroke is 0.75 wide | 0.8 | 0.8 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
 | Tightest gap while each part is put in: tare cap, switch bracket, electronics, load cell, carrier | ≥ 0.3, 0.25, 0.14, 0.25, 0.25 | 0.35, 0.30, 0.15, 0.30, 0.30 |

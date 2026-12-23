@@ -97,7 +97,7 @@ gap("Floor rib height", 2.5, [15, 9.2, 5.9], DN, "Base", [30, 5, 10], DN, "Base"
 gap("Rib under the load cell to the cell (1.0 of overload travel)", 2.3, [20.75, 5.8, 7], DN, "Base", [20.75, 5.8, 6.6], UP, "REF_LoadCell", 2)
 D = 0.70710678
 gap("Plastic across the floor-to-wall corner (x part)", 1.836, [50, 5, -4], [-D, 0, D], "Base", [38, 5, 8], [D, 0, -D], "Base", 0)
-for n, o, ax, lo in (("battery", [14, -17], 0, 0), ("south", [28, -16.5], 1, 0), ("east", [38.7, 0], 0, 0), ("north", [38.7, 17], 0, 2)):
+for n, o, ax, lo in (("battery", [13.7, -17], 0, 0), ("south", [28, -16.5], 1, 0), ("east", [38.7, 0], 0, 0), ("north", [38.7, 17], 0, 2)):
     P, M = [0, 0, 0], [0, 0, 0]; P[ax], M[ax] = 1, -1
     gap(f"Wire clip, {n}: channel", 3.2, o + [4.5 - lo / 2], P, "Base", o + [4.5 - lo / 2], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.2, o + [7.7 - lo], P, "Base", o + [7.7 - lo], M, "Base", ax)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
@@ -124,7 +124,7 @@ for n in ("Base", T, "Carrier", "Platter", "TareCap", "SwitchBracket", "FitCoupo
 
 # the logo in the underside: a ray up from below at the middle of every stroke, and at places that must stay flat
 from build import LOGO, LOGO_Y
-for name, pts, want in (("Logo: every stroke is engraved", LOGO["probes"], 0.5), ("Logo: the places between strokes are flat", LOGO["blank"], 0.0)):
+for name, pts, want in (("Logo: every stroke is engraved", LOGO["probes"], 0.8), ("Logo: the places between strokes are flat", LOGO["blank"], 0.0)):
     r, err = run([dict(command="view.pick", params=dict(rays=[dict(origin=[-x, y + LOGO_Y, -5], dir=UP) for x, y in pts], bodies=["Base"], all=True))])
     if err: row(name, want, err, False); continue
     z = [h[0]["point"][2] if h else 99 for h in r[0]["hits"]]; off = [v for v in z if abs(v - want) > 0.02]

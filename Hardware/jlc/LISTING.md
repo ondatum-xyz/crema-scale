@@ -10,7 +10,7 @@ JLC3DP lists shared models that others can [download and order](https://jlc3dp.c
 
 ## Files
 
-From `stl/nylon/` for the black nylon listing (the resin files need extra explaining, so list nylon first): `base`, `platter`, `carrier`, `tare-cap`, `switch-bracket`, `usb-face`, `tray`, `fit-coupon`.
+From `step/nylon/` for the black nylon listing (the resin files need extra explaining, so list nylon first): `base`, `platter`, `carrier`, `tare-cap`, `switch-bracket`, `usb-face`, `tray`, `fit-coupon`.
 
 ## Pictures
 

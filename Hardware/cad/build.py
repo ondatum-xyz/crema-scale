@@ -61,7 +61,7 @@ PARAMS = [
  ("rib_t", "2.5", "floor ribs, height. Clears the board's solder tails and the overload travel of the cell"),
  ("clip_w", "3.2", "wire clips: channel width, for two pairs of thin wires"),
  ("clip_m", "1.2", "wire clips: mouth. Each wire is pressed through on its own; its insulation gives, not the clip"),
- ("clip_t", "1.4", "wire clips: finger thickness"),
+ ("clip_t", "1.6", "wire clips: finger thickness"),
  ("clip_h", "4", "wire clips: channel height below the lips"),
  ("clip_hn", "2", "the clip beside the board: lower, for one pair of wires, so the plugs slide out over it"),
  ("spine_h", "8", "height of the long rib between the load cell and the battery"),
@@ -140,7 +140,7 @@ PARAMS = [
  ("bat_lift", "1.5", "raised strips under the LiPo: it stays out of any water on the floor"), ("bat_rib", "3 + bat_lift", "ribs round the LiPo, height"),
  ("drain_d", "3", "drain holes in the floor"),
  # tare button
- ("btn_x", "24", "tare button x"), ("btn_z", "10", "tare button z"),
+ ("btn_x", "24", "tare button x"), ("btn_z", "10.3", "tare button z"),
  ("btn_h", "5", "tact switch total height, legs excluded"),
  ("btn_body", "6", "tact switch body, square"),
  ("cap_d", "8.4", "tare cap diameter"), ("cap_clr", "0.35", "cap to hole, radial"),
@@ -148,17 +148,17 @@ PARAMS = [
  ("cap_proud", "1", "cap proud of the wall"),
  ("btn_depth", "8", "wall inner face to switch back"),
  ("sb_z", "6", "switch bracket underside (top of its pad)"), ("sb_clr", "0.3", "switch to bracket and bracket to guides, each side"),
- ("sb_cheek", "1.6", "bracket cheek thickness"), ("sb_adj", "0.8", "bracket slides this far each way to set the button feel"),
+ ("sb_cheek", "2", "bracket cheek thickness: leaves 1.4 beside the slots for the legs"), ("sb_adj", "0.8", "bracket slides this far each way to set the button feel"),
  ("sb_hw", "btn_body/2 + sb_clr + sb_cheek", "bracket half width"),
  ("sb_yb", "-(B/2 - wall) + btn_depth", "switch back, front of the bracket plate"), ("sb_ys", "sb_yb + 8", "bracket screw"),
  # feet
- ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"), ("mark_dp", "0.5", "depth of the engraved logo"),
+ ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"), ("mark_dp", "0.8", "depth of the engraved logo"),
 ]
 
 # Looser fits for parts made by a printing service (+-0.2 to 0.3 mm). Applied on export, see export.py.
 # fl_clr and fl_t change together, so the board stays where it is. Resin can't take heat-set inserts: its holes are for gluing them in.
 _SERVICE = ["fit=0.4 mm", "fl_clr=0.25 mm", "fl_t=1 mm", "win_clr=0.35 mm", "cap_clr=0.45 mm", "sb_clr=0.4 mm", "mag_d=4.4 mm", "mag_h=1.8 mm"]
-LOGO, LOGO_Y = json.loads((pathlib.Path(__file__).parent / "logo.json").read_text()), -16
+LOGO, LOGO_Y = json.loads((pathlib.Path(__file__).parent / "logo.json").read_text()), -15
 FINISHES = {"nylon": _SERVICE, "resin": _SERVICE + ["insert_d=4.8 mm"]}
 
 S = []
@@ -246,7 +246,7 @@ def stiffeners(b, hi):
     rib = ("floor_t - 0.5", "floor_t + rib_t"); end = f"{hi} + 0.3"; s = "bat_y + bat_W/2 + 0.5"
     # two long ribs beside the load cell, wall to wall. The south one carries on the battery bay's rib, at its height
     box("RibS", (f"-({end})", end), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
-    box("Spine", (f"-({end})", "bat_x + bat_L/2 + 2"), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + spine_h"), "join", on=b)
+    box("Spine", (f"-({end})", "bat_x + bat_L/2 + 2.6"), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + spine_h"), "join", on=b)
     box("RibN", (f"-({end})", end), ("10 - rib_w", 10), rib, "join", on=b)
     # cross ribs: through the overload stop to the button's pad, through a tray boss between the two rows of pins, and beyond the board
     box("RibStop", ("bstop_x - rib_w/2", "bstop_x + rib_w/2"), ("sb_ys + 4", 10), rib, "join", on=b)
@@ -277,7 +277,7 @@ def clip(name, x, y, along, on, h="clip_h"):
         cmd("solid.extrude", distance=4, operation="join", targets=[on], name=name + n)
 
 # button and battery leads: past the battery bay, then round the free end of the load cell to the electronics
-CLIPS = [("ClipBattery", 14, -17, "Y"), ("ClipSouth", 28, -16.5, "X"), ("ClipEast", "B/2 - wall - 4.8", 0, "Y"), ("ClipNorth", "B/2 - wall - 4.8", 17, "Y")]
+CLIPS = [("ClipBattery", 13.7, -17, "Y"), ("ClipSouth", 28, -16.5, "X"), ("ClipEast", "B/2 - wall - 4.8", 0, "Y"), ("ClipNorth", "B/2 - wall - 4.8", 17, "Y")]
 
 def base():
     b = "Base"; hi = "B/2 - wall"
@@ -369,9 +369,9 @@ def tray():
         cyl(f"TrayHole{n}", "m3_clear", x, y, ("tray_z - 1", "tray_z + tray_t + 1"), "cut", on=t)
     # board cradle
     for n, y in (("S", "brd_y - 4"), ("N", "brd_y + 4")):
-        box(f"Rail{n}", (f"{xf2} - 0.5", "brd_x1"), (f"{y} - 1", f"{y} + 1"), ("tray_z + tray_t - 0.5", "pm_z"), "join", on=t)
+        box(f"Rail{n}", (f"{xf2} - 0.5", "brd_x1 + 0.3"), (f"{y} - 1", f"{y} + 1"), ("tray_z + tray_t - 0.5", "pm_z"), "join", on=t)
     zt = ("tray_z", "ads_z - 0.5")
-    box("SideS", ("brd_x0 + 9", "brd_x1 - 1"), ("brd_y - pm_W/2 - board_clr - 1.5", "brd_y - pm_W/2 - board_clr"), zt, "join", on=t)
+    box("SideS", ("tb_ax + boss_d/2 - 0.3", "brd_x1 - 1"), ("brd_y - pm_W/2 - board_clr - 1.5", "brd_y - pm_W/2 - board_clr"), zt, "join", on=t)
     box("SideN", ("brd_x0 + 9", "brd_x1 - 1"), ("brd_y + pm_W/2 + board_clr", "brd_y + pm_W/2 + board_clr + 1.5"), zt, "join", on=t)
     box("EndStop", ("ads_x1 + board_clr", "ads_x1 + board_clr + 1.5"), ("brd_y - 6", "brd_y + 6"), ("tray_z", "ads_z + pcb_t"), "join", on=t)
     box("EndStopMcu", ("brd_x1 + 0.1", "ads_x1 + board_clr + 0.5"), ("brd_y - 6", "brd_y + 6"), zt, "join", on=t)
@@ -461,7 +461,7 @@ def tare_cap():
 
 def switch_bracket():
     """Holds the tact switch: solder it in on the bench, slide it forward against the cap, tighten one M3 x 6."""
-    t = "SwitchBracket"; L, R = "btn_x - sb_hw", "btn_x + sb_hw"; top = "btn_z + btn_body/2 + 1"
+    t = "SwitchBracket"; L, R = "btn_x - sb_hw", "btn_x + sb_hw"; top = "btn_z + btn_body/2 + 1.3"
     box("SbPlate", (L, R), ("sb_yb", "sb_yb + 2"), ("sb_z", top), body=t)
     box("SbFoot", (L, R), ("sb_yb + 1", "sb_ys + 4"), ("sb_z", "sb_z + 2"), "join", on=t)
     box("SbLedge", (L, R), ("sb_yb - 2.5", "sb_yb + 0.5"), ("sb_z", "btn_z - btn_body/2 - 0.1"), "join", on=t)

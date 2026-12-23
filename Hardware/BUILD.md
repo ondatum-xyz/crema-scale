@@ -5,7 +5,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 > [!WARNING]
 > **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-> **Status:** rev B.5 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
+> **Status:** rev B.6 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
 **Steps**
 
