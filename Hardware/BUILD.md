@@ -1,128 +1,396 @@
 # Build guide
 
-Read each section through before you start it.
+From a pile of parts to a calibrated scale. Read a whole step before you start it, and do the check at the end before moving on.
 
-## 1. Print
+> [!WARNING]
+> **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The STLs are already the right way up.
+> **Status:** rev B.2 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
-| Part | Walls | Infill | Note |
-|---|---|---|---|
-| `fit-coupon` | 4 | 30 % | print this first |
-| `base` | 4 | 30 % | 100 % around the load-cell pedestal and the five stop posts, if your slicer has modifiers |
-| `carrier` | 6 | **100 %** | it carries the load: stiffness and creep matter |
-| `platter` | 4 | 30 % | the visible top is on the bed; a clean plate gives a clean top |
-| `tray` | 4 | 100 % | |
-| `tare-cap` | 4 | 100 % | print with a brim |
+**Steps**
 
-**Check the coupon**, from the end with the wide round pocket:
+1. [Choose how to wire it](#1-choose-how-to-wire-it)
+2. [Get the parts and tools](#2-get-the-parts-and-tools)
+3. [Print the fit coupon](#3-print-the-fit-coupon)
+4. [Print the parts](#4-print-the-parts)
+5. [Fit the inserts](#5-fit-the-inserts)
+6. [Fit the stop screws and magnets](#6-fit-the-stop-screws-and-magnets)
+7. [Solder the electronics](#7-solder-the-electronics): [carrier board](#7a-carrier-board) or [hand-wired stack](#7b-hand-wired-stack)
+8. [Flash and test on the bench](#8-flash-and-test-on-the-bench)
+9. [Mount the load cell](#9-mount-the-load-cell)
+10. [Fit the tare button](#10-fit-the-tare-button)
+11. [Fit the battery (optional)](#11-fit-the-battery-optional)
+12. [Fit the electronics](#12-fit-the-electronics)
+13. [Fit the carrier and platter](#13-fit-the-carrier-and-platter)
+14. [Set the overload stops](#14-set-the-overload-stops)
+15. [Seal the underside](#15-seal-the-underside)
+16. [Calibrate and pair](#16-calibrate-and-pair)
+17. [If something is wrong](#17-if-something-is-wrong)
 
-| Feature | Should | If not |
+## 1. Choose how to wire it
+
+| | Carrier board | Hand-wired stack |
 |---|---|---|
-| Wide round pocket | M4 socket head drops in and sits 0.3 mm below the top | raise `cbore_clear` |
-| 4.0 mm hole | insert starts by hand, sinks with heat | `insert_d` |
-| 4.2 mm pocket | magnet pushes in flush | `mag_d` |
-| 8.9 mm hole | tare cap slides freely | `cap_clr` |
-| Rectangle | your USB-C plug's plastic body passes through | `usb_w`, `usb_h` |
-| Open slot | tact switch slides in | `btn_body` |
+| What it is | Both modules side by side on a circuit board you order | One module soldered on top of the other, with wire links |
+| Soldering | Straightforward: pin headers and plugs | Fiddly: clipped pins and wires on small pads |
+| Load cell, button, battery | Plug in | Soldered on |
+| Tested | Design only | This wiring runs on the working prototype |
+| Small printed part | `usb-face` | `tray` |
 
-## 2. Solder the boards
+**The base is the same for both.** So are the platter, carrier, tare cap and switch bracket, so you can print now, choose later, or change over with two screws. `small-parts.stl` holds the small parts for both; put the one you don't use aside.
 
-**Using the carrier board?** Follow [its page](pcb/README.md) for this step and step 3, and print `usb-face` instead of `tray`. What follows is the stacked build.
+> Two things are called *carrier*. The **carrier** is the printed plate under the platter. The **carrier board** is the circuit board.
 
-Follow **[Stacked build](../../Firmware/BREADBOARD.md#stacked-build-the-default)**, drawn to scale in [`stack.png`](../../Firmware/docs/stack.png). In short:
+## 2. Get the parts and tools
 
-1. Header strips into the Pro Micro, long pins up, plastic on the component side. Trim the pins under the board: there is 2 mm of room.
-2. Rest the CJMCU-1232 on the pins, chip up, crystal away from the USB-C. **Check before soldering:** AINP2 must sit over VCC and GAIN0 over GND.
-3. Clip the seven pins marked in the diagram (P0.09, P0.10, P1.06, P1.04, P0.11, P0.02, P0.29) so they stop short of the upper board. Solder the other eleven.
-4. Link the ADC's 3.3V, +5V and REFP to the AINP2 pin, and its GND to the GAIN0 pin, with insulated wire on top.
-5. Trim every pin to 1.5 mm above the upper board.
+Buy what is in [BOM.md](BOM.md). To have the parts and the board made for you, see [ORDERING.md](ORDERING.md).
 
-| Wire | To | Length |
+**Tools**
+
+- Soldering iron with a fine tip, solder and side cutters. A second old tip or an insert tip for the heat-set inserts
+- Hex keys: 1.5 mm (stops), 2.5 mm (M3), 3 mm (M4, a short one)
+- Multimeter with a continuity beeper and a diode test
+- Calipers
+- A computer with USB, and a USB-C cable that carries data
+- A known weight of 100 to 500 g, and about 2.5 kg of something steady
+
+**Measure before you print.** Clones vary, and the parts are drawn around these sizes:
+
+| Part | Should be | If yours differs |
 |---|---|---|
-| Load cell red | the 3.3 V link (REFP) | as supplied |
-| Load cell black | GND | |
-| Load cell green | AINP1 | |
-| Load cell white | AINN1 | |
-| Tare switch, two diagonal legs | D0 (P0.08) and GND | 90 mm |
-| LiPo + / − (optional) | B+ / B− | see step 7 |
+| Load cell | 58 × 12.7 × 12.7 mm, holes 4.5 and 12 mm from each end, M4 at **both** ends | up to 60 mm long: change `beam_L`. An M5 hole at one end: wrong cell |
+| Pro Micro | 33 × 18 × 1.0 mm | `pm_L`, `pm_W`, `pm_pcb_t` |
+| CJMCU-1232 | 23.5 × 18.5 mm | `ads_L`, `ads_W` |
+| Tact switch | 6 × 6 mm, 5 mm tall including the stem | 4.3 to 7 mm: change `btn_h` |
+| M4 screw heads | 7 mm across, 4 mm high | `shcs_head_d`, `shcs_head_h` |
 
-Cell wire colours vary. If pressing down makes the weight fall, swap green and white.
+[Hardware/README.md](README.md#files) shows how to change a number and rebuild the files.
 
-## 3. Flash and test on the bench
+## 3. Print the fit coupon
 
-Do this before anything goes in the case: the reset button ends up under the ADC board.
+`stl/fit-coupon.stl` is one small block with every critical fit in it. It costs 5 cm³ of plastic and can save you a base. Print it with the same material and settings as the real parts, or order it first if someone else is printing for you.
 
-1. In `Firmware/`: `pio run -e nrf52840 -t upload`, then `pio device monitor` ([details](../../Firmware/README.md)).
-2. Type `info` and press on the cell: `raw` must change. Short D0 to GND: it must say it is taring.
-3. If the VCC pin reads 0 V, see `VCC_CTRL_ACTIVE_LOW` in `Firmware/src/nrf52/config.h`.
+Start from the end with the wide round pocket:
 
-## 4. Inserts, stops and magnets
+| Feature | Should | If not, change |
+|---|---|---|
+| Wide round pocket | take an M4 socket head, 0.3 mm below the top | `cbore_clear` |
+| 4.0 mm hole | let an insert start by hand, then sink with heat (use a spare) | `insert_d` |
+| 4.2 mm pocket | take a magnet, flush | `mag_d` |
+| 9.1 mm hole | let the tare cap slide freely | `cap_clr` |
+| Rectangle | let the plastic body of your USB-C plug through | `usb_w`, `usb_h` |
+| Open slot | let the tact switch slide in with a little play | `sb_clr` |
 
-1. Iron at 230–245 °C. Sink an insert flush into the four corner posts, the round stop near the right of the floor, and the two tray bosses.
-2. Wind an M3 × 4 set screw into each of the five **stop** inserts, from above, until it is just below the surface.
-3. Glue four magnets into the carrier and let them set. Put a second magnet on each, mark its outer face, and glue it **marked face down into the platter pocket**, so each pair attracts. Test before the glue sets.
+**Check:** every row passes. A tight hole can be opened with a drill bit turned by hand.
 
-## 5. Load cell
+## 4. Print the parts
 
-![Inside](images/inside.png)
+PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the right way up. Avoid PLA: it softens under hot cups and creeps under load.
 
-1. Stand the cell on the pedestal, **wired end towards the USB window, label arrow pointing down**.
-2. Two M4 × 10 from underneath. Snug with a short hex key, no more: the heads bear on plastic.
-3. Loop a cable tie through the anchor beside the cell and tie the lead down with a little slack before it. A pull on the lead must not reach the cell.
+| File | Qty | Walls | Infill | Note |
+|---|---|---|---|---|
+| `base` | 1 | 4 | 30 % | 100 % around the load-cell pedestal and the five stops, if your slicer has modifiers |
+| `platter` | 1 | 4 | 30 % | the visible top is on the bed: a clean plate gives a clean top |
+| `carrier` | 1 | 6 | **100 %** | it carries the load, so stiffness matters |
+| `small-parts` | 1 | 4 | 100 % | tray, USB face, switch bracket and tare cap in one go. Use a brim |
 
-## 6. Tare button
+`tray`, `usb-face`, `switch-bracket` and `tare-cap` are also there one by one, for reprints.
 
-**The cap goes in before the switch.** Push the cap out through the wall from inside until its cone seats, then drop the switch into its slot, stem towards the cap, legs either side of the back rib. It should click with no free play. A dab of hot glue behind the switch holds it.
+**Check:**
 
-## 7. Battery (optional, unproven)
+- [ ] The base sits flat, and the two screw recesses underneath are clean
+- [ ] The tare cap slides through the hole in the base wall **from the inside** and stops on its cone
+- [ ] The tray or USB face drops into the window in the wall. File its edges if it binds
+- [ ] The switch bracket slides between its two guides
 
-Nobody has run this design from a battery yet. Leave it out if you're unsure.
+## 5. Fit the inserts
 
-- **Check polarity with a multimeter.** LiPo plugs aren't standardised. In the hand-wired build, reversed polarity destroys the board. The carrier board has a transistor (Q1) to block it, not yet tested.
-- **LiPo or Li-ion only.** The board charges to 4.2 V, which is unsafe for a LiFePO4 cell.
-- Hold the cell in its pocket with foam tape. Nothing sharp may touch it, and it needs a little room to swell.
-- The board charges at 100 mA. Only bridge the BOOST jumper (300 mA) for a cell above 500 mAh.
-- Battery level relies on a divider that some clones leave out; then it shows as unknown.
+![Where the eight inserts go](images/steps/inserts.jpg)
 
-## 8. Electronics tray
+Eight M3 inserts, all from above:
 
-**Carrier board:** put the face plate in the window, lower the board under its foot, then fit the M3 × 8 steel screw through the foot and the M3 × 6 nylon screw beside the antenna. Go to step 4 below.
+| Where | Qty | For |
+|---|---|---|
+| Tops of the corner posts | 4 | overload stops |
+| Round boss on the floor, on the button side of the middle | 1 | stop under the load cell |
+| Two round bosses near the USB window | 2 | tray or carrier board |
+| Block beside the button hole | 1 | switch bracket |
 
-1. Slide the board stack onto the tray with the USB-C in the opening. The far end drops in front of the end wall.
-2. Fix the Pro Micro to the side walls with two dabs of hot glue.
-3. Lower the tray, face plate into the window in the wall. Two M3 × 6 screws.
-4. Tape the wires to the floor. **Nothing may touch the cell, the carrier or the platter.** This is the most common cause of drift.
+1. Set the iron to about 230 to 245 °C for PETG. Work in moving air.
+2. Stand an insert on its hole, small end down. Rest the tip in it and let the weight of the iron do the work.
+3. Stop when it is flush. Press a flat piece of metal on it for a few seconds while it cools, so it sets level.
 
-## 9. Carrier and platter
+Go gently on the stop under the load cell: the floor below it is only 0.8 mm thick.
 
-1. Carrier on the free end of the cell, rib up. Two M4 × 10 from above, snug.
-2. Platter on top: the slot in its underside goes over the rib, and the magnets pull it down.
-3. Press lightly in the middle and at each corner. It must spring back without rubbing anywhere.
+**Check:** an M3 screw winds into each insert by hand and stands upright.
 
-## 10. Set the overload stops
+## 6. Fit the stop screws and magnets
 
-The gap depends on your cell, so set it on the real thing, with `pio device monitor` or the app open.
+**Stop screws**
 
-1. Tare. Put about 2.5 kg in the centre.
-2. From below, turn the screw **under the cell** up with the 1.5 mm key until the reading starts to fall, then back 1/16 turn.
-3. The same for each corner screw.
-4. Take the weight off and tare. Press hard in the middle and at each corner: the reading should stop rising, then return to zero.
+1. Wind an M3 × 4 set screw into each of the four corner inserts and the one under the load cell. Leave each **just below the surface**. You'll set them in step 14.
+2. Look at the underside. The 1.5 mm key must reach each screw through its small hole.
 
-A drop of low-strength threadlocker on each screw is optional; keep it off the plastic, since some grades crack it.
+**Magnets**, four pairs:
 
-## 11. Seal and finish
+1. Glue one magnet into each pocket in the top of the carrier. Wipe off any glue that stands proud. Let it set.
+2. Drop a second magnet onto each one, so it finds its own way round. Mark the face you can see.
+3. Lift them off one at a time and glue each into the platter pocket at the same corner, **marked face into the pocket**.
+4. Before the glue sets, offer the platter up to the carrier: all four corners must pull.
 
-- Stick the feet into the four round pockets.
-- Cover the screw recess and the five key holes with waterproof vinyl tape. The recess opens into the case by about 1 mm, so don't skip it.
-- Fit the USB plug when no cable is in.
+> [!CAUTION]
+> These magnets are small enough to swallow, and two swallowed magnets can cause serious internal injury. Keep them away from children and pets, and count them.
 
-## 12. Calibrate
+## 7. Solder the electronics
 
-1. Leave it powered for 5 minutes.
-2. Empty platter: `tare`.
-3. Known weight in the centre: `cal 200` (use your real grams). It is saved.
+Do 7a **or** 7b. Nothing is plugged in during this step.
+
+### 7a. Carrier board
+
+![Carrier board](images/carrier-board.png)
+
+The board and its parts list are described on [its own page](pcb/README.md).
+
+1. **Q1**, only if you'll use a battery. It is the one small part: tin one pad, tack a leg, check it is straight, then solder the other two. It only fits one way.
+2. **C1** (10 µF) and **C2** (100 nF). Either way round.
+3. **J1, J2, J3**: match the outline printed on the board. J2 is only for a battery.
+4. **Pin headers**: push the short ends down through the board, black plastic on top. Solder one pin at each end, check they stand upright, then do the rest. Trim the tails underneath to 1.5 mm.
+5. **Modules**, chip side up: the Pro Micro with its **USB-C over the "USB-C" mark**, the CJMCU-1232 with its **crystal at the "crystal end" mark**. Solder, then trim the pins on top.
+6. **Load-cell lead.** Join the cell's wires to a 4-pin JST PH lead by colour and cover each joint with heat-shrink: red to **R**, green to **G**, white to **W**, black to **B**. Leads don't follow a colour code, so go by the letters on the board, not the lead's own colours.
+7. Leave the button lead for step 10.
+
+**Check, unpowered, with the multimeter:**
+
+- [ ] VCC to GND: no beep. Battery + to −: no beep
+- [ ] Q1 fitted: diode test, red probe on J2 +, black on the Pro Micro's B+. Expect about 0.5 to 0.7 V, and nothing with the probes swapped
+- [ ] The Pro Micro's B− beeps to GND. If it doesn't, don't fit J2
+
+### 7b. Hand-wired stack
+
+![Stacked boards, to scale](../Firmware/docs/stack.png)
+
+The [wiring page](../Firmware/BREADBOARD.md#stacked-build-the-default) has the full pin table.
+
+1. Solder a header strip into each side of the Pro Micro: long pins up, black plastic on the component side. Leave the two battery holes at the USB end empty. Trim the pins underneath to under 2 mm.
+2. Rest the CJMCU-1232 on the pins **without soldering it**: chip up, crystal away from the USB-C, far edges level.
+3. **Stop and check.** The pin under **AINP2** must be the Pro Micro's **VCC**, and the pin under **GAIN0** must be **GND**. If not, the board is the wrong way round.
+4. Lift it off. Clip these seven pins so they can't touch the upper board: **P0.09, P0.10, P1.06, P1.04, P0.11, P0.02, P0.29**.
+5. Put it back and solder the other eleven.
+6. With thin insulated wire on top, link:
+   - the AINP2 pin to **3.3V**, **+5V** and **REFP**
+   - the GAIN0 pin to **GND**
+7. Trim every pin to 1.5 mm above the upper board.
+8. Solder on the load cell:
+
+| Load cell wire | To |
+|---|---|
+| Red | REFP (part of the 3.3 V link) |
+| Black | GND |
+| Green | AINP1 |
+| White | AINN1 |
+
+9. Solder a 90 mm wire to **D0 (P0.08)** and another to **GND**, for the tare button. Leave the far ends free.
+
+**Check, unpowered:**
+
+- [ ] VCC to GND: no beep
+- [ ] None of the seven clipped pins beeps to the pad above it, apart from the ones that are both GND
+
+## 8. Flash and test on the bench
+
+Do this before anything goes in the case, while everything is easy to reach.
+
+1. Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html). Download this repository and open a terminal in `Firmware/`.
+2. Plug in the USB cable. Build and upload the version that matches your wiring. The first build downloads several hundred MB.
+
+   Carrier board:
+
+   ```bash
+   pio run -e nrf52840_carrier -t upload
+   ```
+
+   Hand-wired stack:
+
+   ```bash
+   pio run -e nrf52840 -t upload
+   ```
+
+3. If the upload fails, briefly connect RST to GND twice in a row. A USB drive appears: use the [UF2 method](../Firmware/README.md#build-and-flash-nrf52840). For the carrier board, swap `nrf52840` for `nrf52840_carrier` in the path of the `.hex` file.
+4. Open the serial monitor and type the commands below, each followed by Enter:
+
+   ```bash
+   pio device monitor
+   ```
+
+**Check:**
+
+- [ ] It starts without "ADS1232 not responding"
+- [ ] `info`, then press on the free end of the cell and type `info` again: `raw` has changed
+- [ ] Pushing **down** makes the weight go **up**. If not, swap green and white
+- [ ] Touch the two button wires together for a moment (on the carrier board, the two pins of J3): it tares
+- [ ] With the wrong build the scale doesn't read. Go back to step 2 and try the other one
+
+Unplug it.
+
+## 9. Mount the load cell
+
+![The load cell and its two lower screws](images/steps/cell.jpg)
+
+1. Find the arrow on the cell's label. It must point **down**, and the **wired end goes towards the USB window**.
+2. Stand the cell on the raised block and line up the two holes.
+3. From underneath, fit two **M4 × 10** screws. Start both by hand, then tighten with a short 3 mm key until snug. The heads bear on plastic, so stop there.
+4. Push a cable tie through the tunnel in the small block next to the cell. Tie the lead down, leaving a little slack between the tie and the cell.
+
+**Check:**
+
+- [ ] The cell is parallel to the walls, and its free end touches nothing
+- [ ] The screw heads are inside the recess, not proud of the underside
+- [ ] Pulling on the lead moves the tie, not the cell
+
+## 10. Fit the tare button
+
+The cap goes in from the inside, then the switch comes up behind it on its own bracket.
+
+**Solder the switch into its bracket, on the bench**
+
+![Switch in its bracket, from behind](images/steps/switch.jpg)
+
+1. Straighten the four legs. Turn the switch so two legs go through each slot, and push it in until its back is flat on the plate.
+2. The four legs are two joined pairs. Find two that beep **only while the button is pressed**; two diagonally opposite legs always work.
+3. Solder a wire to each of those two: the 90 mm wires of the stack, or a 2-pin JST PH lead for the carrier board. It has no polarity.
+4. Bend all four legs outwards a little so the switch can't fall out, and trim them. Nothing may stick out below the foot.
+
+**Fit the cap**
+
+![The cap goes down behind the wall, then outwards](images/steps/cap.jpg)
+
+5. Lower the cap behind the wall, small end towards the middle of the scale. Push it out through the hole until its cone seats. About 1 mm shows outside.
+
+**Fit the bracket**
+
+![The bracket drops between its guides](images/steps/bracket.jpg)
+
+6. Hold the cap out with a finger. Lower the bracket between its guides, well back from the cap.
+7. Start an **M3 × 6** screw through the slot. Leave it loose.
+8. Slide the bracket forward until the switch just touches the cap **without clicking**. Tighten the screw.
+
+![Finished button](images/steps/button-done.jpg)
+
+**Check:**
+
+- [ ] Pressing the cap clicks, and it comes back every time, also when pressed near its edge
+- [ ] It isn't pressed all the time (beeper on the two wires). If it is, slide the bracket back a little
+- [ ] The slot gives 0.8 mm each way. If that isn't enough, your switch is a different height: change `btn_h`
+
+## 11. Fit the battery (optional)
+
+> [!CAUTION]
+> **Nobody has run this design from a battery yet.** A LiPo cell that is shorted, punctured, crushed, wet or wired backwards can catch fire. If you aren't sure, skip this step: the scale works from USB.
+
+1. Use a 1S LiPo or Li-ion cell, 603040, **with a protection circuit**. Not LiFePO4: the board charges to 4.2 V, which is unsafe for it.
+2. **Measure the polarity** at the plug with a multimeter. Battery plugs aren't standardised, and the wire colours can be wrong.
+   - Carrier board: match the + and − printed beside J2. Q1 is there to block a reversed cell, but that hasn't been tested on a real board.
+   - Hand-wired: + to **B+**, − to **B−**. There is no protection, and a reversed cell destroys the board. Insulate each wire until it is soldered.
+3. Feel the battery pocket for sharp edges or stray plastic and remove them.
+4. Hold the cell in its pocket with foam tape. Leave it a little room to swell. No screw, pin or wire end may touch it.
+5. Leave the BOOST jumper open. It triples the charging current, which is only for cells above 500 mAh.
+
+Watch the first charge from start to finish, on a surface that can't burn. Stop if the cell gets warm or swells.
+
+## 12. Fit the electronics
+
+Both versions drop into the same window and use the same two bosses.
+
+**Carrier board**
+
+![Carrier board and USB face go in together](images/steps/board.jpg)
+
+1. Slide the USB face onto the USB-C socket, with its foot flat on the board. Hold them together: the face can't be added afterwards.
+2. Lower both, face into the window.
+3. Fit the **M3 × 8 steel** screw through the foot and the **M3 × 6 nylon** screw beside the antenna. No metal there: it weakens the Bluetooth signal.
+4. Plug in the load cell (J1), the button (J3) and the battery if you have one (J2).
+
+**Hand-wired stack**
+
+![Tray and stack](images/steps/tray.jpg)
+
+1. Slide the stack onto the tray, USB-C first, until the socket sits in the opening and the far end drops in front of the end wall.
+2. Hold the Pro Micro to the side walls with two dabs of hot glue. Keep it off the USB socket.
+3. Lower the tray, face into the window. Two **M3 × 6** screws.
+
+**Both:** route the button wires along the floor, around the free end of the cell. Tape every wire down.
+
+**Check:**
+
+- [ ] **No wire touches the free end of the cell**, or can rise up to the carrier or platter. This is the most common cause of a drifting scale
+- [ ] The USB cable goes fully home, and the board doesn't move when you push it in
+- [ ] The scale still answers `info`, and the button still tares
+
+![Inside, with the carrier board](images/inside-carrier-board.png)
+
+## 13. Fit the carrier and platter
+
+![Carrier](images/steps/carrier.jpg)
+
+1. Lay the carrier on the free end of the cell, magnets and raised rib **up**, with its open slot over the rest of the cell.
+2. Two **M4 × 10** screws from above, snug. The heads must sit below the top of the rib.
+
+![Platter](images/steps/platter.jpg)
+
+3. Lower the platter. The slot in its underside goes over the rib, and the magnets pull it home.
+
+**Check:**
+
+- [ ] The gap around the skirt is even, about 2 mm
+- [ ] Press lightly in the middle and at each corner: it springs back and rubs nowhere
+- [ ] Lift the platter off and put it back: the reading returns to where it was
+
+## 14. Set the overload stops
+
+The stops take the load before the cell bends too far. The right gap depends on your cell, so set it on the finished scale. You need the reading in view (serial monitor or app) and access from below: rest the scale's edges on two equal blocks.
+
+![Underside](images/underside.png)
+
+1. Tare. Put about 2.5 kg in the middle of the platter.
+2. **Under the cell first:** with the 1.5 mm key, turn the screw up until the reading just starts to fall. Turn it back 1/16 of a turn.
+3. Do the same for each corner screw.
+4. Take the weight off and tare again.
+
+**Check:** press hard in the middle and at each corner. The reading stops climbing, and returns to zero afterwards.
+
+Threadlocker is optional. Use a drop of a low-strength one on the thread only, since some grades crack plastic.
+
+## 15. Seal the underside
+
+1. Stick the four feet into their round pockets.
+2. Cover the screw recess and the five key holes with waterproof vinyl tape. Don't skip the recess: it opens into the case.
+3. Fit a USB-C dust plug when no cable is in.
+
+This keeps drips out. **It doesn't make the scale waterproof.**
+
+## 16. Calibrate and pair
+
+1. Leave it powered for 5 minutes to warm up.
+2. In the serial monitor, with an empty platter: `tare`.
+3. Put your known weight in the middle and type `cal 200`, using its real weight in grams. The scale saves the result.
 4. Check with a second, different weight.
-5. Pair: hold the tare button 3 s, then connect from the app.
+5. **Pair:** hold the tare button for 3 seconds until the light starts to blink slowly, then connect from the app within a minute. Holding it for 10 seconds forgets every paired phone.
 
-Then do the tests in [VERIFY.md](VERIFY.md).
+Calibrate again if you change from one wiring version to the other: they measure at different gains.
+
+Now go through [VERIFY.md](VERIFY.md). Its corner test is the quickest way to find a mistake in steps 9 to 14.
+
+## 17. If something is wrong
+
+| What you see | Likely cause |
+|---|---|
+| No serial port | Charge-only USB cable, or the board is in its bootloader: unplug it and plug it back in |
+| "ADS1232 not responding" | Firmware for the other wiring version, or a bad joint on the data, clock or power-down pin |
+| VCC pin reads 0 V | Some clones switch it the other way: see `VCC_CTRL_ACTIVE_LOW` in `Firmware/src/nrf52/config.h` |
+| Weight falls when you press | Green and white swapped, or the cell is upside down |
+| Reading stuck at a limit | A cell wire is off, or a screw is so long that it stops the cell bending |
+| Reads low above a certain weight | A stop is set too high: repeat step 14 |
+| Different reading at each corner | The platter or carrier rubs, or a stop touches |
+| Slow drift | A wire touches the cell, carrier or platter; or it hasn't warmed up |
+| Button always pressed, or never clicks | Slide the bracket back or forward (step 10) |
+| App can't pair | The one-minute window has closed: hold the button for 3 seconds again. If it still fails, forget *Crema* in the phone's Bluetooth settings |

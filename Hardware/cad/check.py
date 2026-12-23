@@ -85,7 +85,31 @@ for i, (_, _, w, n) in enumerate(EXTRA, 16): v = dist(res[i]); row(n, f">= {w}",
 if PCB: v = B["Platter"]["bbox"]["min"][2] - (12.7 + 3.5); row("Skirt lip above the USB opening", ">= 1.5", round(v, 2), v >= 1.5)
 c = B["Carrier"]["bbox"]; s = min(-c["min"][0], c["max"][0], -c["min"][1], c["max"][1])
 row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
-for n in ("Base", T, "Carrier", "Platter", "TareCap", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
+for n in ("Base", T, "Carrier", "Platter", "TareCap", "SwitchBracket", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
+
+# Can each part be put in? Move it along its assembly path and measure the tightest gap to what is already there.
+def down(dy=0, top=24, low=0.3): return [(0, dy, z) for z in (top, 18, 14, 11, 8, 6, 4, 2, 1, low)]
+def path(moving, against, points):
+    cmds, at = [], (0, 0, 0)
+    for q in points:
+        cmds += [dict(command="solid.move", params=dict(bodies=moving, translate=[b - a for a, b in zip(at, q)])),
+                 dict(command="inspect.clearance", params=dict(bodies=moving, against=against, clearance=30))]; at = q
+    r, err = run(cmds)
+    if err: return None, err
+    gaps = [dist(x) for x in r[1::2]]; i = gaps.index(min(gaps)); return gaps[i], points[i]
+BRD = ["UsbFace", "REF_Carrier_PCB", "REF_MCU", "REF_USBC", "REF_ADC", "REF_McuTailsS", "REF_McuTailsN", "REF_AdsTailsS", "REF_AdsTailsN"] if PCB else [n for n in B if n == "Tray" or n.startswith("REF_") and n[4:7] in ("MCU", "USB", "ADC")]
+PATHS = {
+    # the cap goes down behind the wall, then outward through its hole
+    "Tare cap into the base, switch bracket out": (["TareCap"], ["Base"], down(4.2, low=0) + [(0, y, 0) for y in (3, 2, 1, 0.5)], 0.3),
+    # the bracket goes down 0.8 mm back, then forward to the cap; it slides on its pad, so it is held 0.3 mm up here
+    "Switch and bracket into the base, cap fitted": (["SwitchBracket", "REF_Switch"], ["Base", "TareCap"], down(0.8), 0.25),
+    f"{T} and electronics into the base, load cell fitted": (BRD, ["Base", "REF_LoadCell"], down(), 0.14),
+    "Load cell into the base": (["REF_LoadCell", "REF_GaugeTop", "REF_GaugeBottom"], ["Base"], down(), 0.25),
+    "Carrier onto the load cell, everything fitted": (["Carrier"], ["Base", "REF_LoadCell", "REF_LiPo", "REF_Switch", "SwitchBracket", "REF_M3_Bracket", TOP], down(), 0.25),
+}
+with ThreadPoolExecutor(4) as pool: moved = list(pool.map(lambda v: path(*v[:3]), PATHS.values()))
+print("\nresult | assembly path | tightest gap | measured (at offset)")
+for (n, v), (g, at) in zip(PATHS.items(), moved): row(n, f">= {v[3]}", at if g is None else f"{g:.2f} at {at}", g is not None and g >= v[3] - 1e-3)
 
 print("\nresult | rebuild with | expected | measured")
 VARIANTS = {

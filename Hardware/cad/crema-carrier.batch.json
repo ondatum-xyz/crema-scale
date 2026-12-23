@@ -913,7 +913,7 @@
    "command": "parameters.add",
    "params": {
     "name": "cap_clr",
-    "expression": "0.25 mm",
+    "expression": "0.35 mm",
     "unit": "mm",
     "comment": "cap to hole, radial"
    }
@@ -943,6 +943,69 @@
     "expression": "8 mm",
     "unit": "mm",
     "comment": "wall inner face to switch back"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_z",
+    "expression": "6 mm",
+    "unit": "mm",
+    "comment": "switch bracket underside (top of its pad)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_clr",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "switch to bracket and bracket to guides, each side"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_cheek",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "bracket cheek thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_adj",
+    "expression": "0.8 mm",
+    "unit": "mm",
+    "comment": "bracket slides this far each way to set the button feel"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_hw",
+    "expression": "btn_body/2 + sb_clr + sb_cheek",
+    "unit": "mm",
+    "comment": "bracket half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_yb",
+    "expression": "-(B/2 - wall) + btn_depth",
+    "unit": "mm",
+    "comment": "switch back, front of the bracket plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_ys",
+    "expression": "sb_yb + 8",
+    "unit": "mm",
+    "comment": "bracket screw"
    }
   },
   {
@@ -2235,15 +2298,15 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "btn_x - btn_body/2 - 2.4",
-     "-(B/2 - wall) + btn_depth - 3.4",
+     "btn_x - sb_hw - sb_clr - 1.6",
+     "sb_yb - 1.5",
      "floor_t - 0.5"
     ],
-    "length": "(btn_x - btn_body/2 - 0.8) - (btn_x - btn_body/2 - 2.4)",
-    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth - 3.4)",
-    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "length": "(btn_x + sb_hw + sb_clr + 1.6) - (btn_x - sb_hw - sb_clr - 1.6)",
+    "width": "(sb_ys + 4.5) - (sb_yb - 1.5)",
+    "height": "(sb_z) - (floor_t - 0.5)",
     "operation": "join",
-    "name": "SwCheekL",
+    "name": "SwPad",
     "targets": [
      "Base"
     ]
@@ -2253,15 +2316,15 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "btn_x + btn_body/2 + 0.8",
-     "-(B/2 - wall) + btn_depth - 3.4",
-     "floor_t - 0.5"
+     "btn_x - sb_hw - sb_clr - 1.6",
+     "sb_yb - 1.5",
+     "sb_z - 0.5"
     ],
-    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x + btn_body/2 + 0.8)",
-    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth - 3.4)",
-    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "length": "(btn_x - sb_hw - sb_clr) - (btn_x - sb_hw - sb_clr - 1.6)",
+    "width": "(sb_ys + 4.5) - (sb_yb - 1.5)",
+    "height": "(sb_z + 2) - (sb_z - 0.5)",
     "operation": "join",
-    "name": "SwCheekR",
+    "name": "SwGuideL",
     "targets": [
      "Base"
     ]
@@ -2271,51 +2334,32 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "btn_x - 2",
-     "-(B/2 - wall) + btn_depth",
-     "floor_t - 0.5"
+     "btn_x + sb_hw + sb_clr",
+     "sb_yb - 1.5",
+     "sb_z - 0.5"
     ],
-    "length": "(btn_x + 2) - (btn_x - 2)",
-    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth)",
-    "height": "(btn_z + btn_body/2 + 1) - (floor_t - 0.5)",
+    "length": "(btn_x + sb_hw + sb_clr + 1.6) - (btn_x + sb_hw + sb_clr)",
+    "width": "(sb_ys + 4.5) - (sb_yb - 1.5)",
+    "height": "(sb_z + 2) - (sb_z - 0.5)",
     "operation": "join",
-    "name": "SwBack",
+    "name": "SwGuideR",
     "targets": [
      "Base"
     ]
    }
   },
   {
-   "command": "solid.box",
+   "command": "solid.cylinder",
    "params": {
-    "corner": [
-     "btn_x - btn_body/2 - 2.4",
-     "-(B/2 - wall) + btn_depth",
-     "floor_t - 0.5"
+    "diameter": "insert_d",
+    "operation": "cut",
+    "name": "SwInsert",
+    "base": [
+     "btn_x",
+     "sb_ys",
+     "sb_z - insert_h"
     ],
-    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x - btn_body/2 - 2.4)",
-    "width": "(-(B/2 - wall) + btn_depth + 2) - (-(B/2 - wall) + btn_depth)",
-    "height": "(btn_z - btn_body/2 - 1.5) - (floor_t - 0.5)",
-    "operation": "join",
-    "name": "SwBackFoot",
-    "targets": [
-     "Base"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     "btn_x - btn_body/2 - 2.4",
-     "-(B/2 - wall) + btn_depth - 3.4",
-     "floor_t - 0.5"
-    ],
-    "length": "(btn_x + btn_body/2 + 2.4) - (btn_x - btn_body/2 - 2.4)",
-    "width": "(-(B/2 - wall) + btn_depth + 1) - (-(B/2 - wall) + btn_depth - 3.4)",
-    "height": "(btn_z - btn_body/2) - (floor_t - 0.5)",
-    "operation": "join",
-    "name": "SwSill",
+    "height": "(sb_z + 1) - (sb_z - insert_h)",
     "targets": [
      "Base"
     ]
@@ -3226,6 +3270,182 @@
    "command": "solid.box",
    "params": {
     "corner": [
+     "btn_x - sb_hw",
+     "sb_yb",
+     "sb_z"
+    ],
+    "length": "(btn_x + sb_hw) - (btn_x - sb_hw)",
+    "width": "(sb_yb + 2) - (sb_yb)",
+    "height": "(btn_z + btn_body/2 + 1) - (sb_z)",
+    "operation": "new",
+    "name": "SbPlate",
+    "body_name": "SwitchBracket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - sb_hw",
+     "sb_yb + 1",
+     "sb_z"
+    ],
+    "length": "(btn_x + sb_hw) - (btn_x - sb_hw)",
+    "width": "(sb_ys + 4) - (sb_yb + 1)",
+    "height": "(sb_z + 2) - (sb_z)",
+    "operation": "join",
+    "name": "SbFoot",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - sb_hw",
+     "sb_yb - 2.5",
+     "sb_z"
+    ],
+    "length": "(btn_x + sb_hw) - (btn_x - sb_hw)",
+    "width": "(sb_yb + 0.5) - (sb_yb - 2.5)",
+    "height": "(btn_z - btn_body/2 - 0.1) - (sb_z)",
+    "operation": "join",
+    "name": "SbLedge",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - sb_hw",
+     "sb_yb - 2.5",
+     "sb_z"
+    ],
+    "length": "(btn_x - sb_hw + sb_cheek) - (btn_x - sb_hw)",
+    "width": "(sb_yb + 0.5) - (sb_yb - 2.5)",
+    "height": "(btn_z + btn_body/2 + 1) - (sb_z)",
+    "operation": "join",
+    "name": "SbCheekL",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + sb_hw - sb_cheek",
+     "sb_yb - 2.5",
+     "sb_z"
+    ],
+    "length": "(btn_x + sb_hw) - (btn_x + sb_hw - sb_cheek)",
+    "width": "(sb_yb + 0.5) - (sb_yb - 2.5)",
+    "height": "(btn_z + btn_body/2 + 1) - (sb_z)",
+    "operation": "join",
+    "name": "SbCheekR",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - 3.05 - 0.95",
+     "sb_yb - 1.2",
+     "btn_z - 3.1"
+    ],
+    "length": "(btn_x - 3.05 + 0.95) - (btn_x - 3.05 - 0.95)",
+    "width": "(sb_yb + 4.2) - (sb_yb - 1.2)",
+    "height": "(btn_z + 3.1) - (btn_z - 3.1)",
+    "operation": "cut",
+    "name": "SbLegsL",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + 3.05 - 0.95",
+     "sb_yb - 1.2",
+     "btn_z - 3.1"
+    ],
+    "length": "(btn_x + 3.05 + 0.95) - (btn_x + 3.05 - 0.95)",
+    "width": "(sb_yb + 4.2) - (sb_yb - 1.2)",
+    "height": "(btn_z + 3.1) - (btn_z - 3.1)",
+    "operation": "cut",
+    "name": "SbLegsR",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x - m3_clear/2",
+     "sb_ys - sb_adj",
+     "sb_z - 1"
+    ],
+    "length": "(btn_x + m3_clear/2) - (btn_x - m3_clear/2)",
+    "width": "(sb_ys + sb_adj) - (sb_ys - sb_adj)",
+    "height": "(sb_z + 3) - (sb_z - 1)",
+    "operation": "cut",
+    "name": "SbHoleMid",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "operation": "cut",
+    "name": "SbHoleA",
+    "base": [
+     "btn_x",
+     "sb_ys - sb_adj",
+     "sb_z - 1"
+    ],
+    "height": "(sb_z + 3) - (sb_z - 1)",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "operation": "cut",
+    "name": "SbHoleB",
+    "base": [
+     "btn_x",
+     "sb_ys + sb_adj",
+     "sb_z - 1"
+    ],
+    "height": "(sb_z + 3) - (sb_z - 1)",
+    "targets": [
+     "SwitchBracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
      "70",
      "-20",
      "0"
@@ -3416,11 +3636,11 @@
    "params": {
     "corner": [
      "126",
-     "-12 - btn_body/2 - 0.8",
+     "-12 - btn_body/2 - sb_clr",
      "3"
     ],
     "length": "(133) - (126)",
-    "width": "(-12 + btn_body/2 + 0.8) - (-12 - btn_body/2 - 0.8)",
+    "width": "(-12 + btn_body/2 + sb_clr) - (-12 - btn_body/2 - sb_clr)",
     "height": "(8) - (3)",
     "operation": "cut",
     "name": "CouponSwitch",
@@ -3566,11 +3786,11 @@
    "params": {
     "corner": [
      "btn_x - btn_body/2",
-     "-(B/2 - wall) + btn_depth - 3.5",
+     "sb_yb - 3.5",
      "btn_z - btn_body/2"
     ],
     "length": "(btn_x + btn_body/2) - (btn_x - btn_body/2)",
-    "width": "(-(B/2 - wall) + btn_depth) - (-(B/2 - wall) + btn_depth - 3.5)",
+    "width": "(sb_yb) - (sb_yb - 3.5)",
     "height": "(btn_z + btn_body/2) - (btn_z - btn_body/2)",
     "operation": "new",
     "name": "REF_Sw",
@@ -3585,13 +3805,117 @@
     "name": "REF_SwStem",
     "base": [
      "btn_x",
-     "-(B/2 - wall) + btn_depth - btn_h",
+     "sb_yb - btn_h",
      "btn_z"
     ],
     "height": "btn_h - 3.5 + 0.1",
     "axis": "Y",
     "targets": [
      "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + 3.05 - 0.35",
+     "sb_yb - 0.1",
+     "btn_z + 2.25 - 0.35"
+    ],
+    "length": "(btn_x + 3.05 + 0.35) - (btn_x + 3.05 - 0.35)",
+    "width": "(sb_yb + 3.5) - (sb_yb - 0.1)",
+    "height": "(btn_z + 2.25 + 0.35) - (btn_z + 2.25 - 0.35)",
+    "operation": "join",
+    "name": "REF_SwLeg1",
+    "targets": [
+     "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + -3.05 - 0.35",
+     "sb_yb - 0.1",
+     "btn_z + 2.25 - 0.35"
+    ],
+    "length": "(btn_x + -3.05 + 0.35) - (btn_x + -3.05 - 0.35)",
+    "width": "(sb_yb + 3.5) - (sb_yb - 0.1)",
+    "height": "(btn_z + 2.25 + 0.35) - (btn_z + 2.25 - 0.35)",
+    "operation": "join",
+    "name": "REF_SwLeg2",
+    "targets": [
+     "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + -3.05 - 0.35",
+     "sb_yb - 0.1",
+     "btn_z + -2.25 - 0.35"
+    ],
+    "length": "(btn_x + -3.05 + 0.35) - (btn_x + -3.05 - 0.35)",
+    "width": "(sb_yb + 3.5) - (sb_yb - 0.1)",
+    "height": "(btn_z + -2.25 + 0.35) - (btn_z + -2.25 - 0.35)",
+    "operation": "join",
+    "name": "REF_SwLeg3",
+    "targets": [
+     "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "btn_x + 3.05 - 0.35",
+     "sb_yb - 0.1",
+     "btn_z + -2.25 - 0.35"
+    ],
+    "length": "(btn_x + 3.05 + 0.35) - (btn_x + 3.05 - 0.35)",
+    "width": "(sb_yb + 3.5) - (sb_yb - 0.1)",
+    "height": "(btn_z + -2.25 + 0.35) - (btn_z + -2.25 - 0.35)",
+    "operation": "join",
+    "name": "REF_SwLeg4",
+    "targets": [
+     "REF_Switch"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5.5",
+    "operation": "new",
+    "name": "REF_SbHead",
+    "base": [
+     "btn_x",
+     "sb_ys",
+     "sb_z + 2"
+    ],
+    "height": "(sb_z + 5) - (sb_z + 2)",
+    "body_name": "REF_M3_Bracket"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.9",
+    "operation": "join",
+    "name": "REF_SbShank",
+    "base": [
+     "btn_x",
+     "sb_ys",
+     "sb_z - 4"
+    ],
+    "height": "(sb_z + 2.1) - (sb_z - 4)",
+    "targets": [
+     "REF_M3_Bracket"
     ]
    }
   },
@@ -4172,6 +4496,15 @@
      "TareCap"
     ],
     "color": "#b88a44"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "SwitchBracket"
+    ],
+    "color": "#8f8a82"
    }
   },
   {

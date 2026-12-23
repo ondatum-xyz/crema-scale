@@ -1,5 +1,14 @@
 # Changelog
 
+## Rev B.2
+
+- **The tare button can now be assembled.** In rev B.1 the cap had to pass between the wall and a fixed switch holder with 0.3 mm to spare in total, and only glue held the switch. The switch now sits on a small bracket (`switch-bracket.stl`) that goes in after the cap, slides to set the feel, and is held by one M3 × 6 screw.
+- `check.py` moves the cap, switch, electronics, load cell and carrier along their assembly paths and measures the tightest gap.
+- One base for both wiring versions, checked on every export. `small-parts.stl` prints the small parts for both.
+- 0.1 mm more clearance around the tare cap.
+- A longer [build guide](BUILD.md), an [ordering guide](ORDERING.md) and [safety notes](../README.md#safety).
+- From rev B.1: print the base and the switch bracket again. You need one more insert and one more M3 × 6 screw.
+
 ## Carrier board, rev A
 
 - An optional [circuit board](pcb/README.md) that replaces the hand wiring. The base, carrier, platter and tare cap don't change; the tray becomes a small USB face plate.

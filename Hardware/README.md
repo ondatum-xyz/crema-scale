@@ -1,12 +1,15 @@
 # Crema Open: a Bluetooth espresso scale you can print
 
-Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Five printed parts, no supports, off-the-shelf electronics.
+Rev B.2 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
 | USB side | Underside |
 |---|---|
 | ![USB side](images/rear.png) | ![Underside](images/underside.png) |
+
+> [!WARNING]
+> **Not waterproof, no IP rating, and not safety tested.** Read the [safety notes](../README.md#safety) before you build or use it.
 
 > **Status: designed and checked in CAD, not yet printed.** Its predecessor, rev A, has been printed and works. Go through [VERIFY.md](VERIFY.md) on your first build. Accuracy hasn't been measured on this enclosure.
 
@@ -23,8 +26,8 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 ## Where to start
 
 1. [BOM.md](BOM.md): what to buy, and which clone dimensions matter.
-2. Print `stl/fit-coupon.stl`, a small block with every critical fit, before the real parts.
-3. [BUILD.md](BUILD.md): print, wire, assemble, set the stops, calibrate.
+2. [ORDERING.md](ORDERING.md): how to have the parts and the board made, if you don't have a printer.
+3. [BUILD.md](BUILD.md): the step-by-step guide, from the fit coupon to calibration.
 4. [VERIFY.md](VERIFY.md): what CAD can't prove.
 5. [CHANGELOG.md](CHANGELOG.md): what changed since rev A, and why.
 
@@ -35,9 +38,10 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 - **Load path:** platter → carrier → load cell → base. The **carrier** is bolted to the free end of the cell and reaches back under the whole platter, so the platter rests on a 61 mm square centred under the cup. The other end of the cell is bolted to the base. Nothing else may touch the carrier or platter.
 - **Platter:** drops onto the carrier. Weight holds it down, a frame locates it, and magnets stop it lifting off. Pull it off to wash it; the calibration isn't disturbed.
 - **Overload stops:** four corner screws and one under the cell, set from below. They take the load before the cell bends too far.
-- **Electronics tray:** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
-- **Or the carrier board:** both modules side by side on a small circuit board, with plugs for the load cell, button and battery. It screws to the same two bosses and needs `usb-face.stl` instead of the tray.
-- **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The tare button has a cone seat. It shrugs off drips; **it isn't waterproof**. Don't rinse the base.
+- **One base for both wiring versions.** The hand-wired stack and the carrier board use the same window and the same two bosses. Only a small part differs, and `small-parts.stl` has both.
+- **Electronics tray (hand-wired):** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
+- **Carrier board:** both modules side by side on a small circuit board, with plugs for the load cell, button and battery. It uses `usb-face.stl` instead of the tray.
+- **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The tare button has a cone seat, and its switch sits on a bracket that slides, so you can set the feel. It is meant to shed drips, which hasn't been tested; **it isn't waterproof**. Don't rinse the base.
 
 ![Section through the load cell](images/section.png)
 
@@ -52,6 +56,7 @@ Rev B.1 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 | `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
 | `cad/crema-carrier.*` | The same design with the carrier board in place of the tray |
 | `pcb/` | [The carrier board](pcb/README.md): KiCad project, factory files, build notes |
+| `jlc/` | Text and file list for a JLC3DP listing |
 | `cad/check.py`, `cad/export.py` | The acceptance checks, and the STEP/STL export |
 
 To change something: edit `PARAMS` in `build.py`, then
@@ -71,6 +76,7 @@ python3 check.py && python3 check.py crema-carrier.sc && python3 export.py
 | Header plastic height, ADC board size | `hdr_h`, `ads_L`, `ads_W` | tray |
 | USB plug won't fit the opening | `usb_w`, `usb_h` | tray |
 | Tact switch height | `btn_h` (4.3 to 7) | tare cap |
+| Switch or bracket too tight | `sb_clr` | switch bracket, base |
 | Load cell length or height | `beam_L` (up to 60), `beam_H` | base, carrier, platter |
 | Magnet size | `mag_d`, `mag_h` | carrier, platter |
 | Battery | `bat_L`, `bat_W`, `bat_T` | base |
@@ -79,7 +85,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **50 of 50 pass** for the stacked build, and **58 of 58** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **56 of 56 pass** for the stacked build, and **64 of 64** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -94,9 +100,12 @@ Rerun `check.py` after every change.
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
+| Tightest gap while each part is put in: tare cap, switch bracket, electronics, load cell, carrier | ≥ 0.3, 0.25, 0.14, 0.25, 0.25 | 0.35, 0.30, 0.15, 0.30, 0.30 |
 | Rebuild with 8 parameter sets (110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
 
-The STLs are watertight, one shell each. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 7.6 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 8.9 mm button hole and the 3.5 mm cable-tie tunnel.
+`export.py` also checks that both wiring versions give an identical base.
+
+The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 7.6 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
 
 ## Licence
 

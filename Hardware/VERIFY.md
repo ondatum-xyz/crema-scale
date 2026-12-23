@@ -2,6 +2,8 @@
 
 CAD proves that parts fit each other at nominal size. It doesn't prove anything below. **None of it has been tested on rev B.**
 
+Parts from a printing service vary more than the fits allow for. Test the coupon first: see [ORDERING.md](ORDERING.md).
+
 ## Measure before printing
 
 - [ ] Load cell: 58 × 12.7 × 12.7 mm; holes 4.5 and 12 mm from the ends; M4 at **both** ends
@@ -15,6 +17,8 @@ CAD proves that parts fit each other at nominal size. It doesn't prove anything 
 - [ ] Bridges over the USB opening and the screw recesses are flat enough for heads to seat
 - [ ] Inserts stay put when a stop is pressed hard. The floor under the cell's stop is only 0.8 mm
 - [ ] Tray face plate sits flush in the wall; two screws hold it against pushing and pulling a USB cable
+- [ ] The cap goes in from inside, and the switch bracket slides in behind it
+- [ ] The switch bracket stays put after 100 presses
 - [ ] Tare cap moves freely, clicks, and doesn't rattle or stick when wet
 - [ ] Magnets hold the platter when the scale is picked up by it, and let go without straining the cell
 

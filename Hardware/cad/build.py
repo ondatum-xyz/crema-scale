@@ -120,10 +120,14 @@ PARAMS = [
  ("btn_x", "24", "tare button x"), ("btn_z", "10", "tare button z"),
  ("btn_h", "5", "tact switch total height, legs excluded"),
  ("btn_body", "6", "tact switch body, square"),
- ("cap_d", "8.4", "tare cap diameter"), ("cap_clr", "0.25", "cap to hole, radial"),
+ ("cap_d", "8.4", "tare cap diameter"), ("cap_clr", "0.35", "cap to hole, radial"),
  ("cap_cone", "1.3", "45 degree cone that keeps the cap captive"),
  ("cap_proud", "1", "cap proud of the wall"),
  ("btn_depth", "8", "wall inner face to switch back"),
+ ("sb_z", "6", "switch bracket underside (top of its pad)"), ("sb_clr", "0.3", "switch to bracket and bracket to guides, each side"),
+ ("sb_cheek", "1.6", "bracket cheek thickness"), ("sb_adj", "0.8", "bracket slides this far each way to set the button feel"),
+ ("sb_hw", "btn_body/2 + sb_clr + sb_cheek", "bracket half width"),
+ ("sb_yb", "-(B/2 - wall) + btn_depth", "switch back, front of the bracket plate"), ("sb_ys", "sb_yb + 8", "bracket screw"),
  # feet
  ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"),
 ]
@@ -233,13 +237,11 @@ def base():
     cyl("CapHole", "cap_d + 2*cap_clr", "btn_x", "-B/2 - 1", "btn_z", "cut", on=b, axis="Y", h="wall + 2")
     cmd("solid.cone", base=["btn_x", "-(B/2 - wall) - cap_cone", "btn_z"], axis="Y",
         radius="cap_d/2 + cap_clr", top_radius="cap_d/2 + cap_clr + cap_cone + 0.01", height="cap_cone + 0.01", operation="cut", targets=[b], name="CapSeat")
-    yb = "-(B/2 - wall) + btn_depth"      # back of the switch
-    hz = ("floor_t - 0.5", "btn_z + btn_body/2 + 1")
-    for s, a, c in (("L", "btn_x - btn_body/2 - 2.4", "btn_x - btn_body/2 - 0.8"), ("R", "btn_x + btn_body/2 + 0.8", "btn_x + btn_body/2 + 2.4")):
-        box(f"SwCheek{s}", (a, c), (yb + " - 3.4", yb + " + 2"), hz, "join", on=b)
-    box("SwBack", ("btn_x - 2", "btn_x + 2"), (yb, yb + " + 2"), hz, "join", on=b)
-    box("SwBackFoot", ("btn_x - btn_body/2 - 2.4", "btn_x + btn_body/2 + 2.4"), (yb, yb + " + 2"), ("floor_t - 0.5", "btn_z - btn_body/2 - 1.5"), "join", on=b)
-    box("SwSill", ("btn_x - btn_body/2 - 2.4", "btn_x + btn_body/2 + 2.4"), (yb + " - 3.4", yb + " + 1"), ("floor_t - 0.5", "btn_z - btn_body/2"), "join", on=b)
+    # pad and guides for the screw-in switch bracket. The space between wall and pad must stay longer than the cap's shaft and flange.
+    box("SwPad", ("btn_x - sb_hw - sb_clr - 1.6", "btn_x + sb_hw + sb_clr + 1.6"), ("sb_yb - 1.5", "sb_ys + 4.5"), ("floor_t - 0.5", "sb_z"), "join", on=b)
+    for s, x0, x1 in (("L", "btn_x - sb_hw - sb_clr - 1.6", "btn_x - sb_hw - sb_clr"), ("R", "btn_x + sb_hw + sb_clr", "btn_x + sb_hw + sb_clr + 1.6")):
+        box(f"SwGuide{s}", (x0, x1), ("sb_yb - 1.5", "sb_ys + 4.5"), ("sb_z - 0.5", "sb_z + 2"), "join", on=b)
+    cyl("SwInsert", "insert_d", "btn_x", "sb_ys", ("sb_z - insert_h", "sb_z + 1"), "cut", on=b)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
     fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
@@ -347,6 +349,21 @@ def tare_cap():
     cyl("CapFlange", "cap_d + 2*cap_cone", "btn_x", f"{yi} - 0.01", "btn_z", "join", on=c, axis="Y", h=0.81)
     cyl("CapTail", 5, "btn_x", f"{yi} + 0.5", "btn_z", "join", on=c, axis="Y", h="btn_depth - btn_h - 0.1 - 0.5")
 
+def switch_bracket():
+    """Holds the tact switch: solder it in on the bench, slide it forward against the cap, tighten one M3 x 6."""
+    t = "SwitchBracket"; L, R = "btn_x - sb_hw", "btn_x + sb_hw"; top = "btn_z + btn_body/2 + 1"
+    box("SbPlate", (L, R), ("sb_yb", "sb_yb + 2"), ("sb_z", top), body=t)
+    box("SbFoot", (L, R), ("sb_yb + 1", "sb_ys + 4"), ("sb_z", "sb_z + 2"), "join", on=t)
+    box("SbLedge", (L, R), ("sb_yb - 2.5", "sb_yb + 0.5"), ("sb_z", "btn_z - btn_body/2 - 0.1"), "join", on=t)
+    for s, x0, x1 in (("L", L, L + " + sb_cheek"), ("R", R + " - sb_cheek", R)):
+        box(f"SbCheek{s}", (x0, x1), ("sb_yb - 2.5", "sb_yb + 0.5"), ("sb_z", top), "join", on=t)
+    # the switch legs pass through two slots that run down through the foot, so they can be bent and soldered from behind
+    for s, x in (("L", "btn_x - 3.05"), ("R", "btn_x + 3.05")):
+        box(f"SbLegs{s}", (x + " - 0.95", x + " + 0.95"), ("sb_yb - 1.2", "sb_yb + 4.2"), ("btn_z - 3.1", "btn_z + 3.1"), "cut", on=t)
+    X, z = "btn_x", ("sb_z - 1", "sb_z + 3")
+    box("SbHoleMid", ("btn_x - m3_clear/2", "btn_x + m3_clear/2"), ("sb_ys - sb_adj", "sb_ys + sb_adj"), z, "cut", on=t)
+    for s, y in (("A", "sb_ys - sb_adj"), ("B", "sb_ys + sb_adj")): cyl(f"SbHole{s}", "m3_clear", X, y, z, "cut", on=t)
+
 def coupon():
     """20-minute test print: every fit in one small block."""
     c = "FitCoupon"; x0, y0 = 70, -20
@@ -357,7 +374,7 @@ def coupon():
     cyl("CouponMagnet", "mag_d", x0 + 27, y0 + 8, ("7 - mag_h", 8), "cut", on=c)
     cyl("CouponCap", "cap_d + 2*cap_clr", x0 + 37, y0 + 8, (-1, 8), "cut", on=c)
     box("CouponUsb", (x0 + 46, f"{x0 + 46} + usb_h"), (f"{y0 + 8} - usb_w/2", f"{y0 + 8} + usb_w/2"), (-1, 8), "cut", on=c)
-    box("CouponSwitch", (x0 + 56, x0 + 63), (f"{y0 + 8} - btn_body/2 - 0.8", f"{y0 + 8} + btn_body/2 + 0.8"), (3, 8), "cut", on=c)
+    box("CouponSwitch", (x0 + 56, x0 + 63), (f"{y0 + 8} - btn_body/2 - sb_clr", f"{y0 + 8} + btn_body/2 + sb_clr"), (3, 8), "cut", on=c)
 
 def refs(stack=True):
     """Bought parts, for fit checks only. Not for printing."""
@@ -369,9 +386,12 @@ def refs(stack=True):
     box("REF_PotBot", (-12, 9), (-5, 5), ("beam_z0 - 1.1", "beam_z0"), body="REF_GaugeBottom")
     if stack: stack_refs()
     box("REF_Bat", ("bat_x - bat_L/2", "bat_x + bat_L/2"), ("bat_y - bat_W/2", "bat_y + bat_W/2"), ("floor_t", "floor_t + bat_T"), body="REF_LiPo")
-    yb = "-(B/2 - wall) + btn_depth"
-    box("REF_Sw", ("btn_x - btn_body/2", "btn_x + btn_body/2"), (yb + " - 3.5", yb), ("btn_z - btn_body/2", "btn_z + btn_body/2"), body="REF_Switch")
-    cyl("REF_SwStem", 3.4, "btn_x", yb + " - btn_h", "btn_z", "join", on="REF_Switch", axis="Y", h="btn_h - 3.5 + 0.1")
+    box("REF_Sw", ("btn_x - btn_body/2", "btn_x + btn_body/2"), ("sb_yb - 3.5", "sb_yb"), ("btn_z - btn_body/2", "btn_z + btn_body/2"), body="REF_Switch")
+    cyl("REF_SwStem", 3.4, "btn_x", "sb_yb - btn_h", "btn_z", "join", on="REF_Switch", axis="Y", h="btn_h - 3.5 + 0.1")
+    for i, (sx, sz) in enumerate(SIGNS, 1):
+        box(f"REF_SwLeg{i}", (f"btn_x + {sx*3.05} - 0.35", f"btn_x + {sx*3.05} + 0.35"), ("sb_yb - 0.1", "sb_yb + 3.5"), (f"btn_z + {sz*2.25} - 0.35", f"btn_z + {sz*2.25} + 0.35"), "join", on="REF_Switch")
+    cyl("REF_SbHead", 5.5, "btn_x", "sb_ys", ("sb_z + 2", "sb_z + 5"), body="REF_M3_Bracket")
+    cyl("REF_SbShank", 2.9, "btn_x", "sb_ys", ("sb_z - 4", "sb_z + 2.1"), "join", on="REF_M3_Bracket")
     for i, (x, up) in enumerate((("-(beam_L/2 - hole_a)", 1), ("-(beam_L/2 - hole_b)", 1), ("beam_L/2 - hole_a", 0), ("beam_L/2 - hole_b", 0)), 1):
         n = f"REF_M4_{i}"
         if up:
@@ -393,13 +413,13 @@ def stack_refs():
         cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z + tray_t - 6 + 2", "tray_z + tray_t + 0.1"), "join", on=f"REF_M3_{n}")
 
 PARAMS += [("tb_ax", "brd_x0 + 5", "tray boss A x"), ("tb_ay", "10", "tray boss A y"), ("tb_bx", "ads_x1 + board_clr + 1.5 + 3.9", "tray boss B x")]
-PRINTED = {"Base": "#2b2a28", "Tray": "#2b2a28", "Carrier": "#8f8a82", "Platter": "#ece6da", "TareCap": "#b88a44", "FitCoupon": "#8f8a82"}
+PRINTED = {"Base": "#2b2a28", "Tray": "#2b2a28", "Carrier": "#8f8a82", "Platter": "#ece6da", "TareCap": "#b88a44", "SwitchBracket": "#8f8a82", "FitCoupon": "#8f8a82"}
 
 if __name__ == "__main__":
     params(PARAMS)
     PCB = "--carrier" in sys.argv
     if PCB: params(PCB_PARAMS); PRINTED["UsbFace"] = PRINTED.pop("Tray")
-    base(); usb_face() if PCB else tray(); carrier(); platter(); tare_cap(); coupon(); refs(not PCB)
+    base(); usb_face() if PCB else tray(); carrier(); platter(); tare_cap(); switch_bracket(); coupon(); refs(not PCB)
     if PCB: carrier_refs()
     for b, col in PRINTED.items(): cmd("appearance.assign", bodies=[b], color=col)
     out = pathlib.Path(__file__).with_name("crema-carrier.batch.json" if PCB else "crema-open.batch.json"); write(out); print(out.name, len(S), "steps")

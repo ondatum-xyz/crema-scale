@@ -8,7 +8,7 @@ A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the 
 
 ## Order it
 
-Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 73.6 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine.
+Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 73.6 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine. [ORDERING.md](../ORDERING.md#2-carrier-board) lists the settings.
 
 | Ref | Part | Note |
 |---|---|---|
@@ -24,6 +24,8 @@ Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to a
 | H1, H2 | M3 × 8 steel; M3 × 6 **nylon** | H2 is beside the antenna, so no metal there |
 
 ## Build it
+
+The [build guide](../BUILD.md#7a-carrier-board) has this step by step, with the rest of the scale.
 
 1. Solder Q1 first if you're using a battery: three legs, it only fits one way. Then C1, C2 and the three connectors.
 2. Solder the header strips to the board, short ends down. Trim the tails to 1.5 mm.
@@ -58,7 +60,7 @@ Gain is fixed at 128 on the board.
 
 ## In the case
 
-It screws to the two bosses the tray uses. Print `stl/usb-face.stl` instead of the tray; every other part is the same. The face plate's foot sits on the board under the H1 screw.
+It screws to the two bosses the tray uses. It uses `stl/usb-face.stl` instead of the tray; the base and every other part are the same. Slide the face onto the USB-C socket before you lower the board in. The face plate's foot sits on the board under the H1 screw.
 
 ## Change it
 
