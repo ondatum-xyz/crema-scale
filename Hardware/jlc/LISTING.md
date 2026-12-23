@@ -24,7 +24,7 @@ Crema Scale: open-source Bluetooth espresso scale (enclosure)
 
 > Printed parts for a 100 × 100 mm Bluetooth espresso scale you build yourself. It sends the weight to your phone, and is open source: the full build guide, parts list, circuit board files and firmware are in the project "crema-scale" by ondatum-xyz on GitHub.
 >
-> You also need a 2 kg load cell, two small electronics modules, screws, heat-set inserts and magnets, and you need to be able to solder.
+> You also need a 2 kg load cell, two small electronics modules, screws, two small steel strips, heat-set inserts and magnets, and you need to be able to solder.
 >
 > PROTOTYPE: checked in CAD, not built yet. Order the fit coupon first and test your own hardware in it.
 >

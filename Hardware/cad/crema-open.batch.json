@@ -219,10 +219,55 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "head_seat",
+    "name": "strip_t",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "steel strip under each pair of heads: spreads the clamp load, so the plastic creeps less"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "strip_w",
+    "expression": "8 mm",
+    "unit": "mm",
+    "comment": "steel strip width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "strip_L",
+    "expression": "hole_b - hole_a + shcs_head_d",
+    "unit": "mm",
+    "comment": "steel strip length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cbore_w",
+    "expression": "strip_w + 0.4",
+    "unit": "mm",
+    "comment": "recess width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "seat_fix",
     "expression": "2 mm",
     "unit": "mm",
-    "comment": "plastic between a head and the cell"
+    "comment": "plastic between strip and cell, fixed end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "seat_load",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "plastic between strip and cell, load end"
    }
   },
   {
@@ -256,9 +301,9 @@
    "command": "parameters.add",
    "params": {
     "name": "cbore_h",
-    "expression": "shcs_head_h + cbore_clear",
+    "expression": "strip_t + shcs_head_h + cbore_clear",
     "unit": "mm",
-    "comment": "counterbore depth"
+    "comment": "recess depth: strip, head and clearance"
    }
   },
   {
@@ -337,9 +382,9 @@
    "command": "parameters.add",
    "params": {
     "name": "clip_m",
-    "expression": "1.6 mm",
+    "expression": "1.2 mm",
     "unit": "mm",
-    "comment": "wire clips: mouth. Wires go in one at a time, so nothing has to bend"
+    "comment": "wire clips: mouth. Each wire is pressed through on its own; its insulation gives, not the clip"
    }
   },
   {
@@ -382,7 +427,7 @@
    "command": "parameters.add",
    "params": {
     "name": "ped_h",
-    "expression": "max(3, cbore_h + head_seat - floor_t)",
+    "expression": "max(3, cbore_h + seat_fix - floor_t)",
     "unit": "mm",
     "comment": "pedestal height above the floor"
    }
@@ -427,7 +472,7 @@
    "command": "parameters.add",
    "params": {
     "name": "car_t",
-    "expression": "max(4, cbore_h + head_seat - (rib_h - rib_clr))",
+    "expression": "max(4, cbore_h + seat_load - (rib_h - rib_clr))",
     "unit": "mm",
     "comment": "carrier plate thickness"
    }
@@ -583,6 +628,15 @@
     "expression": "4.5 mm",
     "unit": "mm",
     "comment": "insert hole depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pilot_d",
+    "expression": "2.6 mm",
+    "unit": "mm",
+    "comment": "hole at tray boss B: an M3 screw forms its own thread. No brass here, it is beside the antenna"
    }
   },
   {
@@ -970,6 +1024,33 @@
     "expression": "-25.5 mm",
     "unit": "mm",
     "comment": "LiPo centre y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_lift",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "raised strips under the LiPo: it stays out of any water on the floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bat_rib",
+    "expression": "3 + bat_lift",
+    "unit": "mm",
+    "comment": "ribs round the LiPo, height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "drain_d",
+    "expression": "3 mm",
+    "unit": "mm",
+    "comment": "drain holes in the floor"
    }
   },
   {
@@ -1527,7 +1608,7 @@
     ],
     "length": "(B/2 - wall + 0.3) - (-(B/2 - wall + 0.3))",
     "width": "(bat_y + bat_W/2 + 0.5 + rib_w) - (bat_y + bat_W/2 + 0.5)",
-    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "height": "(floor_t + bat_rib) - (floor_t - 0.5)",
     "operation": "join",
     "name": "RibS",
     "targets": [
@@ -1620,6 +1701,164 @@
     "height": "(floor_t + rib_t) - (floor_t - 0.5)",
     "operation": "join",
     "name": "RibEast",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "tb_bx - 2",
+     "10.01",
+     "floor_t"
+    ],
+    "length": "(tb_bx + 2) - (tb_bx - 2)",
+    "width": "(14.2) - (10.01)",
+    "height": "(floor_t + rib_t + 1) - (floor_t)",
+    "operation": "cut",
+    "name": "WireGap",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bstop_x - 2",
+     "6.5",
+     "floor_t"
+    ],
+    "length": "(post_xy - 2) - (bstop_x - 2)",
+    "width": "(8) - (6.5)",
+    "height": "(floor_t + 1.2) - (floor_t)",
+    "operation": "cut",
+    "name": "WeepA",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy - 5",
+     "12",
+     "floor_t"
+    ],
+    "length": "(post_xy - 1) - (post_xy - 5)",
+    "width": "(13.5) - (12)",
+    "height": "(floor_t + 1.2) - (floor_t)",
+    "operation": "cut",
+    "name": "WeepB",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy - 5",
+     "-20",
+     "floor_t"
+    ],
+    "length": "(post_xy - 1) - (post_xy - 5)",
+    "width": "(-18.5) - (-20)",
+    "height": "(floor_t + 1.2) - (floor_t)",
+    "operation": "cut",
+    "name": "WeepC",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bstop_x - 2",
+     "-13.5",
+     "floor_t"
+    ],
+    "length": "(bstop_x + 2) - (bstop_x - 2)",
+    "width": "(-12) - (-13.5)",
+    "height": "(floor_t + 1.2) - (floor_t)",
+    "operation": "cut",
+    "name": "WeepD",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "drain_d",
+    "operation": "cut",
+    "name": "DrainBattery",
+    "base": [
+     "14.5",
+     "-33",
+     "-1"
+    ],
+    "height": "(floor_t + 1) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "drain_d",
+    "operation": "cut",
+    "name": "DrainCell",
+    "base": [
+     "8",
+     "0",
+     "-1"
+    ],
+    "height": "(floor_t + 1) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "drain_d",
+    "operation": "cut",
+    "name": "DrainMcu",
+    "base": [
+     "-20",
+     "23",
+     "-1"
+    ],
+    "height": "(floor_t + 1) - (-1)",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "drain_d",
+    "operation": "cut",
+    "name": "DrainAdc",
+    "base": [
+     "12",
+     "23",
+     "-1"
+    ],
+    "height": "(floor_t + 1) - (-1)",
     "targets": [
      "Base"
     ]
@@ -1973,49 +2212,15 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "(-(beam_L/2) + hole_a) - cell_tol",
-     "-cbore_d/2",
+     "(-(beam_L/2) + hole_a) - cbore_x",
+     "-cbore_w/2",
      "-1"
     ],
-    "length": "((-(beam_L/2) + hole_b) + cell_tol) - ((-(beam_L/2) + hole_a) - cell_tol)",
-    "width": "(cbore_d/2) - (-cbore_d/2)",
+    "length": "((-(beam_L/2) + hole_b) + cbore_x) - ((-(beam_L/2) + hole_a) - cbore_x)",
+    "width": "(cbore_w/2) - (-cbore_w/2)",
     "height": "(cbore_h) - (-1)",
     "operation": "cut",
-    "name": "FixCboreMid",
-    "targets": [
-     "Base"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cbore_d",
-    "operation": "cut",
-    "name": "FixCboreA",
-    "base": [
-     "(-(beam_L/2) + hole_a) - cell_tol",
-     "0",
-     "-1"
-    ],
-    "height": "(cbore_h) - (-1)",
-    "targets": [
-     "Base"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cbore_d",
-    "operation": "cut",
-    "name": "FixCboreB",
-    "base": [
-     "(-(beam_L/2) + hole_b) + cell_tol",
-     "0",
-     "-1"
-    ],
-    "height": "(cbore_h) - (-1)",
+    "name": "FixCbore",
     "targets": [
      "Base"
     ]
@@ -2819,7 +3024,7 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": "insert_d",
+    "diameter": "pilot_d",
     "operation": "cut",
     "name": "TrayInsertB",
     "base": [
@@ -2843,7 +3048,7 @@
     ],
     "length": "(bat_x + bat_L/2 + 0.5) - (bat_x - bat_L/2 - 0.5 - rib_w)",
     "width": "(bat_y + bat_W/2 + 0.5 + rib_w) - (bat_y + bat_W/2 + 0.5)",
-    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "height": "(floor_t + bat_rib) - (floor_t - 0.5)",
     "operation": "join",
     "name": "BatRibN",
     "targets": [
@@ -2861,7 +3066,7 @@
     ],
     "length": "(bat_x + bat_L/2 + 0.5 + rib_w) - (bat_x + bat_L/2 + 0.5)",
     "width": "(bat_y + bat_W/2 + 0.5 + rib_w) - (bat_y - bat_W/2 - 0.5 + 8)",
-    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "height": "(floor_t + bat_rib) - (floor_t - 0.5)",
     "operation": "join",
     "name": "BatRibE",
     "targets": [
@@ -2879,9 +3084,63 @@
     ],
     "length": "(bat_x - bat_L/2 - 0.5) - (bat_x - bat_L/2 - 0.5 - rib_w)",
     "width": "(bat_y + bat_W/2 + 0.5 + rib_w) - (bat_y - bat_W/2 - 0.5 + 8)",
-    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "height": "(floor_t + bat_rib) - (floor_t - 0.5)",
     "operation": "join",
     "name": "BatRibW",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x + -13 - 3",
+     "bat_y - bat_W/2 + 1",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + -13 + 3) - (bat_x + -13 - 3)",
+    "width": "(bat_y + bat_W/2 - 1) - (bat_y - bat_W/2 + 1)",
+    "height": "(floor_t + bat_lift) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatPad1",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x + 0 - 3",
+     "bat_y - bat_W/2 + 1",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + 0 + 3) - (bat_x + 0 - 3)",
+    "width": "(bat_y + bat_W/2 - 1) - (bat_y - bat_W/2 + 1)",
+    "height": "(floor_t + bat_lift) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatPad2",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bat_x + 13 - 3",
+     "bat_y - bat_W/2 + 1",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + 13 + 3) - (bat_x + 13 - 3)",
+    "width": "(bat_y + bat_W/2 - 1) - (bat_y - bat_W/2 + 1)",
+    "height": "(floor_t + bat_lift) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "BatPad3",
     "targets": [
      "Base"
     ]
@@ -4130,49 +4389,15 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "(beam_L/2 - hole_b) - cell_tol",
-     "-cbore_d/2",
-     "beam_z1 + head_seat"
+     "(beam_L/2 - hole_b) - cbore_x",
+     "-cbore_w/2",
+     "beam_z1 + seat_load"
     ],
-    "length": "((beam_L/2 - hole_a) + cell_tol) - ((beam_L/2 - hole_b) - cell_tol)",
-    "width": "(cbore_d/2) - (-cbore_d/2)",
-    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "length": "((beam_L/2 - hole_a) + cbore_x) - ((beam_L/2 - hole_b) - cbore_x)",
+    "width": "(cbore_w/2) - (-cbore_w/2)",
+    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + seat_load)",
     "operation": "cut",
-    "name": "LoadCboreMid",
-    "targets": [
-     "Carrier"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cbore_d",
-    "operation": "cut",
-    "name": "LoadCboreA",
-    "base": [
-     "(beam_L/2 - hole_b) - cell_tol",
-     "0",
-     "beam_z1 + head_seat"
-    ],
-    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
-    "targets": [
-     "Carrier"
-    ]
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "cbore_d",
-    "operation": "cut",
-    "name": "LoadCboreB",
-    "base": [
-     "(beam_L/2 - hole_a) + cell_tol",
-     "0",
-     "beam_z1 + head_seat"
-    ],
-    "height": "(plat_z0 + rib_h + 1) - (beam_z1 + head_seat)",
+    "name": "LoadCbore",
     "targets": [
      "Carrier"
     ]
@@ -4188,7 +4413,7 @@
     ],
     "length": "((beam_L/2 - hole_a)+cell_tol) - ((beam_L/2 - hole_a)-cell_tol)",
     "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "operation": "cut",
     "name": "LoadHoleOuterMid",
     "targets": [
@@ -4207,7 +4432,7 @@
      "0",
      "beam_z1 - 1"
     ],
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "targets": [
      "Carrier"
     ]
@@ -4224,7 +4449,7 @@
      "0",
      "beam_z1 - 1"
     ],
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "targets": [
      "Carrier"
     ]
@@ -4240,7 +4465,7 @@
     ],
     "length": "((beam_L/2 - hole_b)+cell_tol) - ((beam_L/2 - hole_b)-cell_tol)",
     "width": "((0)+m4_clear/2) - ((0)-m4_clear/2)",
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "operation": "cut",
     "name": "LoadHoleInnerMid",
     "targets": [
@@ -4259,7 +4484,7 @@
      "0",
      "beam_z1 - 1"
     ],
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "targets": [
      "Carrier"
     ]
@@ -4276,7 +4501,7 @@
      "0",
      "beam_z1 - 1"
     ],
-    "height": "(beam_z1 + head_seat + 0.5) - (beam_z1 - 1)",
+    "height": "(beam_z1 + seat_load + 0.5) - (beam_z1 - 1)",
     "targets": [
      "Carrier"
     ]
@@ -4895,11 +5120,11 @@
     "corner": [
      "(78)-cell_tol",
      "(-12)-cbore_d/2",
-     "7 - cbore_h"
+     "7 - cbore_h + strip_t"
     ],
     "length": "((78)+cell_tol) - ((78)-cell_tol)",
     "width": "((-12)+cbore_d/2) - ((-12)-cbore_d/2)",
-    "height": "(8) - (7 - cbore_h)",
+    "height": "(8) - (7 - cbore_h + strip_t)",
     "operation": "cut",
     "name": "CouponCboreMid",
     "targets": [
@@ -4916,9 +5141,9 @@
     "base": [
      "(78)-cell_tol",
      "-12",
-     "7 - cbore_h"
+     "7 - cbore_h + strip_t"
     ],
-    "height": "(8) - (7 - cbore_h)",
+    "height": "(8) - (7 - cbore_h + strip_t)",
     "targets": [
      "FitCoupon"
     ]
@@ -4933,9 +5158,9 @@
     "base": [
      "(78)+cell_tol",
      "-12",
-     "7 - cbore_h"
+     "7 - cbore_h + strip_t"
     ],
-    "height": "(8) - (7 - cbore_h)",
+    "height": "(8) - (7 - cbore_h + strip_t)",
     "targets": [
      "FitCoupon"
     ]
@@ -5002,6 +5227,23 @@
     "base": [
      "89",
      "-12",
+     "7 - insert_h"
+    ],
+    "height": "(8) - (7 - insert_h)",
+    "targets": [
+     "FitCoupon"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "pilot_d",
+    "operation": "cut",
+    "name": "CouponPilot",
+    "base": [
+     "89",
+     "-17.2",
      "7 - insert_h"
     ],
     "height": "(8) - (7 - insert_h)",
@@ -5358,7 +5600,7 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": "2.9",
+    "diameter": "2.5",
     "operation": "join",
     "name": "REF_M3BShank",
     "base": [
@@ -5378,14 +5620,30 @@
     "corner": [
      "bat_x - bat_L/2",
      "bat_y - bat_W/2",
-     "floor_t"
+     "floor_t + bat_lift"
     ],
     "length": "(bat_x + bat_L/2) - (bat_x - bat_L/2)",
     "width": "(bat_y + bat_W/2) - (bat_y - bat_W/2)",
-    "height": "(floor_t + bat_T) - (floor_t)",
+    "height": "(floor_t + bat_lift + bat_T) - (floor_t + bat_lift)",
     "operation": "new",
     "name": "REF_Bat",
     "body_name": "REF_LiPo"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "36",
+     "-31",
+     "floor_t"
+    ],
+    "length": "(41.3) - (36)",
+    "width": "(-11) - (-31)",
+    "height": "(floor_t + 6) - (floor_t)",
+    "operation": "new",
+    "name": "REF_Joint",
+    "body_name": "REF_LeadJoint"
    }
   },
   {
@@ -5527,6 +5785,106 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(beam_L/2) + (hole_a + hole_b)/2 - strip_L/2",
+     "-strip_w/2",
+     "cbore_h - strip_t"
+    ],
+    "length": "(-(beam_L/2) + (hole_a + hole_b)/2 + strip_L/2) - (-(beam_L/2) + (hole_a + hole_b)/2 - strip_L/2)",
+    "width": "(strip_w/2) - (-strip_w/2)",
+    "height": "(cbore_h) - (cbore_h - strip_t)",
+    "operation": "new",
+    "name": "REF_StripFix",
+    "body_name": "REF_Strip_Fix"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "REF_StripFixA",
+    "base": [
+     "-(beam_L/2) + (hole_a + hole_b)/2 - (hole_b - hole_a)/2",
+     "0",
+     "cbore_h - strip_t - 1"
+    ],
+    "height": "(cbore_h + 1) - (cbore_h - strip_t - 1)",
+    "targets": [
+     "REF_Strip_Fix"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "REF_StripFixB",
+    "base": [
+     "-(beam_L/2) + (hole_a + hole_b)/2 + (hole_b - hole_a)/2",
+     "0",
+     "cbore_h - strip_t - 1"
+    ],
+    "height": "(cbore_h + 1) - (cbore_h - strip_t - 1)",
+    "targets": [
+     "REF_Strip_Fix"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "beam_L/2 - (hole_a + hole_b)/2 - strip_L/2",
+     "-strip_w/2",
+     "beam_z1 + seat_load"
+    ],
+    "length": "(beam_L/2 - (hole_a + hole_b)/2 + strip_L/2) - (beam_L/2 - (hole_a + hole_b)/2 - strip_L/2)",
+    "width": "(strip_w/2) - (-strip_w/2)",
+    "height": "(beam_z1 + seat_load + strip_t) - (beam_z1 + seat_load)",
+    "operation": "new",
+    "name": "REF_StripLoad",
+    "body_name": "REF_Strip_Load"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "REF_StripLoadA",
+    "base": [
+     "beam_L/2 - (hole_a + hole_b)/2 - (hole_b - hole_a)/2",
+     "0",
+     "beam_z1 + seat_load - 1"
+    ],
+    "height": "(beam_z1 + seat_load + strip_t + 1) - (beam_z1 + seat_load - 1)",
+    "targets": [
+     "REF_Strip_Load"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "operation": "cut",
+    "name": "REF_StripLoadB",
+    "base": [
+     "beam_L/2 - (hole_a + hole_b)/2 + (hole_b - hole_a)/2",
+     "0",
+     "beam_z1 + seat_load - 1"
+    ],
+    "height": "(beam_z1 + seat_load + strip_t + 1) - (beam_z1 + seat_load - 1)",
+    "targets": [
+     "REF_Strip_Load"
+    ]
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": "shcs_head_d",
@@ -5535,9 +5893,9 @@
     "base": [
      "-(beam_L/2 - hole_a)",
      "0",
-     "cbore_h - shcs_head_h"
+     "cbore_h - strip_t - shcs_head_h"
     ],
-    "height": "(cbore_h) - (cbore_h - shcs_head_h)",
+    "height": "(cbore_h - strip_t) - (cbore_h - strip_t - shcs_head_h)",
     "body_name": "REF_M4_1"
    }
   },
@@ -5550,9 +5908,9 @@
     "base": [
      "-(beam_L/2 - hole_a)",
      "0",
-     "cbore_h - 0.1"
+     "cbore_h - strip_t - 0.1"
     ],
-    "height": "(cbore_h + shcs_L) - (cbore_h - 0.1)",
+    "height": "(cbore_h - strip_t + shcs_L) - (cbore_h - strip_t - 0.1)",
     "targets": [
      "REF_M4_1"
     ]
@@ -5567,9 +5925,9 @@
     "base": [
      "-(beam_L/2 - hole_b)",
      "0",
-     "cbore_h - shcs_head_h"
+     "cbore_h - strip_t - shcs_head_h"
     ],
-    "height": "(cbore_h) - (cbore_h - shcs_head_h)",
+    "height": "(cbore_h - strip_t) - (cbore_h - strip_t - shcs_head_h)",
     "body_name": "REF_M4_2"
    }
   },
@@ -5582,9 +5940,9 @@
     "base": [
      "-(beam_L/2 - hole_b)",
      "0",
-     "cbore_h - 0.1"
+     "cbore_h - strip_t - 0.1"
     ],
-    "height": "(cbore_h + shcs_L) - (cbore_h - 0.1)",
+    "height": "(cbore_h - strip_t + shcs_L) - (cbore_h - strip_t - 0.1)",
     "targets": [
      "REF_M4_2"
     ]
@@ -5599,9 +5957,9 @@
     "base": [
      "beam_L/2 - hole_a",
      "0",
-     "beam_z1 + head_seat"
+     "beam_z1 + seat_load + strip_t"
     ],
-    "height": "(beam_z1 + head_seat + shcs_head_h) - (beam_z1 + head_seat)",
+    "height": "(beam_z1 + seat_load + strip_t + shcs_head_h) - (beam_z1 + seat_load + strip_t)",
     "body_name": "REF_M4_3"
    }
   },
@@ -5614,9 +5972,9 @@
     "base": [
      "beam_L/2 - hole_a",
      "0",
-     "beam_z1 + head_seat - shcs_L"
+     "beam_z1 + seat_load + strip_t - shcs_L"
     ],
-    "height": "(beam_z1 + head_seat + 0.1) - (beam_z1 + head_seat - shcs_L)",
+    "height": "(beam_z1 + seat_load + strip_t + 0.1) - (beam_z1 + seat_load + strip_t - shcs_L)",
     "targets": [
      "REF_M4_3"
     ]
@@ -5631,9 +5989,9 @@
     "base": [
      "beam_L/2 - hole_b",
      "0",
-     "beam_z1 + head_seat"
+     "beam_z1 + seat_load + strip_t"
     ],
-    "height": "(beam_z1 + head_seat + shcs_head_h) - (beam_z1 + head_seat)",
+    "height": "(beam_z1 + seat_load + strip_t + shcs_head_h) - (beam_z1 + seat_load + strip_t)",
     "body_name": "REF_M4_4"
    }
   },
@@ -5646,9 +6004,9 @@
     "base": [
      "beam_L/2 - hole_b",
      "0",
-     "beam_z1 + head_seat - shcs_L"
+     "beam_z1 + seat_load + strip_t - shcs_L"
     ],
-    "height": "(beam_z1 + head_seat + 0.1) - (beam_z1 + head_seat - shcs_L)",
+    "height": "(beam_z1 + seat_load + strip_t + 0.1) - (beam_z1 + seat_load + strip_t - shcs_L)",
     "targets": [
      "REF_M4_4"
     ]

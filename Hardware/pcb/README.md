@@ -8,7 +8,7 @@ A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the 
 
 ## Order it
 
-Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 73.6 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine. [ORDERING.md](../ORDERING.md#2-carrier-board) lists the settings.
+Upload [`fab/crema-carrier-B-gerbers.zip`](fab/crema-carrier-B-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 73.6 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine. [ORDERING.md](../ORDERING.md#2-carrier-board) lists the settings.
 
 | Ref | Part | Note |
 |---|---|---|
@@ -17,6 +17,7 @@ Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to a
 | J1 | JST PH, 4-pin, vertical (B4B-PH-K) | load cell |
 | J2, J3 | JST PH, 2-pin, vertical (B2B-PH-K) | battery (optional), tare button |
 | Q1 | AO3401A, SOT-23 | blocks a reversed battery. Only needed with a battery |
+| R1 | 1 kΩ, ¼ W axial | protects the tare pin if a battery is plugged into J3 by mistake |
 | C1 | 10 µF ceramic, 5 mm radial | |
 | C2 | 100 nF ceramic, 5 mm radial | |
 | – | Pin header, 2.54 mm: 2 × 13 and 2 × 9 | plain headers. Sockets make it too tall for the case |
@@ -27,12 +28,14 @@ Upload [`fab/crema-carrier-A-gerbers.zip`](fab/crema-carrier-A-gerbers.zip) to a
 
 The [build guide](../BUILD.md#7a-carrier-board) has this step by step, with the rest of the scale.
 
-1. Solder Q1 first if you're using a battery: three legs, it only fits one way. Then C1, C2 and the three connectors.
+1. Solder Q1 first if you're using a battery: three legs, it only fits one way. Then R1, C1, C2 and the three connectors.
 2. Solder the header strips to the board, short ends down. Trim the tails to 1.5 mm.
 3. Fit the modules chip side up: USB-C and the crystal end where the board says. Solder, then trim the pins.
 4. Join the load cell to the J1 lead by colour: R (E+), G (S+), W (S−), B (E−). If pressing down makes the weight fall, swap green and white.
 
-**Before you connect a battery:** J2 is a 2-pin JST PH with + on circuit 1 and − on circuit 2. That is the same way round as Adafruit's Feather and SparkFun's Thing Plus boards, checked against their published board files. It is a common habit, not a standard, and packs from other sellers come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. Don't bridge Q1's pads: without it a reversed cell destroys the board.
+All three plugs are at the end away from the antenna, so no wire has to cross in front of it. J2 and J3 take the same plug: the battery's is marked **LiPo**.
+
+**Before you connect a battery, unplug USB.** J2 is a 2-pin JST PH with + on circuit 1 and − on circuit 2. That is the same way round as Adafruit's Feather and SparkFun's Thing Plus boards, checked against their published board files. It is a common habit, not a standard, and packs from other sellers come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. That is with USB unplugged: with USB in, the module drives its own battery pin, and that could hold Q1 on. Don't bridge Q1's pads: without it a reversed cell destroys the board.
 
 Q1 doesn't replace the cell's own protection circuit. Only use a LiPo or Li-ion cell: the module charges to 4.2 V, which is **unsafe for LiFePO4**.
 
@@ -54,7 +57,7 @@ pio run -e nrf52840_carrier -t upload
 |---|---|---|
 | ADC data, clock | D2, D3 | P0.17, P0.20 |
 | ADC power down, speed | D4, D5 | P0.22, P0.24 |
-| Tare button | D9 | P1.06 |
+| Tare button, through R1 | D9 | P1.06 |
 
 Gain is fixed at 128 on the board.
 

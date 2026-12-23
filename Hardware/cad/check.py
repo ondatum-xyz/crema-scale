@@ -54,7 +54,7 @@ B = {b["name"]: b for b in res[0]["bodies"]}
 def ext(n, i): return B[n]["bbox"]["max"][i] - B[n]["bbox"]["min"][i]
 row("Overlapping bodies", 0, res[1]["count"], res[1]["count"] == 0 and not res[1]["unchecked"])
 near("Platter width", 100, ext("Platter", 0)); near("Platter depth", 100, ext("Platter", 1))
-near("Base width", 92, ext("Base", 0)); near("Nothing sticks out below the base", 0, B["Base"]["bbox"]["min"][2]); near("Platter top above base underside", 27.5, B["Platter"]["bbox"]["max"][2])
+near("Base width", 92, ext("Base", 0)); near("Nothing sticks out below the base", 0, B["Base"]["bbox"]["min"][2]); near("Platter top above base underside", 29.0, B["Platter"]["bbox"]["max"][2])
 near("Skirt to base wall (radial)", 2.0, (ext("Platter", 0) - ext("Base", 0)) / 2 - 2)
 near("Platter to corner stop (printed)", 1.0, dist(res[2]))
 def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
@@ -63,25 +63,31 @@ def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
     if err: return row(name, want, err, False)
     p = [x["hits"][0][0]["point"][ax] for x in r]; near(name, want, abs(p[0] - p[1]))
 UP, DN = [0, 0, 1], [0, 0, -1]
-gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 6.25], DN, "Base", [20.75, 3.2, 5.6], UP, "REF_LoadCell", 2)
-gap("Plastic under a load-end head", 2.0, [24.5, 3.0, 24], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
-gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
-gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
+gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 7.25], DN, "Base", [20.75, 3.2, 6.6], UP, "REF_LoadCell", 2)
+gap("Plastic under the load-end strip", 1.5, [24.5, 3.0, 26], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
+gap("Plastic over the fixed-end strip", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
+gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 4.5], [1, 0, 0], "Base", [-5, 0, 4.5], [-1, 0, 0], "Base", 0)
+gap("Floor left under the beam stop's insert", 1.8, [20.75, 1.7, -1], UP, "Base", [20.75, 1.7, 7], DN, "Base", 2)
+gap("Battery held above the floor", 1.5, [-11.5, -25.5, 12], DN, "Base", [-5, -25.5, 12], DN, "Base", 2)
+gap("Hole beside the antenna, for a self-threading screw", 2.6, [-2.96, 23, 4], [1, 0, 0], "Base", [-2.96, 23, 4], [-1, 0, 0], "Base", 0)
+gap("Wire channel under the board, over the cross rib", 0, [-2.96, 12, 5.9], DN, "Base", [-8, 12, 5.9], DN, "Base", 2)
+for n, x, y in (("battery", 14.5, -33), ("load cell", 8, 0), ("MCU", -20, 23), ("ADC", 12, 23)):
+    gap(f"Drain hole, {n} bay", 3, [x, y, 1.5], [1, 0, 0], "Base", [x, y, 1.5], [-1, 0, 0], "Base", 0)
 gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
 gap("Tall rib beside the battery", 8, [0, -9.2, 18], DN, "Base", [30, 5, 10], DN, "Base", 2)
 for n, z in (("floor rib", 4), ("upright on the wall", 14)):
     gap(f"Width of the {n}, same for both", 1.6, [-8, 42.6, z], [1, 0, 0], "Base", [2, 42.6, z], [-1, 0, 0], "Base", 0)
 gap("Floor rib height", 2.5, [15, 9.2, 5.9], DN, "Base", [30, 5, 10], DN, "Base", 2)
-gap("Rib under the load cell to the cell (1.0 of overload travel)", 1.3, [20.75, 5.8, 6], DN, "Base", [20.75, 5.8, 5.6], UP, "REF_LoadCell", 2)
+gap("Rib under the load cell to the cell (1.0 of overload travel)", 2.3, [20.75, 5.8, 7], DN, "Base", [20.75, 5.8, 6.6], UP, "REF_LoadCell", 2)
 D = 0.70710678
 gap("Plastic across the floor-to-wall corner (x part)", 1.836, [50, 5, -4], [-D, 0, D], "Base", [38, 5, 8], [D, 0, -D], "Base", 0)
 for n, o, ax in (("battery", [14, -17], 0), ("south", [28, -16.5], 1), ("east", [38.7, 0], 0), ("north", [38.7, 17], 0)):
     P, M = [0, 0, 0], [0, 0, 0]; P[ax], M[ax] = 1, -1
-    gap(f"Wire clip, {n}: channel", 3.2, o + [4.5], P, "Base", o + [4.5], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.6, o + [7.5], P, "Base", o + [7.5], M, "Base", ax)
+    gap(f"Wire clip, {n}: channel", 3.2, o + [4.5], P, "Base", o + [4.5], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.2, o + [7.7], P, "Base", o + [7.7], M, "Base", ax)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
-gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
-gap("Platter over a magnet", 2.4, [25, 25, 30], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
-gap("Rib to platter slot, sideways", 0.3, [15, 10, 25], [0, -1, 0], "Carrier", [15, 0, 25.2], [0, 1, 0], "Platter", 1)
+gap("Platter over the rib slot", 2.0, [20, 0, 32], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
+gap("Platter over a magnet", 2.4, [25, 25, 32], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
+gap("Rib to platter slot, sideways", 0.3, [15, 10, 26.4], [0, -1, 0], "Carrier", [15, 0, 26.6], [0, 1, 0], "Platter", 1)
 gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], T, [-45, 23, 12], [0, -1, 0], T, 1)
 gap("USB opening height", 7.0, [-45, 23, 12], UP, T, [-45, 23, 12], DN, T, 2)
 gap("Face plate beside the USB opening", 2.05, [-45, 23, 12], [0, 1, 0], T, [-45, 40, 12], [0, -1, 0], T, 1)

@@ -64,7 +64,7 @@ Full procedure and bench tests: [BREADBOARD.md](BREADBOARD.md).
 | `stream [s]` | One `ms,raw,grams` line for every raw reading (80 a second) for s seconds (default 30): for noise and spike analysis |
 | `pair` | nRF only: open the 60 s pairing window, as holding the button 3 s does |
 | `unpair` | nRF only: forget every paired phone, as holding the button 10 s does |
-| `battery` | nRF only: the B+ voltage now and smoothed, the percentage (`unknown` below 2.5 V: no cell, or no divider on P0.04) and whether USB power is present |
+| `battery` | nRF only: the B+ voltage now and smoothed, the percentage (`unknown` below 2.5 V: no cell, or no divider on P0.04) whether USB power is present, and how long the scale has been idle |
 
 ## Behaviour
 - The nRF build reads the ADS1232 at 80 SPS by default (gain 128) and runs offset self-calibration at power-up and after each speed change.
@@ -91,11 +91,22 @@ Only a phone paired with the scale can read the weight or tare it: both need an 
 - Calibration and settings are on USB serial only, and there is no update over Bluetooth: changing them needs the cable.
 - **If the app says "Not paired with this iPhone"** after the scale forgot its phones: hold the button 3 s; if iOS still refuses, forget *Crema* in Settings › Bluetooth and pair again.
 
+## Switching off (nRF, 0.6 and later)
+On battery the scale switches itself off. On USB power it never does.
+
+| When | LED | Set in `PowerPolicy.h` |
+|---|---|---|
+| 5 minutes without use: no button, no change over 2 g | one blink | `idleMs`, `moveG` |
+| 30 minutes without use, with a phone connected | one blink | `idlePhoneMs` |
+| The cell stays below 3.3 V for 10 s | five blinks | `lowMv`, `lowMs` |
+
+The load cell and ADC lose power and the chip stops, so the drain falls to the module's own standby current. **Press the tare button to switch it back on:** it restarts and tares, so take the cup off first. Plugging in USB also restarts it. The timing has unit tests; the current it draws when off hasn't been measured.
+
 ## Legacy ESP32-C3 + HX711
 `pio run -e esp32-c3 -t upload`. Wiring: HX711 DT→GPIO4, SCK→GPIO5, VCC→3V3, tare button on GPIO9 (BOOT), LED on GPIO8. Bridge the HX711's RATE pin to VCC for 80 SPS. Load cell red E+, black E−, white A−, green A+.
 
 ## Next
-- Battery Service (0x180F) from the Pro Micro's battery divider (P0.04), and sleep after idle (PDWN the ADS1232).
+- Battery Service (0x180F) from the Pro Micro's battery divider (P0.04).
 - Temperature compensation and creep correction (BME280 or the ADS1232's TEMP input).
 - Tilt and bump rejection with the BNO055.
 - An onboard display and a timer button (protocol commands 0x02/0x03 are reserved).

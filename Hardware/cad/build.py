@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crema Open scale, rev B: writes the SolidCraft command script (crema-open.batch.json).
+"""Crema Open scale, rev B.3: writes the SolidCraft command script (crema-open.batch.json).
 
     python3 build.py                                  # write the script
     solidcraft-cli run crema-open.batch.json --save crema-open.sc
@@ -41,11 +41,16 @@ PARAMS = [
  ("shcs_L", "10", "M4 screw length (reference model)"),
  ("cbore_clear", "0.3", "clearance round and above a head"),
  ("m4_clear", "4.5", "M4 clearance hole"),
- ("head_seat", "2", "plastic between a head and the cell"),
+ ("strip_t", "1", "steel strip under each pair of heads: spreads the clamp load, so the plastic creeps less"),
+ ("strip_w", "8", "steel strip width"),
+ ("strip_L", "hole_b - hole_a + shcs_head_d", "steel strip length"),
+ ("cbore_w", "strip_w + 0.4", "recess width"),
+ ("seat_fix", "2", "plastic between strip and cell, fixed end"),
+ ("seat_load", "1.5", "plastic between strip and cell, load end"),
  ("cbore_wall", "2", "wall outside a counterbore"),
  ("cbore_d", "shcs_head_d + 2*cbore_clear", "counterbore diameter"),
  ("cbore_x", "cbore_d/2 + cell_tol", "counterbore half length along the cell"),
- ("cbore_h", "shcs_head_h + cbore_clear", "counterbore depth"),
+ ("cbore_h", "strip_t + shcs_head_h + cbore_clear", "recess depth: strip, head and clearance"),
  ("end_ext", "max(0, cbore_x + cbore_wall - hole_a)", "pedestal and carrier run-out past the cell ends"),
  # stiffening inside the base
  ("floor_r", "2", "radius where the floor meets the walls. The taper outside leaves only 1.8 mm there without it"),
@@ -55,18 +60,18 @@ PARAMS = [
  ("up_d", "1.3", "depth of the upright on the +Y wall. The board sits 2 mm from that wall"),
  ("rib_t", "2.5", "floor ribs, height. Clears the board's solder tails and the overload travel of the cell"),
  ("clip_w", "3.2", "wire clips: channel width, for two pairs of thin wires"),
- ("clip_m", "1.6", "wire clips: mouth. Wires go in one at a time, so nothing has to bend"),
+ ("clip_m", "1.2", "wire clips: mouth. Each wire is pressed through on its own; its insulation gives, not the clip"),
  ("clip_t", "1.4", "wire clips: finger thickness"),
  ("clip_h", "4", "wire clips: channel height below the lips"),
  ("spine_h", "8", "height of the long rib between the load cell and the battery"),
  ("gus_d", "4", "wall gussets, depth at the floor"),
- ("ped_h", "max(3, cbore_h + head_seat - floor_t)", "pedestal height above the floor"),
+ ("ped_h", "max(3, cbore_h + seat_fix - floor_t)", "pedestal height above the floor"),
  ("clamp_fix", "15", "pedestal length on the cell"),
  ("clamp_L", "hole_b + cbore_x + cbore_wall", "carrier clamp length on the cell"),
  # carrier
  ("rib_h", "2", "platter slot depth over the carrier rib"),
  ("rib_clr", "0.2", "rib to slot floor"),
- ("car_t", "max(4, cbore_h + head_seat - (rib_h - rib_clr))", "carrier plate thickness"),
+ ("car_t", "max(4, cbore_h + seat_load - (rib_h - rib_clr))", "carrier plate thickness"),
  ("car_half", "beam_L/2 + end_ext", "half size of the square carrier"),
  ("car_slot", "beam_W/2 + 1.75", "half width of the carrier's slot over the cell"),
  ("fit", "0.3", "locating clearance, platter to carrier"),
@@ -86,6 +91,7 @@ PARAMS = [
  ("post_d", "8", "corner stop post diameter"),
  ("insert_d", "4", "M3 heat-set insert hole (2.7 to self-tap instead)"),
  ("insert_h", "4.5", "insert hole depth"),
+ ("pilot_d", "2.6", "hole at tray boss B: an M3 screw forms its own thread. No brass here, it is beside the antenna"),
  ("key_d", "2.5", "key hole, across flats"),
  ("bstop_x", "(beam_L/2 - hole_a + beam_L/2 - hole_b)/2", "beam stop position"),
  # magnets
@@ -129,6 +135,8 @@ PARAMS = [
  # battery
  ("bat_L", "40", "LiPo length"), ("bat_W", "30", "LiPo width"), ("bat_T", "6", "LiPo thickness"),
  ("bat_x", "-11.5", "LiPo centre x"), ("bat_y", "-25.5", "LiPo centre y"),
+ ("bat_lift", "1.5", "raised strips under the LiPo: it stays out of any water on the floor"), ("bat_rib", "3 + bat_lift", "ribs round the LiPo, height"),
+ ("drain_d", "3", "drain holes in the floor"),
  # tare button
  ("btn_x", "24", "tare button x"), ("btn_z", "10", "tare button z"),
  ("btn_h", "5", "tact switch total height, legs excluded"),
@@ -181,11 +189,8 @@ def poly(name, pts, z, op="cut", on=None, body=None):
     cmd("solid.extrude", **p)
 
 def headpocket(name, x1, x2, z, on):
-    """Round-ended counterbore for the two M4 socket heads at x1 < x2 (one pocket: the heads are 0.5 mm apart)."""
-    a, b = f"({e(x1)}) - cell_tol", f"({e(x2)}) + cell_tol"
-    box(name + "Mid", (a, b), ("-cbore_d/2", "cbore_d/2"), z, "cut", on=on)
-    cyl(name + "A", "cbore_d", a, 0, z, "cut", on=on)
-    cyl(name + "B", "cbore_d", b, 0, z, "cut", on=on)
+    """Recess for a steel strip and the two M4 socket heads on it, at x1 < x2."""
+    box(name, (f"({e(x1)}) - cbore_x", f"({e(x2)}) + cbore_x"), ("-cbore_w/2", "cbore_w/2"), z, "cut", on=on)
 
 def keyhole(name, x, y, z, on):
     """12-sided hole, key_d across flats. A true 2.5 mm circle exports as very short segments that make some printers stutter."""
@@ -231,13 +236,19 @@ def stiffeners(b, hi):
     """Floor ribs, and gussets on the walls. They stay out of the battery bay, the button's path and the board's pin rows."""
     rib = ("floor_t - 0.5", "floor_t + rib_t"); end = f"{hi} + 0.3"; s = "bat_y + bat_W/2 + 0.5"
     # two long ribs beside the load cell, wall to wall. The south one carries on the battery bay's rib, at its height
-    box("RibS", (f"-({end})", end), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + 3"), "join", on=b)
+    box("RibS", (f"-({end})", end), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
     box("Spine", (f"-({end})", "bat_x + bat_L/2 + 2"), (s, s + " + rib_w"), ("floor_t - 0.5", "floor_t + spine_h"), "join", on=b)
     box("RibN", (f"-({end})", end), ("10 - rib_w", 10), rib, "join", on=b)
     # cross ribs: through the overload stop to the button's pad, through a tray boss between the two rows of pins, and beyond the board
     box("RibStop", ("bstop_x - rib_w/2", "bstop_x + rib_w/2"), ("sb_ys + 4", 10), rib, "join", on=b)
     box("RibBoss", ("tb_bx - rib_w/2", "tb_bx + rib_w/2"), ("10 - rib_w", end), rib, "join", on=b)
     box("RibEast", ("post_xy - post_d/2 + 0.8 - rib_w/2", "post_xy - post_d/2 + 0.8 + rib_w/2"), (f"-({end})", end), rib, "join", on=b)
+    # the load cell's wires pass under the front edge of the board, along the rib: a gap for them in the cross rib
+    box("WireGap", ("tb_bx - 2", "tb_bx + 2"), (10.01, 14.2), ("floor_t", "floor_t + rib_t + 1"), "cut", on=b)
+    # water: small gaps at floor level join the bays, and each group of bays has a hole
+    for n, X, Y in (("A", ("bstop_x - 2", "post_xy - 2"), (6.5, 8)), ("B", ("post_xy - 5", "post_xy - 1"), (12, 13.5)), ("C", ("post_xy - 5", "post_xy - 1"), (-20, -18.5)), ("D", ("bstop_x - 2", "bstop_x + 2"), (-13.5, -12))):
+        box(f"Weep{n}", X, Y, ("floor_t", "floor_t + 1.2"), "cut", on=b)
+    for n, x, y in (("Battery", 14.5, -33), ("Cell", 8, 0), ("Mcu", -20, 23), ("Adc", 12, 23)): cyl(f"Drain{n}", "drain_d", x, y, (-1, "floor_t + 1"), "cut", on=b)
     gusset("GusEastS", "XZ", s + " + rib_w/2", hi, 1, b); gusset("GusEastN", "XZ", "10 - rib_w/2", hi, 1, b); gusset("GusWest", "XZ", s + " + rib_w/2", hi, -1, b)
     gusset("GusSouth", "YZ", "13", hi, -1, b)
     # the board sits 2 mm from the +Y wall: a shallow upright instead of a gusset
@@ -303,12 +314,13 @@ def base():
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
         flare(f"TrayBoss{n}Flare", "boss_d", x, y, b)
         cyl(f"TrayBoss{n}", "boss_d", x, y, ("floor_t - 0.5", "tray_z"), "join", on=b)
-        cyl(f"TrayInsert{n}", "insert_d", x, y, ("tray_z - insert_h", "tray_z + 1"), "cut", on=b)
+        cyl(f"TrayInsert{n}", "insert_d" if n == "A" else "pilot_d", x, y, ("tray_z - insert_h", "tray_z + 1"), "cut", on=b)
     # LiPo pocket: ribs on three sides, open toward the button for the lead
     x0, x1, y0, y1 = "bat_x - bat_L/2 - 0.5", "bat_x + bat_L/2 + 0.5", "bat_y - bat_W/2 - 0.5", "bat_y + bat_W/2 + 0.5"
-    box("BatRibN", (x0 + " - rib_w", x1), (y1, y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + 3"), "join", on=b)
-    box("BatRibE", (x1, x1 + " + rib_w"), (y0 + " + 8", y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + 3"), "join", on=b)
-    box("BatRibW", (x0 + " - rib_w", x0), (y0 + " + 8", y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + 3"), "join", on=b)
+    box("BatRibN", (x0 + " - rib_w", x1), (y1, y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
+    box("BatRibE", (x1, x1 + " + rib_w"), (y0 + " + 8", y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
+    box("BatRibW", (x0 + " - rib_w", x0), (y0 + " + 8", y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
+    for i in (-1, 0, 1): box(f"BatPad{i + 2}", (f"bat_x + {13 * i} - 3", f"bat_x + {13 * i} + 3"), ("bat_y - bat_W/2 + 1", "bat_y + bat_W/2 - 1"), ("floor_t - 0.5", "floor_t + bat_lift"), "join", on=b)
     # cable-tie anchor for the load-cell lead
     box("TieAnchor", (-39.5, -34.5), (-4, 4), ("floor_t - 0.5", "floor_t + 4.5"), "join", on=b)
     box("TieTunnel", (-41, -33), (-1.75, 1.75), ("floor_t + 1", "floor_t + 3"), "cut", on=b)
@@ -386,7 +398,7 @@ def carrier_refs():
         cyl(f"REF_BoardHole{n}", 3.2, x, y, ("cb_z - 1", "cb_z + cb_t + 1"), "cut", on="REF_Carrier_PCB")
         z = "cb_z + cb_t + face_t" if n == "A" else "cb_z + cb_t"
         cyl(f"REF_M3{n}Head", 5.5, x, y, (z, z + " + 3"), body=f"REF_M3_{n}")
-        cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z - 3", z + " + 0.1"), "join", on=f"REF_M3_{n}")
+        cyl(f"REF_M3{n}Shank", 2.9 if n == "A" else 2.5, x, y, ("tray_z - 3", z + " + 0.1"), "join", on=f"REF_M3_{n}")
     box("REF_Mcu", ("-42", "-42 + pm_L"), ("brd_y - pm_W/2", "brd_y + pm_W/2"), ("cb_pm_z", "cb_pm_z + pm_pcb_t"), body="REF_MCU")
     box("REF_Usb", ("-42 - usb_over", "-35.5"), ("brd_y - 4.47", "brd_y + 4.47"), ("cb_pm_z + pm_pcb_t", "cb_pm_z + pm_pcb_t + 3.2"), body="REF_USBC")
     box("REF_Ads", ("cb_ads_x0", "cb_ads_x0 + ads_L"), ("brd_y - ads_W/2", "brd_y + ads_W/2"), ("cb_pm_z", "cb_pm_z + pcb_t"), body="REF_ADC")
@@ -396,9 +408,10 @@ def carrier_refs():
             box(f"REF_{m}Hdr{n}", (a, b), (y + " - 1.27", y + " + 1.27"), ("cb_z + cb_t", "cb_pm_z"), body=f"REF_{m}Header{n}")
             box(f"REF_{m}Tail{n}", (a, b), (y + " - 0.8", y + " + 0.8"), ("cb_z - cb_tail", "cb_z"), body=f"REF_{m}Tails{n}")
     # JST PH plugs, 10 mm to the top of the bent wires; capacitors
-    for n, X, Y in (("Cell", (3.05, 14.95), (34.8, 39.3)), ("LiPo", (-30.45, -24.55), (34.8, 39.3)), ("Tare", (25.6, 30.1), (15.45, 21.35))):
+    for n, X, Y in (("Cell", (25.6, 30.1), (20.05, 29.95)), ("LiPo", (25.6, 30.1), (12.45, 18.35)), ("Tare", (25.6, 30.1), (32.05, 37.95))):
         box(f"REF_Plug{n}", X, Y, ("cb_z + cb_t", "cb_z + cb_t + 10"), body=f"REF_Plug_{n}")
-    box("REF_Caps", (15.2, 27), (35.7, 38.3), ("cb_z + cb_t", "cb_z + cb_t + 6"), body="REF_Capacitors")
+    box("REF_R1", (3, 10.6), (36.75, 39.25), ("cb_z + cb_t", "cb_z + cb_t + 2.5"), body="REF_Resistor")
+    box("REF_Caps", (13.2, 25.3), (35.7, 38.3), ("cb_z + cb_t", "cb_z + cb_t + 6"), body="REF_Capacitors")
 
 def carrier():
     c = "Carrier"; z = ("beam_z1", "plat_z0")
@@ -406,10 +419,10 @@ def carrier():
     fillet("CarrierCorners", corners(30.6, 21), 4, c)
     box("CarrierSlot", ("-car_half - 1", "beam_L/2 - clamp_L"), ("-car_slot", "car_slot"), ("beam_z1 - 1", "plat_z0 + 1"), "cut", on=c)
     box("CarrierRib", ("beam_L/2 - clamp_L", "car_half"), ("-beam_W/2", "beam_W/2"), ("plat_z0 - 1", "plat_z0 + rib_h - rib_clr"), "join", on=c)
-    headpocket("LoadCbore", "beam_L/2 - hole_b", "beam_L/2 - hole_a", ("beam_z1 + head_seat", "plat_z0 + rib_h + 1"), c)
+    headpocket("LoadCbore", "beam_L/2 - hole_b", "beam_L/2 - hole_a", ("beam_z1 + seat_load", "plat_z0 + rib_h + 1"), c)
     for n, a in (("Outer", "hole_a"), ("Inner", "hole_b")):
         x = f"beam_L/2 - {a}"
-        slot(f"LoadHole{n}", x, 0, "m4_clear", "cell_tol", ("beam_z1 - 1", "beam_z1 + head_seat + 0.5"), c)
+        slot(f"LoadHole{n}", x, 0, "m4_clear", "cell_tol", ("beam_z1 - 1", "beam_z1 + seat_load + 0.5"), c)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"CarrierMag{i}", "mag_d", f"{sx}*mag_xy", f"{sy}*mag_xy", ("plat_z0 - mag_h", "plat_z0 + 1"), "cut", on=c)
 
@@ -457,9 +470,10 @@ def coupon():
     """20-minute test print: every fit in one small block."""
     c = "FitCoupon"; x0, y0 = 70, -20
     box("CouponBlock", (x0, x0 + 62), (y0, y0 + 16), (0, 7), body=c)
-    slot("CouponCbore", x0 + 8, y0 + 8, "cbore_d", "cell_tol", ("7 - cbore_h", 8), c)
+    slot("CouponCbore", x0 + 8, y0 + 8, "cbore_d", "cell_tol", ("7 - cbore_h + strip_t", 8), c)
     slot("CouponHole", x0 + 8, y0 + 8, "m4_clear", "cell_tol", (-1, 5), c)
     cyl("CouponInsert", "insert_d", x0 + 19, y0 + 8, ("7 - insert_h", 8), "cut", on=c)
+    cyl("CouponPilot", "pilot_d", x0 + 19, y0 + 2.8, ("7 - insert_h", 8), "cut", on=c)
     cyl("CouponMagnet", "mag_d", x0 + 27, y0 + 8, ("7 - mag_h", 8), "cut", on=c)
     cyl("CouponCap", "cap_d + 2*cap_clr", x0 + 37, y0 + 8, (-1, 8), "cut", on=c)
     box("CouponUsb", (x0 + 46, f"{x0 + 46} + usb_h"), (f"{y0 + 8} - usb_w/2", f"{y0 + 8} + usb_w/2"), (-1, 8), "cut", on=c)
@@ -474,21 +488,25 @@ def refs(stack=True):
     box("REF_PotTop", (-12, 9), (-5, 5), ("beam_z1", "beam_z1 + 1.1"), body="REF_GaugeTop")
     box("REF_PotBot", (-12, 9), (-5, 5), ("beam_z0 - 1.1", "beam_z0"), body="REF_GaugeBottom")
     if stack: stack_refs()
-    box("REF_Bat", ("bat_x - bat_L/2", "bat_x + bat_L/2"), ("bat_y - bat_W/2", "bat_y + bat_W/2"), ("floor_t", "floor_t + bat_T"), body="REF_LiPo")
+    box("REF_Bat", ("bat_x - bat_L/2", "bat_x + bat_L/2"), ("bat_y - bat_W/2", "bat_y + bat_W/2"), ("floor_t + bat_lift", "floor_t + bat_lift + bat_T"), body="REF_LiPo")
+    box("REF_Joint", (36, 41.3), (-31, -11), ("floor_t", "floor_t + 6"), body="REF_LeadJoint")   # the plug pair, if the battery needs an extension lead
     box("REF_Sw", ("btn_x - btn_body/2", "btn_x + btn_body/2"), ("sb_yb - 3.5", "sb_yb"), ("btn_z - btn_body/2", "btn_z + btn_body/2"), body="REF_Switch")
     cyl("REF_SwStem", 3.4, "btn_x", "sb_yb - btn_h", "btn_z", "join", on="REF_Switch", axis="Y", h="btn_h - 3.5 + 0.1")
     for i, (sx, sz) in enumerate(SIGNS, 1):
         box(f"REF_SwLeg{i}", (f"btn_x + {sx*3.05} - 0.35", f"btn_x + {sx*3.05} + 0.35"), ("sb_yb - 0.1", "sb_yb + 3.5"), (f"btn_z + {sz*2.25} - 0.35", f"btn_z + {sz*2.25} + 0.35"), "join", on="REF_Switch")
     cyl("REF_SbHead", 5.5, "btn_x", "sb_ys", ("sb_z + 2", "sb_z + 5"), body="REF_M3_Bracket")
     cyl("REF_SbShank", 2.9, "btn_x", "sb_ys", ("sb_z - 4", "sb_z + 2.1"), "join", on="REF_M3_Bracket")
+    for n, x, z in (("Fix", "-(beam_L/2) + (hole_a + hole_b)/2", ("cbore_h - strip_t", "cbore_h")), ("Load", "beam_L/2 - (hole_a + hole_b)/2", ("beam_z1 + seat_load", "beam_z1 + seat_load + strip_t"))):
+        box(f"REF_Strip{n}", (f"{x} - strip_L/2", f"{x} + strip_L/2"), ("-strip_w/2", "strip_w/2"), z, body=f"REF_Strip_{n}")
+        for m, sg in (("A", "-"), ("B", "+")): cyl(f"REF_Strip{n}{m}", "m4_clear", f"{x} {sg} (hole_b - hole_a)/2", 0, (z[0] + " - 1", z[1] + " + 1"), "cut", on=f"REF_Strip_{n}")
     for i, (x, up) in enumerate((("-(beam_L/2 - hole_a)", 1), ("-(beam_L/2 - hole_b)", 1), ("beam_L/2 - hole_a", 0), ("beam_L/2 - hole_b", 0)), 1):
         n = f"REF_M4_{i}"
         if up:
-            cyl(n + "Head", "shcs_head_d", x, 0, ("cbore_h - shcs_head_h", "cbore_h"), body=n)
-            cyl(n + "Shank", 3.1, x, 0, ("cbore_h - 0.1", "cbore_h + shcs_L"), "join", on=n)
+            cyl(n + "Head", "shcs_head_d", x, 0, ("cbore_h - strip_t - shcs_head_h", "cbore_h - strip_t"), body=n)
+            cyl(n + "Shank", 3.1, x, 0, ("cbore_h - strip_t - 0.1", "cbore_h - strip_t + shcs_L"), "join", on=n)
         else:
-            cyl(n + "Head", "shcs_head_d", x, 0, ("beam_z1 + head_seat", "beam_z1 + head_seat + shcs_head_h"), body=n)
-            cyl(n + "Shank", 3.1, x, 0, ("beam_z1 + head_seat - shcs_L", "beam_z1 + head_seat + 0.1"), "join", on=n)
+            cyl(n + "Head", "shcs_head_d", x, 0, ("beam_z1 + seat_load + strip_t", "beam_z1 + seat_load + strip_t + shcs_head_h"), body=n)
+            cyl(n + "Shank", 3.1, x, 0, ("beam_z1 + seat_load + strip_t - shcs_L", "beam_z1 + seat_load + strip_t + 0.1"), "join", on=n)
 
 def stack_refs():
     box("REF_Mcu", ("brd_x0", "brd_x1"), ("brd_y - pm_W/2", "brd_y + pm_W/2"), ("pm_z", "pm_z + pm_pcb_t"), body="REF_MCU")
@@ -499,7 +517,7 @@ def stack_refs():
     box("REF_Ads", ("ads_x1 - ads_L", "ads_x1"), ("brd_y - ads_W/2", "brd_y + ads_W/2"), ("ads_z", "ads_z + pcb_t"), body="REF_ADC")
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
         cyl(f"REF_M3{n}Head", 5.5, x, y, ("tray_z + tray_t", "tray_z + tray_t + 3"), body=f"REF_M3_{n}")
-        cyl(f"REF_M3{n}Shank", 2.9, x, y, ("tray_z + tray_t - 6 + 2", "tray_z + tray_t + 0.1"), "join", on=f"REF_M3_{n}")
+        cyl(f"REF_M3{n}Shank", 2.9 if n == "A" else 2.5, x, y, ("tray_z + tray_t - 6 + 2", "tray_z + tray_t + 0.1"), "join", on=f"REF_M3_{n}")
 
 PARAMS += [("tb_ax", "brd_x0 + 5", "tray boss A x"), ("tb_ay", "10", "tray boss A y"), ("tb_bx", "ads_x1 + board_clr + 1.5 + 3.9", "tray boss B x")]
 PRINTED = {"Base": "#2b2a28", "Tray": "#2b2a28", "Carrier": "#8f8a82", "Platter": "#ece6da", "TareCap": "#b88a44", "SwitchBracket": "#8f8a82", "FitCoupon": "#8f8a82"}

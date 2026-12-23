@@ -29,7 +29,7 @@ def main(sc="crema-open.sc", PARTS=PARTS, assembly="assembly.step", finish=None)
             v = [t[k + a] for t in tris for k in (3, 6, 9) for a in range(3)]
             lo = [min(v[a::3]) for a in range(3)]; hi = [max(v[a::3]) for a in range(3)]
             off = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
-            out = bytearray(b"Crema Open rev B.2, mm, print orientation".ljust(80)) + struct.pack("<I", n)
+            out = bytearray(b"Crema Open rev B.3, mm, print orientation".ljust(80)) + struct.pack("<I", n)
             for t in tris: out += struct.pack("<12fH", *t[:3], *(t[3 + i] + off[i % 3] for i in range(9)), 0)
             (stl / f"{f}.stl").write_bytes(out)
             print(f"{finish or 'home'}/{f}.stl  {hi[0]-lo[0]:.1f} x {hi[1]-lo[1]:.1f} x {hi[2]-lo[2]:.1f} mm, {n} triangles")
@@ -48,6 +48,14 @@ def plate(names, out, gap=6):
     for q in tris: b += struct.pack("<12fH", *q[:3], *(v - (w / 2 if i % 3 == 0 else 0) for i, v in enumerate(q[3:])), 0)
     (ROOT / "stl" / f"{out}.stl").write_bytes(b); print(f"{out}.stl  {w:.1f} mm wide, {len(names)} parts, {len(tris)} triangles")
 
+def strip():
+    """The steel strip under the load-cell screws, as a DXF for a laser cutter. Sizes from build.py: strip_L, strip_w, m4_clear, hole_a, hole_b."""
+    L, W, D, s = 14.5, 8, 4.5, 7.5; g = lambda *v: "\n".join(map(str, v)) + "\n"
+    c = [(0, 0), (L, 0), (L, W), (0, W)]
+    ln = "".join(g(0, "LINE", 8, 0, 10, a[0], 20, a[1], 11, b[0], 21, b[1]) for a, b in zip(c, c[1:] + c[:1]))
+    ho = "".join(g(0, "CIRCLE", 8, 0, 10, x, 20, W / 2, 40, D / 2) for x in ((L - s) / 2, (L + s) / 2))
+    (ROOT / "step" / "strip.dxf").write_text(g(0, "SECTION", 2, "HEADER", 9, "$ACADVER", 1, "AC1009", 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES") + ln + ho + g(0, "ENDSEC", 0, "EOF"))
+
 def same_base():
     """One base takes both electronics builds: export it from each design and compare."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -61,6 +69,7 @@ def same_base():
 
 if __name__ == "__main__":
     main()
+    strip()
     main("crema-carrier.sc", {"UsbFace": ("usb-face", FACE)}, None)
     plate(["tray", "usb-face", "switch-bracket", "tare-cap"], "small-parts")
     same_base()

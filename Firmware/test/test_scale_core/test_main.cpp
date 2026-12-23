@@ -3,6 +3,7 @@
 #include <unity.h>
 #include <stdio.h>
 #include <string.h>
+#include "PowerPolicy.h"
 #include "CremaProtocol.h"
 #include "ScaleCore.h"
 
@@ -274,6 +275,49 @@ static void test_noise_meter() {
     TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, s.noise().meanG);
 }
 
+static void test_power_policy() {
+    using crema::PowerOff;
+    const uint32_t MIN = 60000;
+    auto is = [](PowerOff want, PowerOff got) { TEST_ASSERT_EQUAL((int)want, (int)got); };
+    {   // idle on battery: off after 5 minutes, and use restarts the clock
+        crema::PowerPolicy p;
+        is(PowerOff::No, p.update(1000, false, false, false, 0, 3900));
+        is(PowerOff::No, p.update(1000 + 5 * MIN - 1, false, false, false, 0.5f, 3900));
+        is(PowerOff::No, p.update(1000 + 5 * MIN, false, false, false, 40, 3900));      // a cup went on
+        is(PowerOff::No, p.update(1000 + 9 * MIN, false, false, true, 40, 3900));       // button
+        is(PowerOff::No, p.update(1000 + 14 * MIN - 1, false, false, false, 40, 3900));
+        is(PowerOff::Idle, p.update(1000 + 14 * MIN, false, false, false, 40, 3900));
+    }
+    {   // a connected phone: 30 minutes; it leaving counts as use
+        crema::PowerPolicy p;
+        p.update(0, false, true, false, 0, 3900);
+        is(PowerOff::No, p.update(29 * MIN, false, true, false, 0, 3900));
+        is(PowerOff::No, p.update(29 * MIN + 1, false, false, false, 0, 3900));
+        is(PowerOff::Idle, p.update(34 * MIN + 1, false, false, false, 0, 3900));
+    }
+    {   // never on USB, even with a flat cell
+        crema::PowerPolicy p;
+        for (uint32_t t = 0; t < 300 * MIN; t += MIN) is(PowerOff::No, p.update(t, true, false, false, 0, 3000));
+        is(PowerOff::No, p.update(300 * MIN, false, false, false, 0, 3900));   // unplugged: the clock starts now
+    }
+    {   // flat cell: only if it stays low for 10 s, whatever is connected. No cell reading: ignored
+        crema::PowerPolicy p;
+        is(PowerOff::No, p.update(0, false, true, true, 0, 3400));
+        is(PowerOff::No, p.update(1000, false, true, true, 0, 3250));
+        is(PowerOff::No, p.update(9000, false, true, true, 0, 3310));
+        is(PowerOff::No, p.update(10000, false, true, true, 0, 3250));
+        is(PowerOff::LowBattery, p.update(19000, false, true, true, 0, 3250));
+        crema::PowerPolicy q;
+        for (uint32_t t = 0; t < 60000; t += 1000) is(PowerOff::No, q.update(t, false, false, true, 0, 0));
+    }
+    {   // the millisecond counter wraps after 49 days
+        crema::PowerPolicy p;
+        p.update(0xFFFFFFFFu - 1000, false, false, false, 0, 3900);
+        is(PowerOff::No, p.update(5 * MIN - 2000, false, false, false, 0, 3900));
+        is(PowerOff::Idle, p.update(5 * MIN, false, false, false, 0, 3900));
+    }
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_uuid_bytes_match_strings);
@@ -295,5 +339,6 @@ int main() {
     RUN_TEST(test_stability);
     RUN_TEST(test_noise_meter);
     RUN_TEST(test_battery_percent);
+    RUN_TEST(test_power_policy);
     return UNITY_END();
 }

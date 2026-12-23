@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "fe522bbc-0b40-5ecb-83a2-49ef19236759") (paper "A3")
-(title_block (title "Crema carrier board") (rev "A") (comment 1 "Pro Micro nRF52840 + CJMCU-1232 side by side")(comment 2 "Firmware: build with CREMA_STACKED=0")(comment 3 "CERN-OHL-S-2.0"))
+(title_block (title "Crema carrier board") (rev "B") (comment 1 "Pro Micro nRF52840 + CJMCU-1232 side by side")(comment 2 "Firmware: build with CREMA_STACKED=0")(comment 3 "CERN-OHL-S-2.0"))
 (lib_symbols
 (symbol "crema:ProMicro_nRF52840"
 	(exclude_from_sim no)
@@ -1627,6 +1627,146 @@
 	)
 	(embedded_fonts no)
 )
+(symbol "Device:R"
+	(pin_numbers
+		(hide yes)
+	)
+	(pin_names
+		(offset 0)
+	)
+	(exclude_from_sim no)
+	(in_bom yes)
+	(on_board yes)
+	(in_pos_files yes)
+	(duplicate_pin_numbers_are_jumpers no)
+	(property "Reference" "R"
+		(at 2.032 0 90)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "R"
+		(at 0 0 90)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Footprint" ""
+		(at -1.778 0 90)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Resistor"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "ki_keywords" "R res resistor"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "ki_fp_filters" "R_*"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(symbol "R_0_1"
+		(rectangle
+			(start -1.016 -2.54)
+			(end 1.016 2.54)
+			(stroke
+				(width 0.254)
+				(type default)
+			)
+			(fill
+				(type none)
+			)
+		)
+	)
+	(symbol "R_1_1"
+		(pin passive line
+			(at 0 3.81 270)
+			(length 1.27)
+			(name ""
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(number "1"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(pin passive line
+			(at 0 -3.81 90)
+			(length 1.27)
+			(name ""
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(number "2"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+	)
+	(embedded_fonts no)
+)
 (symbol "Device:C"
 	(pin_numbers
 		(hide yes)
@@ -2192,9 +2332,22 @@
 (pin "2" (uuid "7f7d2a8a-9ffc-5523-8399-df725740b847"))
 (instances (project "crema-carrier" (path "/fe522bbc-0b40-5ecb-83a2-49ef19236759" (reference "J3") (unit 1)))))
 (wire (pts (xy 233.68 114.3) (xy 231.14 114.3)) (stroke (width 0) (type default)) (uuid "27e0e572-d4b3-5805-b9dc-c31e6137ae86"))
-(global_label "TARE" (shape passive) (at 231.14 114.3 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a0939f3-7464-5dd4-9474-08c74d4b203d"))
+(global_label "TARE_SW" (shape passive) (at 231.14 114.3 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a0939f3-7464-5dd4-9474-08c74d4b203d"))
 (wire (pts (xy 233.68 116.84) (xy 231.14 116.84)) (stroke (width 0) (type default)) (uuid "0e117471-7015-58cc-bd64-7c9a57c94e4e"))
 (global_label "GND" (shape passive) (at 231.14 116.84 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a8ba28ca-b5f4-5204-a7bd-3fff97f9b54e"))
+(symbol (lib_id "Device:R") (at 284.48 114.3 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "efaf9994-48f8-5f7b-a426-5224cc911505")
+(property "Reference" "R1" (at 284.48 105.41 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 284.48 123.19 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" (at 284.48 114.3 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "~" (at 284.48 114.3 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "1/4 W axial" (at 284.48 114.3 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(pin "1" (uuid "9925b061-7096-5f7d-bf16-a66805b3883c"))
+(pin "2" (uuid "e3fc2ea8-1498-5cab-9a07-01e465b1faf1"))
+(instances (project "crema-carrier" (path "/fe522bbc-0b40-5ecb-83a2-49ef19236759" (reference "R1") (unit 1)))))
+(wire (pts (xy 284.48 110.49) (xy 284.48 107.95)) (stroke (width 0) (type default)) (uuid "6208acbe-fea3-56a9-8f2f-49f18588ec98"))
+(global_label "TARE_SW" (shape passive) (at 284.48 107.95 90) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3fc3a641-d596-5f18-95fe-2de90e4fa92d"))
+(wire (pts (xy 284.48 118.11) (xy 284.48 120.65)) (stroke (width 0) (type default)) (uuid "a3c7ea34-2aa4-54d4-bedc-68b36244bed4"))
+(global_label "TARE" (shape passive) (at 284.48 120.65 270) (effects (font (size 1.27 1.27)) (justify right)) (uuid "53eb6006-5145-5e45-87d7-a290d59db1ba"))
 (symbol (lib_id "Device:C") (at 78.74 134.62 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "12b8a6d8-8789-5164-b0d6-8cd6ca2e0b6b")
 (property "Reference" "C1" (at 78.74 125.73 0) (effects (font (size 1.27 1.27))))
 (property "Value" "10uF" (at 78.74 143.51 0) (effects (font (size 1.27 1.27))))

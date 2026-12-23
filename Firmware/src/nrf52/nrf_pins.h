@@ -31,6 +31,13 @@ inline void input(int8_t pin, bool pullUp = false) {
         (GPIO_PIN_CNF_SENSE_Disabled << GPIO_PIN_CNF_SENSE_Pos);
 }
 
+// Pulled-up input that wakes the chip from System OFF when it goes low.
+inline void wakeOnLow(int8_t pin) {
+    if (pin < 0) return;
+    input(pin, true);
+    port(pin)->PIN_CNF[pin & 31] |= GPIO_PIN_CNF_SENSE_Low << GPIO_PIN_CNF_SENSE_Pos;
+}
+
 inline void write(int8_t pin, bool high) {
     if (pin < 0) return;
     if (high) port(pin)->OUTSET = pinBit(pin);

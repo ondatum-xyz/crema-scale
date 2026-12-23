@@ -12,7 +12,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | 1 | Tact switch | 6 × 6 mm through-hole, 5 mm total height |
 | 2 | Pin header strip (stack only) | 1 × 12, 2.54 mm, 2.5 mm plastic |
 | 1 | LiPo (optional) | 1S 3.7 V, 603040 (6 × 30 × 40 mm), **with a protection circuit** |
-| – | Wire | 28–30 AWG silicone, 0.5 m in total |
+| – | Wire | 28–30 AWG silicone, 1 m in total: two 180 mm button wires, short links, and two 180 mm battery wires if you fit one |
 
 **With the [carrier board](pcb/README.md)** you don't need the 1 × 12 headers or most of the wire. Its own parts list is on that page.
 
@@ -21,15 +21,19 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | Qty | Part | Use |
 |---|---|---|
 | 4 | M4 × 10 socket head cap screw (ISO 4762, head 7 × 4 mm), stainless | load cell, both ends. Longer than 14 mm hits the stop |
-| 3 | M3 × 6 socket head cap screw | 1 switch bracket, 2 electronics tray. The carrier board needs only the first, plus its own two |
+| 2 | **Steel strip, 14.5 × 8 × 1 mm**, two 4.5 mm holes 7.5 mm apart | under each pair of M4 heads. See below |
+| 2 | M3 × 6 socket head cap screw | 1 switch bracket, 1 electronics tray. The carrier board uses an M3 × 8 in place of the second |
+| 1 | M3 × 6 **nylon** screw | beside the antenna, both versions |
 | 5 | M3 × 4 set screw, flat point, 1.5 mm key | overload stops |
-| 8 | M3 heat-set insert, 4 mm long, for a 4.0 mm hole | 5 stops, 2 electronics, 1 switch bracket. Buy a spare to test in the coupon |
+| 7 | M3 heat-set insert, 4 mm long, for a 4.0 mm hole | 5 stops, 1 electronics, 1 switch bracket. Buy a spare to test in the coupon |
 | 8 | Disc magnet, 4 mm diameter × 1.5 mm | 4 pairs, platter to carrier |
 | 4 | Silicone bumper foot, 10 mm diameter × 2.5 mm, self-adhesive | feet |
 | 1 | Cable tie, 2.5 mm wide | load-cell lead |
 | – | CA glue, hot glue (stack only), Kapton tape, foam tape, waterproof vinyl tape | |
-| 1 | JST PH 2-pin extension lead, 100 mm or longer (carrier board with a battery only) | battery wires, about 180 mm in all |
+| 1 | JST PH 2-pin extension lead, 100 mm (carrier board with a battery only) | only if the pack's own wires are under about 130 mm |
 | 1 | Silicone USB-C dust plug (optional) | splash protection |
+
+**The steel strips** stop the screw heads from sinking into the plastic. Cut them from 8 × 1 mm flat bar and drill them, or have them laser cut from [`step/strip.dxf`](step/strip.dxf) (in mm; two, 1 mm stainless). Take the burrs off and round the corners a little. Two ordinary M4 washers don't fit side by side. The scale goes together without the strips, but then expect the zero to drift more and check the screws often.
 
 **No heat-set inserts?** Set `insert_d` to 2.7 mm and let the M3 screws cut their own thread. It wears if you adjust it often.
 
@@ -37,9 +41,9 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 
 | Qty | File | Volume |
 |---|---|---|
-| 1 | `base.stl` | 44 cm³ |
+| 1 | `base.stl` | 47 cm³ |
 | 1 | `platter.stl` | 43 cm³ |
-| 1 | `carrier.stl` | 14 cm³ |
+| 1 | `carrier.stl` | 15 cm³ |
 | 1 | `small-parts.stl` | 5 cm³: the four parts below in one print |
 | (1) | `switch-bracket.stl` | 0.3 cm³ |
 | (1) | `tare-cap.stl` | 0.3 cm³ |
@@ -47,7 +51,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | (1) | `usb-face.stl` | 1 cm³, for the carrier board |
 | 1 | `fit-coupon.stl` | 5 cm³ |
 
-About 140 g of PETG if every part were solid (calculated at 1.27 g/cm³); less at the infill below.
+About 145 g of PETG if every part were solid (calculated at 1.27 g/cm³); less at the infill below.
 
 ## For calibration
 

@@ -100,7 +100,7 @@ Avoid D18 (P1.15). The borrowed Feather board definition drives it as an LED at 
 - **VCC is switched** on nice!nano-style boards (P0.13). The firmware turns it on. If the VCC pin measures 0 V while the firmware is running, flip `VCC_CTRL_ACTIVE_LOW` in `src/nrf52/config.h`. Clones differ.
 - **AVDD and DVDD both run at 3.3 V.** The ADS1232 accepts 2.7–5.3 V on each, and 3.3 V logic matches the nRF52840 directly, so no level shifting is needed.
 - **Reference = excitation (3.3 V).** With gain 128 the input range is ±VREF/(2·128) = ±12.9 mV. The TAL220's ~1 mV/V output gives ~3.3 mV at 2 kg, inside the range with plenty of headroom. That works out to roughly **1000–1100 counts per gram**, which is the firmware's default factor before calibration.
-- **Battery (optional):** a 1S LiPo on B+/B− charges over USB-C. Battery reporting and sleep are on the Next list.
+- **Battery (optional):** a 1S LiPo on B+/B− charges over USB-C. From firmware 0.6 the scale switches off when idle or empty ([README](README.md)); the tare button wakes it.
 - **Decoupling:** most CJMCU-1232s have 0.1 µF on each supply. If readings are noisy, add 10 µF + 100 nF across AVDD-GND right at the module.
 
 ## Gain, speed and channel settings

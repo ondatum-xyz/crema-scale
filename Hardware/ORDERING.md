@@ -3,7 +3,7 @@
 You can have the printed parts and the carrier board made, then assemble the scale with the [build guide](BUILD.md). You still need a soldering iron and the electronics in [BOM.md](BOM.md).
 
 > [!WARNING]
-> **Nobody has ordered or built this set yet.** Rev B.2 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
+> **Nobody has ordered or built this set yet.** Rev B.3 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
 
 The files work with any 3D printing service and board maker. JLC is used as the example because its two shops, [JLC3DP](https://jlc3dp.com) for prints and [JLCPCB](https://jlcpcb.com) for boards, can [share one order](https://jlc3dp.com/help/article/How-to-combine-orders-for-JLC3DP-and-JLCPCB-products).
 
@@ -29,13 +29,13 @@ These are pictures of the model, not of real parts.
 | File | Size, mm | Volume | Needed for |
 |---|---|---|---|
 | `fit-coupon.stl` | 62 × 16 × 7 | 5 cm³ | **first order** |
-| `base.stl` | 92 × 92 × 22.5 | 44 cm³ | every build |
+| `base.stl` | 92 × 92 × 24 | 47 cm³ | every build |
 | `platter.stl` | 100 × 100 × 9.5 | 43 cm³ | every build |
-| `carrier.stl` | 61 × 61 × 6.3 | 14 cm³ | every build |
+| `carrier.stl` | 61 × 61 × 6.8 | 15 cm³ | every build |
 | `tare-cap.stl` | 11 × 11 × 6.4 | 0.3 cm³ | every build |
 | `switch-bracket.stl` | 10 × 14.5 × 8 | 0.3 cm³ | every build |
-| `usb-face.stl` | 16 × 26.5 × 12.5 | 1 cm³ | carrier board |
-| `tray.stl` | 46.5 × 27 × 16 | 3 cm³ | hand-wired stack |
+| `usb-face.stl` | 17.5 × 26.5 × 12.5 | 1 cm³ | carrier board |
+| `tray.stl` | 46.5 × 27.5 × 17.5 | 3 cm³ | hand-wired stack |
 
 The last two are small. Order both if you haven't decided. Leave out `small-parts.stl`: it is those parts in one file for home printing, and services may refuse several parts in one file.
 
@@ -54,7 +54,7 @@ The last two are small. Order both if you haven't decided. Leave out `small-part
 
 Skip this for the hand-wired stack.
 
-Upload [`pcb/fab/crema-carrier-A-gerbers.zip`](pcb/fab/crema-carrier-A-gerbers.zip) as it is, and leave everything else at its default:
+Upload [`pcb/fab/crema-carrier-B-gerbers.zip`](pcb/fab/crema-carrier-B-gerbers.zip) as it is, and leave everything else at its default:
 
 | Setting | Value |
 |---|---|

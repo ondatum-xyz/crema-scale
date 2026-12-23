@@ -8,6 +8,7 @@
 #include "nrf_pins.h"
 #include "ADS1232.h"
 #include "CremaProtocol.h"
+#include "PowerPolicy.h"
 #include "ScaleCore.h"
 #include "ScaleConsole.h"
 
@@ -35,6 +36,7 @@ static crema::CalState calState = crema::CalState::Idle;
 static uint16_t batteryMv = 0;                         // smoothed B+ voltage; 0 until the first reading
 static uint8_t  batteryPct = crema::BATTERY_UNKNOWN;
 static uint8_t  powerFlags = 0;
+static crema::PowerPolicy powerPolicy;                // switches off when idle or flat, on battery only
 
 // Refresh the info characteristic (and notify subscribed phones) after the factor or calibration state changes.
 static void publishInfo() {
@@ -153,7 +155,8 @@ static bool boardCommand(const char* cmd, const char*, Stream& io) {
         io.print("battery: now="); io.print(mv); io.print(" mV smoothed="); io.print(batteryMv);
         io.print(" mV pct=");
         if (batteryPct == crema::BATTERY_UNKNOWN) io.print("unknown"); else io.print(batteryPct);
-        io.print(" usb="); io.println(usbPowered() ? 1 : 0);
+        io.print(" usb="); io.print(usbPowered() ? 1 : 0);
+        io.print(" idle="); io.print(powerPolicy.idleFor(millis()) / 1000); io.println(" s");
         return true;
     }
     return false;
@@ -326,6 +329,40 @@ static void updateLed() {
     nrfpin::write(PIN_LED, on);
 }
 
+// ---------- Switching off ----------
+// On battery the scale switches off after 5 minutes without use (30 with a phone connected), or when the cell is
+// empty. System OFF: the chip draws microamps and the load cell and ADC have no power. The tare button, or
+// plugging in USB, restarts it, so it tares again on the way up.
+
+static void switchOff(crema::PowerOff why) {
+    Serial.println(why == crema::PowerOff::LowBattery ? "Battery empty: switching off" : "Idle: switching off");
+    Bluefruit.Advertising.restartOnDisconnect(false);
+    Bluefruit.Advertising.stop();
+    for (uint16_t h = 0; h < BLE_MAX_CONNECTION; h++) {
+        BLEConnection* c = Bluefruit.Connection(h);
+        if (c && c->connected()) c->disconnect();
+    }
+    for (int i = 0; i < (why == crema::PowerOff::LowBattery ? 10 : 2); i++) {   // 5 blinks: empty. 1 blink: idle
+        nrfpin::write(PIN_LED, i % 2 == 0);
+        delay(150);
+    }
+    adc.powerDown();
+    // Every line to the ADS1232 low before its supply goes, so none of them feeds it.
+    static const int8_t kLow[] = {PIN_ADC_SPEED, PIN_ADC_GAIN0, PIN_ADC_GAIN1, PIN_ADC_A0, PIN_ADC_TEMP, PIN_ADC_CLKIN, PIN_LED};
+    for (int8_t p : kLow) nrfpin::write(p, false);
+    nrfpin::write(PIN_VCC_CTRL, VCC_CTRL_ACTIVE_LOW);
+    nrfpin::wakeOnLow(PIN_TARE_BTN);
+    delay(5);
+    sd_power_system_off();
+    NVIC_SystemReset();   // only reached if the call was refused
+}
+
+static void updatePower() {
+    bool inUse = pressedAt || core.busy() || pairWindowOpen();
+    crema::PowerOff off = powerPolicy.update(millis(), usbPowered(), Bluefruit.connected() > 0, inUse, core.weight(), batteryMv);
+    if (off != crema::PowerOff::No) switchOff(off);
+}
+
 // ---------- Main ----------
 
 void setup() {
@@ -394,6 +431,7 @@ void loop() {
 
     updateBattery();
     dropUnsecured();
+    updatePower();
     updateLed();
     console.tick(millis());
     delay(1);   // let the FreeRTOS idle task run (the ADC delivers at most one word per 12.5 ms)

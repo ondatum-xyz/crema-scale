@@ -1,5 +1,25 @@
 # Changelog
 
+## Rev B.3
+
+Fixes from a design review. From rev B.2, print the base, carrier, USB face and coupon again.
+
+- **Steel strips under both pairs of load-cell screws.** The heads pressed on a thin layer of plastic, which creeps and lets the zero drift. A 1 mm strip roughly doubles the area. The scale is 1.5 mm taller for it: 29 mm.
+- **No brass beside the antenna.** The second board screw is nylon in both versions and cuts its thread in the plastic. Seven inserts, not eight.
+- **Load cell wires run along the floor** under the board's front edge, through a gap in the cross rib, instead of across the front of the antenna.
+- **The battery sits 1.5 mm above the floor** on three raised strips. Four 3 mm drain holes, and small gaps in the ribs that lead to them.
+- Space on the floor for the plugs of a battery extension lead.
+- 1.8 mm of floor under the cell's overload stop, was 0.8 mm.
+- Wire clips have a 1.2 mm mouth, was 1.6 mm, so they hold ordinary plug leads.
+- Guide: unplug USB before connecting a battery; retighten the load-cell screws after a day; more wire in the parts list.
+- Firmware 0.6 switches the scale off on battery, when idle or empty. The tare button wakes it.
+
+## Carrier board, rev B
+
+- All three plugs moved to the end away from the antenna. The battery's plug is nearest the battery, so most packs need a shorter lead.
+- R1 (1 kΩ) in the button line: the battery's plug also fits the button's socket.
+- Same outline, holes and pin map. A rev A board fits the case, but its load cell wires cross the antenna.
+
 ## Rev B.2
 
 - **The tare button can now be assembled.** In rev B.1 the cap had to pass between the wall and a fixed switch holder with 0.3 mm to spare in total, and only glue held the switch. The switch now sits on a small bracket (`switch-bracket.stl`) that goes in after the cap, slides to set the feel, and is held by one M3 × 6 screw.

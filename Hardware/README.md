@@ -1,6 +1,6 @@
 # Crema Open: a Bluetooth espresso scale you can print
 
-Rev B.2 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
+Rev B.3 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
@@ -15,10 +15,10 @@ Rev B.2 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 
 | | |
 |---|---|
-| Size | 100 × 100 mm, 27.5 mm to the top, about 29.5 mm on its feet |
+| Size | 100 × 100 mm, 29 mm to the top, about 31 mm on its feet |
 | Load cell | 2 kg single-point, 58 × 12.7 × 12.7 mm, 4 × M4. Use it for cups, not for tamping |
 | Electronics | Pro Micro nRF52840 (nice!nano v2 compatible) and a CJMCU-1232 (ADS1232), either stacked and hand-wired or on the [carrier board](pcb/README.md) |
-| Power | USB-C, or an optional 1S LiPo charged through the board. The battery option is **unproven** |
+| Power | USB-C, or an optional 1S LiPo charged through the board. On battery it switches off after 5 minutes without use. The battery option is **unproven** |
 | Display | None: the phone is the display. The floor at the back right is free for one later |
 | Printer | Any bed of 105 mm or more, PETG, 0.4 mm nozzle |
 | Tools | Soldering iron, 1.5 / 2.5 / 3 mm hex keys, side cutters, multimeter |
@@ -51,7 +51,7 @@ Rev B.2 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 |---|---|
 | `stl/` | Print files for a home printer, already in print orientation |
 | `stl/nylon/`, `stl/resin/` | Looser fits for a printing service: see [ORDERING.md](ORDERING.md#1-printed-parts) |
-| `step/` | One STEP per part, plus `assembly.step`, for any CAD program |
+| `step/` | One STEP per part, plus `assembly.step`, for any CAD program. `strip.dxf` is the steel strip, for a laser cutter |
 | `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
 | `cad/crema-open.batch.json` | Generated SolidCraft command script |
 | `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
@@ -86,26 +86,28 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **78 of 78 pass** for the stacked build, and **86 of 86** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **86 of 86 pass** for the stacked build, and **94 of 94** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
 | Overlaps between any two bodies, bought parts included | 0 | 0 |
-| Platter / base / height | 100 / 92 / 27.5 mm | 100 / 92 / 27.5 |
+| Platter / base / height | 100 / 92 / 29 mm | 100 / 92 / 29 |
 | Skirt to wall, radial | 2.0 | 2.0 |
 | Platter to corner stops, cell to its stop (as printed) | 1.0, 1.0 | 1.0, 1.0 |
-| Plastic under a screw head | 2.0 | 2.0 |
+| Plastic between the steel strips and the cell: base, carrier | 2.0, 1.5 | 2.0, 1.5 |
+| Floor left under the cell's stop | 1.8 | 1.8 |
+| Battery above the floor; four drain holes | 1.5; 3.0 | 1.5; 3.0 |
 | Base wall, floor | 2.5, 2.5 | 2.5, 2.5 |
 | Plastic outside a corner insert, on the diagonal | 3.9 | 3.9 |
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
-| Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
+| Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 3.4 |
 | Base to the gauge potting | ≥ 0.6 | 0.64 |
-| Wall that closes the inner screw recess | 1.7 | 1.7 |
+| Wall that closes the inner screw recess, 0.8 below its top. It slopes, and is about 0.6 at its thinnest edge | 1.7 | 1.7 |
 | Floor-to-wall corner, across | 2.6 | 2.6 |
 | Floor ribs, tall rib beside the battery | 2.5, 8 | 2.5, 8 |
-| Rib under the load cell to the cell, which can move 1.0 | 1.3 | 1.3 |
+| Rib under the load cell to the cell, which can move 1.0 | 2.3 | 2.3 |
 | Rib width, on the floor and up the wall | 1.6, 1.6 | 1.6, 1.6 |
-| Four wire clips: channel, mouth | 3.2, 1.6 | 3.2, 1.6 |
+| Four wire clips: channel, mouth | 3.2, 1.2 | 3.2, 1.2 |
 | Depth of the engraved names | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
@@ -118,19 +120,19 @@ Rerun `check.py` after every change.
 
 ![Ribs, gussets and wire clips in the base](images/ribs.png)
 
-A simple stress model compared the base with and without its ribs, corner radius, flares and gussets. They add 6% to its volume.
+A simple stress model compared this base with the first rev B base, which had no ribs, corner radius, flares or gussets and was 1.5 mm lower. This one has 12% more plastic in it.
 
 | Load | Moves less by |
 |---|---|
-| 2 kg on the platter: tilt of the load cell's mount | 48% |
-| 2 kg on the platter: sag of the floor | 42% |
-| One foot off the table: twist | 25% |
-| Squeezing the walls | 19 to 35% |
-| 6 kg on the overload stop | 37% |
+| 2 kg on the platter: tilt of the load cell's mount | 53% |
+| 2 kg on the platter: sag of the floor | 47% |
+| One foot off the table: twist | 30% |
+| Squeezing the walls | 7 to 31% |
+| 6 kg on the overload stop | 42% |
 
 This is a comparison on a coarse 1 × 1 × 0.5 mm grid with solid plastic, not a strength rating. Nothing has been load tested.
 
-The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 7.6 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
+The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.4 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
 
 ## Licence
 

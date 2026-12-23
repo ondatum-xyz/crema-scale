@@ -69,7 +69,7 @@ constexpr uint32_t BLE_TARE_MIN_GAP_MS = 500;    // ignore Bluetooth tare comman
 
 // EMA is applied per raw sample, so it is retuned when the rate changes.
 // Firmware version, shown in the app (Scale tab) and by `info`.
-constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 5, FW_PATCH = 0;
+constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 6, FW_PATCH = 0;
 
 constexpr float EMA_ALPHA_80SPS = 0.35f;
 constexpr float EMA_ALPHA_10SPS = 0.70f;

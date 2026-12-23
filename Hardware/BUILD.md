@@ -5,7 +5,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 > [!WARNING]
 > **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-> **Status:** rev B.2 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
+> **Status:** rev B.3 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
 **Steps**
 
@@ -74,7 +74,8 @@ Start from the end with the wide round pocket:
 
 | Feature | Should | If not, change |
 |---|---|---|
-| Wide round pocket | take an M4 socket head, 0.3 mm below the top | `cbore_clear` |
+| Wide round pocket | take an M4 socket head, just below the top | `cbore_clear` |
+| Small hole beside it, 2.6 mm | take a steel M3 screw, which cuts its own thread | `pilot_d` |
 | 4.0 mm hole | let an insert start by hand, then sink with heat (use a spare) | `insert_d` |
 | 4.2 mm pocket | take a magnet, flush | `mag_d` |
 | 9.1 mm hole | let the tare cap slide freely | `cap_clr` |
@@ -98,7 +99,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the r
 
 **Check:**
 
-- [ ] The base sits flat, and the two screw recesses underneath are clean
+- [ ] The base sits flat, the screw recess underneath is clean, and its steel strip drops in
 - [ ] The tare cap slides through the hole in the base wall **from the inside** and stops on its cone
 - [ ] The tray or USB face drops into the window in the wall. File its edges if it binds
 - [ ] The switch bracket slides between its two guides
@@ -107,26 +108,26 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the r
 
 > **Resin parts:** don't use heat. Glue the inserts in, as described in [ORDERING.md](ORDERING.md#1-printed-parts).
 
-![Where the eight inserts go](images/steps/inserts.jpg)
+![Where the seven inserts go](images/steps/inserts.jpg)
 
 ![An insert above its hole, small end down](images/steps/insert.jpg)
 
-Eight M3 inserts, all from above:
+Seven M3 inserts, all from above:
 
 | Where | Qty | For |
 |---|---|---|
 | Tops of the corner posts | 4 | overload stops |
 | Round boss on the floor, on the button side of the middle | 1 | stop under the load cell |
-| Two round bosses near the USB window | 2 | tray or carrier board |
+| Round boss beside the USB window | 1 | tray or carrier board |
 | Block beside the button hole | 1 | switch bracket |
 
 1. Set the iron to about 230 to 245 °C for PETG. Work in moving air.
 2. Stand an insert on its hole, small end down. Rest the tip in it and let the weight of the iron do the work.
 3. Stop when it is flush. Press a flat piece of metal on it for a few seconds while it cools, so it sets level.
 
-Go gently on the stop under the load cell: the floor below it is only 0.8 mm thick.
+The second round boss, between the two boards, has a smaller 2.6 mm hole and **no insert**: brass there would weaken the Bluetooth signal. Wind a steel M3 screw in and out of it once, so it cuts a thread for the nylon one.
 
-**Check:** an M3 screw winds into each insert by hand and stands upright.
+**Check:** an M3 screw winds into each insert by hand and stands upright, and the nylon screw winds into the hole without an insert.
 
 ## 6. Fit the stop screws and magnets
 
@@ -157,7 +158,7 @@ The board and its parts list are described on [its own page](pcb/README.md).
 
 1. **Q1**, only if you'll use a battery. It is the one small part: tin one pad, tack a leg, check it is straight, then solder the other two. It only fits one way.
 2. **C1** (10 µF) and **C2** (100 nF). Either way round.
-3. **J1, J2, J3**: match the outline printed on the board. J2 is only for a battery.
+3. **R1** (1 kΩ), either way round. Then **J1, J2, J3**: match the outline printed on the board. J2 is only for a battery.
 4. **Pin headers**: push the short ends down through the board, black plastic on top. Solder one pin at each end, check they stand upright, then do the rest. Trim the tails underneath to 1.5 mm.
 5. **Modules**, chip side up: the Pro Micro with its **USB-C over the "USB-C" mark**, the CJMCU-1232 with its **crystal at the "crystal end" mark**. Solder, then trim the pins on top.
 6. **Load-cell lead.** Join the cell's wires to a 4-pin JST PH lead by colour and cover each joint with heat-shrink: red to **R**, green to **G**, white to **W**, black to **B**. Leads don't follow a colour code, so go by the letters on the board, not the lead's own colours.
@@ -166,6 +167,7 @@ The board and its parts list are described on [its own page](pcb/README.md).
 **Check, unpowered, with the multimeter:**
 
 - [ ] VCC to GND: no beep. Battery + to −: no beep
+- [ ] J3 to the Pro Micro's D9: about 1 kΩ on one pin
 - [ ] Q1 fitted: diode test, red probe on J2 +, black on the Pro Micro's B+. Expect about 0.5 to 0.7 V, and nothing with the probes swapped
 - [ ] The Pro Micro's B− beeps to GND. If it doesn't, don't fit J2
 
@@ -244,8 +246,9 @@ Unplug it.
 
 1. Find the arrow on the cell's label. It must point **down**, and the **wired end goes towards the USB window**.
 2. Stand the cell on the raised block and line up the two holes.
-3. From underneath, fit two **M4 × 10** screws. Start both by hand, then tighten with a short 3 mm key until snug. The heads bear on plastic, so stop there.
-4. Push a cable tie through the tunnel in the small block next to the cell. Tie the lead down, leaving a little slack between the tie and the cell.
+3. Lay a **steel strip** in the recess underneath, then fit two **M4 × 10** screws through it. Start both by hand, then tighten with a short 3 mm key until snug, and stop there. The strip spreads the pressure, but there is still plastic between it and the cell.
+4. Tighten them again a day later, before you calibrate: the plastic settles.
+5. Push a cable tie through the tunnel in the small block next to the cell. Tie the lead down, leaving a little slack between the tie and the cell.
 
 **Check:**
 
@@ -263,7 +266,7 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 
 1. Straighten the four legs. Turn the switch so two legs go through each slot, and push it in until its back is flat on the plate.
 2. The four legs are two joined pairs. Find two that beep **only while the button is pressed**; two diagonally opposite legs always work.
-3. Solder a wire to each of those two: the 180 mm wires of the stack, or a 2-pin JST PH lead at least 120 mm long for the carrier board. It has no polarity.
+3. Solder a wire to each of those two: the 180 mm wires of the stack, or a 2-pin JST PH lead at least 150 mm long for the carrier board. It has no polarity.
 4. Bend all four legs outwards a little so the switch can't fall out, and trim them. Nothing may stick out below the foot.
 
 **Fit the cap**
@@ -297,9 +300,10 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 2. **Measure the polarity** at the plug with a multimeter. No standard fixes the polarity of battery plugs, and the wire colours can be wrong.
    - Carrier board: J2 is wired like Adafruit's and SparkFun's boards, so their 1S packs should plug straight in. Packs from other sellers are often the other way round. Match the + and − printed beside J2. Q1 is there to block a reversed cell, but that hasn't been tested on a real board.
    - Hand-wired: + to **B+**, − to **B−**. There is no protection, and a reversed cell destroys the board. Insulate each wire until it is soldered.
+   - **Unplug USB before you connect or disconnect a battery.** With USB in, the board can already be driving the battery line, and what happens to a reversed cell then hasn't been tested.
 3. Feel the battery pocket for sharp edges or stray plastic and remove them.
-4. The battery's wires need about 180 mm to reach the board through the clips. Most packs have less: use a JST PH extension lead, and check its polarity too. Don't cut the pack's own wires.
-5. Hold the cell in its pocket with foam tape. Leave it a little room to swell. No screw, pin or wire end may touch it.
+4. The battery's wires need about 130 mm to reach J2 through the clips (about 180 mm to the hand-wired stack). If the pack has less, use a JST PH extension lead, and check its polarity too. The joined plugs lie on the floor in the corner between the button and the wall, where there is 20 × 5 × 6 mm for them. Don't cut the pack's own wires.
+5. Hold the cell on the three raised strips in its pocket with foam tape. They keep it off the floor if water gets in. Leave it a little room to swell. No screw, pin or wire end may touch it.
 6. Leave the BOOST jumper open. It triples the charging current, which is only for cells above 500 mAh.
 
 Watch the first charge from start to finish, on a surface that can't burn. Stop if the cell gets warm or swells.
@@ -312,10 +316,11 @@ Both versions drop into the same window and use the same two bosses.
 
 ![Carrier board and USB face go in together](images/steps/board.jpg)
 
-1. Slide the USB face onto the USB-C socket, with its foot flat on the board. Hold them together: the face can't be added afterwards.
-2. Lower both, face into the window.
-3. Fit the **M3 × 8 steel** screw through the foot and the **M3 × 6 nylon** screw beside the antenna. No metal there: it weakens the Bluetooth signal.
-4. Plug in the load cell (J1), the button (J3) and the battery if you have one (J2).
+1. Lay the load cell's wires side by side along the floor, about 12 mm from the middle of the case, through the gap in the cross rib. They end up under the board's front edge.
+2. Slide the USB face onto the USB-C socket, with its foot flat on the board. Hold them together: the face can't be added afterwards.
+3. Lower both, face into the window, and check that no wire is pinched.
+4. Fit the **M3 × 8 steel** screw through the foot and the **M3 × 6 nylon** screw beside the antenna. No metal there: it weakens the Bluetooth signal.
+5. With **USB unplugged**, plug in the load cell (J1), the button (J3) and the battery if you have one (J2). J2 and J3 are the same size: the battery goes in the one marked **LiPo**, nearest the load cell.
 
 **Hand-wired stack**
 
@@ -323,7 +328,7 @@ Both versions drop into the same window and use the same two bosses.
 
 1. Slide the stack onto the tray, USB-C first, until the socket sits in the opening and the far end drops in front of the end wall.
 2. Hold the Pro Micro to the side walls with two dabs of hot glue. Keep it off the USB socket.
-3. Lower the tray, face into the window. Two **M3 × 6** screws.
+3. Lower the tray, face into the window. An **M3 × 6** steel screw beside the USB window, and an **M3 × 6 nylon** one at the far end, beside the antenna.
 
 **Both: tidy the wires**
 
@@ -331,10 +336,10 @@ Both versions drop into the same window and use the same two bosses.
 
 Four clips in the floor lead the button and battery wires around the free end of the load cell.
 
-1. Press the wires into each clip **one at a time**. The mouth is 1.6 mm wide, so use wire up to 1.5 mm across its insulation. Don't bend the fingers open, above all in resin.
+1. Press the wires into each clip **one at a time**. The mouth is 1.2 mm wide, so ordinary plug leads, 1.3 to 1.6 mm across, press through and stay in. Thinner wires can lift out: add a dab of hot glue. Don't bend the fingers open, above all in resin.
 2. Battery: along the clip beside the battery, then join the button wires in the other three.
-3. Load cell: from its cable tie, over the board, between the cell and the electronics.
-4. Tape down any loop that stands up, and the load cell's wires where they lie on the board.
+3. Load cell: from its cable tie, along the floor **under the front edge of the board** (or tray), through the gap in the cross rib. On the carrier board, come up at the far end to J1. Keep these wires out of the space between the two modules: the antenna is there.
+4. Tape down any loop that stands up.
 
 **Check:**
 
@@ -349,7 +354,7 @@ Four clips in the floor lead the button and battery wires around the free end of
 ![Carrier](images/steps/carrier.jpg)
 
 1. Lay the carrier on the free end of the cell, magnets and raised rib **up**, with its open slot over the rest of the cell.
-2. Two **M4 × 10** screws from above, snug. The heads must sit below the top of the rib.
+2. Lay the second **steel strip** in the recess, then two **M4 × 10** screws from above, snug. The heads must sit below the top of the rib.
 
 ![Platter](images/steps/platter.jpg)
 
@@ -379,8 +384,9 @@ Threadlocker is optional. Use a drop of a low-strength one on the thread only, s
 ## 15. Seal the underside
 
 1. Stick the four feet into their round pockets.
-2. Cover the screw recess and the five key holes with waterproof vinyl tape. Don't skip the recess: it opens into the case.
-3. Fit a USB-C dust plug when no cable is in.
+2. Cover the screw recess and the five small key holes with waterproof vinyl tape. Don't skip the recess: it opens into the case.
+3. Leave the four **3 mm drain holes** open. They let water out if some gets in.
+4. Fit a USB-C dust plug when no cable is in.
 
 This keeps drips out. **It doesn't make the scale waterproof.**
 
@@ -409,4 +415,5 @@ Now go through [VERIFY.md](VERIFY.md). Its corner test is the quickest way to fi
 | Different reading at each corner | The platter or carrier rubs, or a stop touches |
 | Slow drift | A wire touches the cell, carrier or platter; or it hasn't warmed up |
 | Button always pressed, or never clicks | Slide the bracket back or forward (step 10) |
+| Scale is off when you come back to it | On battery it switches off after 5 minutes without use, or when the battery is empty (five blinks). Press the tare button |
 | App can't pair | The one-minute window has closed: hold the button for 3 seconds again. If it still fails, forget *Crema* in the phone's Bluetooth settings |
