@@ -1,5 +1,9 @@
 # Changelog
 
+## Firmware 0.7
+
+- **The button wakes the scale and no longer tares it.** Tare from the app. Holding it for 3 seconds still opens pairing, and for 10 seconds still forgets every phone. No printed part changes; the button's part is still called `tare-cap`.
+
 ## Rev B.6
 
 Every part checked against [JLC3DP's limits](https://jlc3dp.com/help/article/3d-printing-design-guideline) for small features.

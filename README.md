@@ -5,7 +5,7 @@
   <img src="Hardware/images/logo.svg" alt="Crema Tara, by Ondatum" width="420">
 </picture>
 
-**Tara** is an open-source espresso scale. Its name is Italian for *tare*, which is what its one button does.
+**Tara** is an open-source espresso scale. Its name is Italian for *tare*.
 
 It is a Bluetooth scale you can print and build yourself. It streams weight to a phone 20 times a second, and works with the Crema iOS app or anything else that speaks its [protocol](PROTOCOL.md).
 

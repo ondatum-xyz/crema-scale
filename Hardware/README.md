@@ -41,7 +41,7 @@ Rev B.6 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 - **One base for both wiring versions.** The hand-wired stack and the carrier board use the same window and the same two bosses. Only a small part differs, and `small-parts.stl` has both.
 - **Electronics tray (hand-wired):** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
 - **Carrier board:** both modules side by side on a small circuit board, with plugs for the load cell, button and battery. It uses `usb-face.stl` instead of the tray.
-- **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The tare button has a cone seat, and its switch sits on a bracket that slides, so you can set the feel. It is meant to shed drips, which hasn't been tested; **it isn't waterproof**. Don't rinse the base.
+- **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The button has a cone seat, and its switch sits on a bracket that slides, so you can set the feel. It is meant to shed drips, which hasn't been tested; **it isn't waterproof**. Don't rinse the base.
 
 ![Section through the load cell](images/section.png)
 

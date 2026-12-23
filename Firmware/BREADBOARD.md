@@ -8,7 +8,7 @@ The first breadboard build of the Crema scale, using parts already on hand. Firm
 | 1 (of 2) | Pro Micro nRF52840 (nice!nano v2 compatible) | MCU, BLE, USB-C, LiPo charger |
 | 1 (of 2) | CJMCU-1232 (TI ADS1232 breakout) | 24-bit load-cell ADC |
 | 1 (of 2) | TAL220(A) 2 kg single-point load cell | Sensor |
-| 1 | Momentary push button | Tare |
+| 1 | Momentary push button | Wake and pair |
 | — | Breadboard, jumper wires, 2.54 mm headers | |
 | 2 | Plates (acrylic, aluminium or 3D printed), M4/M5 screws, spacers/washers | Base and platform |
 | opt. | 10 µF + 100 nF capacitors | Extra decoupling at the ADS1232 if the breakout lacks it |
@@ -29,7 +29,7 @@ The CJMCU-1232 sits directly on the SuperMini nRF52840's (Pro Micro's) own heade
 3. **Solder the other 11** through both boards.
 4. **Jumpers on top:** AINP2 pin (= VCC 3.3 V) to the ADS's 3.3V, +5V and REFP holes. GAIN0 pin (= GND) to an ADS GND hole. The two GND holes are joined on the CJMCU board; confirm with a continuity test.
 5. **Load cell:** green to AINP1, white to AINN1, red to the 3.3 V jumper (REFP or +5V), black to GND.
-6. **Tare button** on D0 (P0.08) to GND. **LiPo** on **B+ and B−**: the 13th hole on each side, at the USB-C end (B− on the D-pin side, B+ on the VCC side). RAW is also battery +. Leave those two holes without header pins and solder the battery wires straight in.
+6. **Button** on D0 (P0.08) to GND. **LiPo** on **B+ and B−**: the 13th hole on each side, at the USB-C end (B− on the D-pin side, B+ on the VCC side). RAW is also battery +. Leave those two holes without header pins and solder the battery wires straight in.
 
 | ADS1232 pin | Lands on | Firmware |
 |---|---|---|
@@ -89,7 +89,7 @@ Labels differ between Pro Micro clones and CJMCU revisions, so **check the silks
 ### Other
 | Part | Pro Micro pin | nRF GPIO |
 |---|---|---|
-| Tare button | D9 → button → GND (stacked build: D0, P0.08) | P1.06 (internal pull-up) |
+| Button | D9 → button → GND (stacked build: D0, P0.08) | P1.06 (internal pull-up) |
 | Status LED | on-board blue LED | P0.15. Lit while taring/calibrating |
 | VCC switch | internal | P0.13 (`VCC_CTRL_ACTIVE_LOW` in config.h) |
 
@@ -100,7 +100,7 @@ Avoid D18 (P1.15). The borrowed Feather board definition drives it as an LED at 
 - **VCC is switched** on nice!nano-style boards (P0.13). The firmware turns it on. If the VCC pin measures 0 V while the firmware is running, flip `VCC_CTRL_ACTIVE_LOW` in `src/nrf52/config.h`. Clones differ.
 - **AVDD and DVDD both run at 3.3 V.** The ADS1232 accepts 2.7–5.3 V on each, and 3.3 V logic matches the nRF52840 directly, so no level shifting is needed.
 - **Reference = excitation (3.3 V).** With gain 128 the input range is ±VREF/(2·128) = ±12.9 mV. The TAL220's ~1 mV/V output gives ~3.3 mV at 2 kg, inside the range with plenty of headroom. That works out to roughly **1000–1100 counts per gram**, which is the firmware's default factor before calibration.
-- **Battery (optional):** a 1S LiPo on B+/B− charges over USB-C. From firmware 0.6 the scale switches off when idle or empty ([README](README.md)); the tare button wakes it.
+- **Battery (optional):** a 1S LiPo on B+/B− charges over USB-C. From firmware 0.6 the scale switches off when idle or empty ([README](README.md)); the button wakes it.
 - **Decoupling:** most CJMCU-1232s have 0.1 µF on each supply. If readings are noisy, add 10 µF + 100 nF across AVDD-GND right at the module.
 
 ## Gain, speed and channel settings
@@ -149,7 +149,7 @@ The firmware runs the ADS1232's **offset self-calibration** (26 SCLKs) at power-
 Record the results. They decide whether the next revision needs better shielding, a different rate, or temperature compensation.
 
 - [ ] **Bring-up:** VCC pin reads 3.3 V. Serial prints `ready` with no "ADS1232 not responding". `info` shows `raw` changing when you press the beam.
-- [ ] **BLE:** the Crema app (Scale ▸ Crema Scale) finds and connects to `Crema`. The live reading updates smoothly. The app's Tare zeroes the scale. The button tares too.
+- [ ] **BLE:** the Crema app (Scale ▸ Crema Scale) finds and connects to `Crema`. The live reading updates smoothly. The app's Tare zeroes the scale. A short press of the button only flashes the light.
 - [ ] **Noise at 10 SPS:** `speed 10`, wait 5 s, `noise 100` (10 s). Note the sd and p-p in grams. Goal: sd ≤ 0.02 g.
 - [ ] **Noise at 80 SPS:** `speed 80`, `noise 800` (10 s). Note the sd and p-p. Goal: sd ≤ 0.1 g raw. The EMA-filtered output in the app should hold steady to 0.1 g with the stable flag on.
 - [ ] **Drift over 10 minutes:** `tare`, then `log` for 10 minutes with the platform empty. Paste the output into a spreadsheet. Goal: < 0.2 g wander. Repeat with ~300 g on the platform to see creep.

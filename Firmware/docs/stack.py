@@ -173,7 +173,7 @@ lead(5, y_front, "#DDD", "A− white", True, 6)
 lead(6, y_front, GRN, "A+ green", True, 40)
 t(pin_x(3), y_front + 196, "to the load cell (twist the four wires)", 13, MUTED)
 lead(9, y_back, BLK, "", False, 0)
-lead(10, y_back, "#666", "tare button", False, -30)
+lead(10, y_back, "#666", "button", False, -30)
 lead(12, y_back, BLK, "LiPo − (B−)", False, 40)
 lead(12, y_front, RED, "LiPo + (B+)", True, 40)
 

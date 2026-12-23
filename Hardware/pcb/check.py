@@ -27,7 +27,7 @@ def row(n, want, got):
 print("result | check | expected | measured")
 for c, a in (("DOUT", "DOUT"), ("SCLK", "SCLK"), ("PDWN", "PDMN"), ("SPEED", "SPEED")):
     row(f"{c}: firmware {pin['PIN_ADC_' + c]} reaches ADC {a}", pads["U2", str(ADC[a])], pads["U1", str(GPIO[pin["PIN_ADC_" + c]])])
-row("Tare button through R1 to the firmware's pin", [pads["J3", "1"], pads["U1", str(GPIO[pin["PIN_TARE_BTN"]])]], [pads["R1", "1"], pads["R1", "2"]])
+row("Button through R1 to the firmware's pin", [pads["J3", "1"], pads["U1", str(GPIO[pin["PIN_BUTTON"]])]], [pads["R1", "1"], pads["R1", "2"]])
 row("Firmware gain with GAIN0 and GAIN1 high", "x128", re.search(r"ADC_GAIN = ADS1232::Gain::(\w+)", side)[1])
 for a, n in (("GAIN0", "+3V3"), ("GAIN1", "+3V3"), ("REFP", "+3V3"), ("+5V", "+3V3"), ("3.3V", "+3V3"), ("A0", "GND"), ("TEMP", "GND"), ("CLKIN", "GND"), ("GND", "GND"), ("GND2", "GND")): row(f"ADC {a}", n, pads["U2", str(ADC[a])])
 for c in ("GAIN0", "GAIN1", "A0"):   # tied on the board, so the firmware's pin must not reach anything

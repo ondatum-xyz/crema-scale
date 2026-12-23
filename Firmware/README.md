@@ -53,7 +53,7 @@ Full procedure and bench tests: [BREADBOARD.md](BREADBOARD.md).
 ## Serial commands (both boards)
 | Command | Does |
 |---|---|
-| `tare` | Zero the scale. The app's tare (`0x01`) and the button do the same |
+| `tare` | Zero the scale. The app's tare (`0x01`) does the same |
 | `cal <grams>` | Calibrate with a known weight on the tared scale |
 | `factor <n>` | Set counts-per-gram directly |
 | `info` | Weight, stable flag, raw counts, offset, factor, SPS, BLE clients |
@@ -72,15 +72,16 @@ Full procedure and bench tests: [BREADBOARD.md](BREADBOARD.md).
 - **Zero tracking:** while the scale is stable within 0.5 g of zero, the zero follows the reading at up to 0.02 g/s, so warm-up drift and creep don't show. A tare resets it; `info` shows how far it has moved (`zerotrack=`).
 - Measured on the prototype, empty, for 2 minutes after a reflash: raw noise 0.07 g sd, plus a 0.13-0.18 g warm-up drift. Output before: 0.07 g sd, the app's display changed 56 times. After: 0.017 g sd, no display changes.
 - *Stable* means the last ~0.4 s of output spans ≤ 0.1 g.
-- Tare is non-blocking (16 readings: 0.2 s at 80 SPS) and can be triggered from the app, the button or serial. While taring, the scale reports 0 g, not stable.
+- Tare is non-blocking (16 readings: 0.2 s at 80 SPS) and can be triggered from the app or serial (on the legacy ESP32-C3 board, also its button). While taring, the scale reports 0 g, not stable.
 - Advertises as `Crema` with the 128-bit service UUID, because a longer name wouldn't fit in the 31-byte advertising packet. Advertising restarts after a disconnect.
 
 ## Bluetooth security (nRF)
 Only a phone paired with the scale can read the weight or tare it: both need an encrypted link with a bonded phone (LE Secure Connections, "Just Works", since the scale has no screen for a passkey).
 
-| Tare button | Does | LED |
+| Button | Does | LED |
 |---|---|---|
-| Short press | Tare (on release) | lit while taring |
+| Press while the scale is off | Switch it on | lit while it starts |
+| Short press while it is on | Nothing but restart the idle clock. Tare from the app | short flash |
 | Hold 3 s | Open the pairing window for 60 s (one phone) | solid at 3 s, then a slow blink while open |
 | Hold 10 s | Forget every paired phone | fast flicker at 10 s |
 
@@ -100,7 +101,7 @@ On battery the scale switches itself off. On USB power it never does.
 | 30 minutes without use, with a phone connected | one blink | `idlePhoneMs` |
 | The cell stays below 3.3 V for 10 s | five blinks | `lowMv`, `lowMs` |
 
-The load cell and ADC lose power and the chip stops, so the drain falls to the module's own standby current. **Press the tare button to switch it back on:** it restarts and tares, so take the cup off first. Plugging in USB also restarts it. The timing has unit tests; the current it draws when off hasn't been measured.
+The load cell and ADC lose power and the chip stops, so the drain falls to the module's own standby current. **Press the button to switch it back on.** It zeroes itself once as it starts, so take the cup off first; after that, tare from the app. Plugging in USB also restarts it. The timing has unit tests; the current it draws when off hasn't been measured.
 
 ## Legacy ESP32-C3 + HX711
 `pio run -e esp32-c3 -t upload`. Wiring: HX711 DT→GPIO4, SCK→GPIO5, VCC→3V3, tare button on GPIO9 (BOOT), LED on GPIO8. Bridge the HX711's RATE pin to VCC for 80 SPS. Load cell red E+, black E−, white A−, green A+.

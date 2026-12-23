@@ -103,11 +103,11 @@ wire([(vx, low["AVDD"]), (ax0 - 7, low["AVDD"])], RED)
 dot(vx, low["AVDD"], RED)
 text((px1 + vx) / 2 + 20, by + 24, "VCC 3.3 V to DVDD and AVDD (switched by P0.13; the firmware turns it on)", 13, RED, "middle", 600)
 
-# Tare button on D9
+# Button on D9
 bx, byb = 560, TOP - 80
 wire([(px1 + 7, TOP), (px1 + 50, TOP), (px1 + 50, byb), (bx - 34, byb)], "#555")
 A(f'<rect x="{bx - 34}" y="{byb - 24}" width="68" height="48" rx="7" fill="#333"/><circle cx="{bx}" cy="{byb}" r="13" fill="#B33"/>')
-text(bx + 110, byb + 5, "Tare button (D9 to GND)", 14, INK, "start", 600)
+text(bx + 110, byb + 5, "Button (D9 to GND)", 14, INK, "start", 600)
 wire([(bx + 34, byb), (bx + 70, byb)], BLK, 3)
 ground(bx + 70, byb)
 
@@ -167,7 +167,7 @@ rows_t = [("Pro Micro", "→", "CJMCU-1232 / part", "Wire"),
           ("D6 (P1.00)", "→", "GAIN0", "teal"), ("D5 (P0.24)", "→", "SPEED", "orange"),
           ("D4 (P0.22)", "→", "PDWN", "red-brown"), ("D3 (P0.20)", "→", "SCLK", "yellow"),
           ("D2 (P0.17)", "→", "DOUT", "green"), ("GND", "→", "GND, TEMP, CLKIN", "black"),
-          ("VCC 3.3 V", "→", "DVDD and AVDD", "red"), ("D9 (P1.06)", "→", "tare button, other leg to GND", "grey"),
+          ("VCC 3.3 V", "→", "DVDD and AVDD", "red"), ("D9 (P1.06)", "→", "button, other leg to GND", "grey"),
           ("Load cell red / black", "→", "AVDD-REFP / AGND-REFN", ""), ("Load cell green / white", "→", "AIN1P / AIN1N", "")]
 tx, ty = 60, 1110
 text(tx, ty - 22, "Connection checklist", 18, INK, weight=600)

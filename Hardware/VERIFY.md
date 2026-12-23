@@ -53,7 +53,7 @@ Parts from a printing service vary more than the fits allow for. Test the coupon
 ## Not covered at all
 
 - Battery operation, charging and heat in the closed case
-- What the scale draws from the battery when it has switched itself off, and that the tare button wakes it. The timing has only been tested in software
+- What the scale draws from the battery when it has switched itself off, and that the button wakes it. The timing has only been tested in software
 - Splash resistance: nothing has been wetted. No IP rating is claimed
 - Bluetooth range in the case. The board's antenna may sit under the ADC board, depending on the clone
 - Drop, dishwasher, and food-contact safety. PETG prints have gaps that hold dirt; use a cup

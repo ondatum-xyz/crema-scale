@@ -124,7 +124,7 @@
 <text x="555.0" y="928" font-size="13" fill="#D62828" text-anchor="middle" font-weight="600">VCC 3.3 V to DVDD and AVDD (switched by P0.13; the firmware turns it on)</text>
 <path d="M407,300 L450,300 L450,220 L526,220" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="526" y="196" width="68" height="48" rx="7" fill="#333"/><circle cx="560" cy="220" r="13" fill="#B33"/>
-<text x="670" y="225" font-size="14" fill="#1F1713" text-anchor="start" font-weight="600">Tare button (D9 to GND)</text>
+<text x="670" y="225" font-size="14" fill="#1F1713" text-anchor="start" font-weight="600">Button (D9 to GND)</text>
 <path d="M594,220 L630,220" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M630,220 L630,234" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <line x1="616" y1="234" x2="644" y2="234" stroke="#111111" stroke-width="3"/>
@@ -226,7 +226,7 @@
 <rect x="50" y="1364" width="1380" height="26" fill="#EFE8DC"/>
 <text x="60" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">D9 (P1.06)</text>
 <text x="310" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">→</text>
-<text x="350" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">tare button, other leg to GND</text>
+<text x="350" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">button, other leg to GND</text>
 <text x="680" y="1382" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">grey</text>
 <rect x="1390" y="1368" width="16" height="16" rx="3" fill="#fff" stroke="#6B5D53"/>
 <text x="60" y="1408" font-size="14" fill="#1F1713" text-anchor="start" font-weight="400">Load cell red / black</text>

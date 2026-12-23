@@ -18,7 +18,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 7. [Solder the electronics](#7-solder-the-electronics): [carrier board](#7a-carrier-board) or [hand-wired stack](#7b-hand-wired-stack)
 8. [Flash and test on the bench](#8-flash-and-test-on-the-bench)
 9. [Mount the load cell](#9-mount-the-load-cell)
-10. [Fit the tare button](#10-fit-the-tare-button)
+10. [Fit the button](#10-fit-the-button)
 11. [Fit the battery (optional)](#11-fit-the-battery-optional)
 12. [Fit the electronics](#12-fit-the-electronics)
 13. [Fit the carrier and platter](#13-fit-the-carrier-and-platter)
@@ -195,7 +195,7 @@ The [wiring page](../Firmware/BREADBOARD.md#stacked-build-the-default) has the f
 | Green | AINP1 |
 | White | AINN1 |
 
-9. Solder a 180 mm wire to **D0 (P0.08)** and another to **GND**, for the tare button. Leave the far ends free. They go the long way round, through the clips.
+9. Solder a 180 mm wire to **D0 (P0.08)** and another to **GND**, for the button. Leave the far ends free. They go the long way round, through the clips.
 
 **Check, unpowered:**
 
@@ -233,7 +233,7 @@ Do this before anything goes in the case, while everything is easy to reach.
 - [ ] It starts without "ADS1232 not responding"
 - [ ] `info`, then press on the free end of the cell and type `info` again: `raw` has changed
 - [ ] Pushing **down** makes the weight go **up**. If not, swap green and white
-- [ ] Touch the two button wires together for a moment (on the carrier board, the two pins of J3): it tares
+- [ ] Touch the two button wires together for a moment (on the carrier board, the two pins of J3): the light flashes
 - [ ] With the wrong build the scale doesn't read. Go back to step 2 and try the other one
 
 Unplug it.
@@ -256,7 +256,7 @@ Unplug it.
 - [ ] The screw heads are inside the pocket, not proud of the underside
 - [ ] Pulling on the lead moves the tie, not the cell
 
-## 10. Fit the tare button
+## 10. Fit the button
 
 The cap goes in from the inside, then the switch comes up behind it on its own bracket.
 
@@ -345,7 +345,7 @@ Four clips in the floor lead the button and battery wires around the free end of
 
 - [ ] **No wire touches the free end of the cell**, or can rise up to the carrier or platter. This is the most common cause of a drifting scale
 - [ ] The USB cable goes fully home, and the board doesn't move when you push it in
-- [ ] The scale still answers `info`, and the button still tares
+- [ ] The scale still answers `info`, and the light still flashes when you press the button
 
 ![Inside, with the carrier board](images/inside-carrier-board.png)
 
@@ -396,7 +396,7 @@ This keeps drips out. **It doesn't make the scale waterproof.**
 2. In the serial monitor, with an empty platter: `tare`.
 3. Put your known weight in the middle and type `cal 200`, using its real weight in grams. The scale saves the result.
 4. Check with a second, different weight.
-5. **Pair:** hold the tare button for 3 seconds until the light starts to blink slowly, then connect from the app within a minute. Holding it for 10 seconds forgets every paired phone.
+5. **Pair:** hold the button for 3 seconds until the light starts to blink slowly, then connect from the app within a minute. Holding it for 10 seconds forgets every paired phone.
 
 Calibrate again if you change from one wiring version to the other: they measure at different gains.
 
@@ -415,5 +415,5 @@ Now go through [VERIFY.md](VERIFY.md). Its corner test is the quickest way to fi
 | Different reading at each corner | The platter or carrier rubs, or a stop touches |
 | Slow drift | A wire touches the cell, carrier or platter; or it hasn't warmed up |
 | Button always pressed, or never clicks | Slide the bracket back or forward (step 10) |
-| Scale is off when you come back to it | On battery it switches off after 5 minutes without use, or when the battery is empty (five blinks). Press the tare button |
+| Scale is off when you come back to it | On battery it switches off after 5 minutes without use, or when the battery is empty (five blinks). Take the cup off and press the button |
 | App can't pair | The one-minute window has closed: hold the button for 3 seconds again. If it still fails, forget *Crema* in the phone's Bluetooth settings |

@@ -38,7 +38,7 @@
 <path d="M725.92,430.36 L725.92,352.36 L725.92,280.36" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
 <text x="725.9" y="272.4" font-size="12" fill="#1F1713" text-anchor="middle" font-weight="600" stroke="#F7F3EC" stroke-width="4" paint-order="stroke"></text>
 <path d="M781.8,430.36 L781.8,352.36 L751.8,280.36" fill="none" stroke="#666" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
-<text x="751.8" y="272.4" font-size="12" fill="#1F1713" text-anchor="middle" font-weight="600" stroke="#F7F3EC" stroke-width="4" paint-order="stroke">tare button</text>
+<text x="751.8" y="272.4" font-size="12" fill="#1F1713" text-anchor="middle" font-weight="600" stroke="#F7F3EC" stroke-width="4" paint-order="stroke">button</text>
 <path d="M893.5600000000001,430.36 L893.5600000000001,352.36 L933.5600000000001,280.36" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
 <text x="933.6" y="272.4" font-size="12" fill="#1F1713" text-anchor="middle" font-weight="600" stroke="#F7F3EC" stroke-width="4" paint-order="stroke">LiPo − (B−)</text>
 <path d="M893.5600000000001,765.6400000000001 L893.5600000000001,843.6400000000001 L933.5600000000001,915.6400000000001" fill="none" stroke="#D62828" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" />

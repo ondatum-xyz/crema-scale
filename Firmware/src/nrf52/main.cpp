@@ -125,7 +125,7 @@ static int clientCount() { return Bluefruit.connected(); }
 
 // ---------- Pairing ----------
 // The weight and the tare command need an encrypted link with a bonded phone. A phone can only bond while the
-// pairing window is open (hold the tare button 3 s, or `pair` on USB); a bond made outside it is deleted and the
+// pairing window is open (hold the button 3 s, or `pair` on USB); a bond made outside it is deleted and the
 // phone dropped. A central that never encrypts is dropped after UNSECURED_DROP_MS, so a stranger can't hold the
 // scale's only connection.
 
@@ -210,7 +210,7 @@ static void onConnect(uint16_t h) {
 // A phone that's already paired doesn't ask: it just encrypts with its stored keys.
 static void onBleEvent(ble_evt_t* evt) {
     if (evt->header.evt_id != BLE_GAP_EVT_SEC_PARAMS_REQUEST || pairWindowOpen()) return;
-    Serial.println("BLE: pairing refused (window closed): hold the tare button 3 s to pair");
+    Serial.println("BLE: pairing refused (window closed): hold the button 3 s to pair");
     sd_ble_gap_disconnect(evt->evt.gap_evt.conn_handle, BLE_HCI_REMOTE_USER_TERMINATED_CONNECTION);
 }
 
@@ -219,7 +219,7 @@ static void onPairComplete(uint16_t h, uint8_t status) {
     BLEConnection* c = Bluefruit.Connection(h);
     if (!c || status != BLE_GAP_SEC_STATUS_SUCCESS) return;
     if (!pairWindowOpen()) {
-        Serial.println("BLE: pairing refused (window closed): hold the tare button 3 s to pair");
+        Serial.println("BLE: pairing refused (window closed): hold the button 3 s to pair");
         c->removeBondKey();
         c->disconnect();
         return;
@@ -300,13 +300,14 @@ static void publish(float grams, bool stable) {
 
 // ---------- Button ----------
 
-// Short press: tare (on release). Hold 3 s: open the pairing window. Hold 10 s: forget every paired phone.
+// Wakes the scale when it is off (see Switching off). While it is on, a short press only counts as use, so the idle
+// clock starts again: taring is the phone's job. Hold 3 s: open the pairing window. Hold 10 s: forget every paired phone.
 static uint32_t pressedAt = 0;   // 0 = not pressed
 
 static void handleButton() {
     static bool last = true;
     static uint32_t changedAt = 0;
-    bool now = nrfpin::read(PIN_TARE_BTN);
+    bool now = nrfpin::read(PIN_BUTTON);
     if (now == last || millis() - changedAt <= 30) return;
     changedAt = millis();
     last = now;
@@ -315,24 +316,24 @@ static void handleButton() {
     pressedAt = 0;
     if (held >= BTN_UNPAIR_HOLD_MS)    forgetAllPhones();
     else if (held >= BTN_PAIR_HOLD_MS) openPairWindow();
-    else                               core.requestTare();
 }
 
-// LED: lit while taring; solid once a hold reaches 3 s; fast flicker past 10 s; slow blink while pairing is open.
+// LED: a short flash on a press, to show the scale is on; lit while taring; solid once a hold reaches
+// 3 s; fast flicker past 10 s; slow blink while pairing is open.
 static void updateLed() {
     uint32_t t = millis();
     bool on;
     if (pressedAt && t - pressedAt >= BTN_UNPAIR_HOLD_MS)      on = (t / 80) % 2;
     else if (pressedAt && t - pressedAt >= BTN_PAIR_HOLD_MS)   on = true;
     else if (pairWindowOpen())                                 on = (t / 400) % 2;
-    else                                                       on = core.busy();
+    else                                                       on = core.busy() || (pressedAt && t - pressedAt < BTN_FLASH_MS);
     nrfpin::write(PIN_LED, on);
 }
 
 // ---------- Switching off ----------
 // On battery the scale switches off after 5 minutes without use (30 with a phone connected), or when the cell is
-// empty. System OFF: the chip draws microamps and the load cell and ADC have no power. The tare button, or
-// plugging in USB, restarts it, so it tares again on the way up.
+// empty. System OFF: the chip draws microamps and the load cell and ADC have no power. The button, or
+// plugging in USB, restarts it. It zeroes itself once on the way up, because the reading means nothing before that.
 
 static void switchOff(crema::PowerOff why) {
     Serial.println(why == crema::PowerOff::LowBattery ? "Battery empty: switching off" : "Idle: switching off");
@@ -351,7 +352,7 @@ static void switchOff(crema::PowerOff why) {
     static const int8_t kLow[] = {PIN_ADC_SPEED, PIN_ADC_GAIN0, PIN_ADC_GAIN1, PIN_ADC_A0, PIN_ADC_TEMP, PIN_ADC_CLKIN, PIN_LED};
     for (int8_t p : kLow) nrfpin::write(p, false);
     nrfpin::write(PIN_VCC_CTRL, VCC_CTRL_ACTIVE_LOW);
-    nrfpin::wakeOnLow(PIN_TARE_BTN);
+    nrfpin::wakeOnLow(PIN_BUTTON);
     delay(5);
     sd_power_system_off();
     NVIC_SystemReset();   // only reached if the call was refused
@@ -370,7 +371,7 @@ void setup() {
 
     nrfpin::output(PIN_LED);
     nrfpin::write(PIN_LED, true);
-    nrfpin::input(PIN_TARE_BTN, true);
+    nrfpin::input(PIN_BUTTON, true);
     // TEMP and CLKIN low before the ADS1232 is powered, so it starts on its internal oscillator.
     nrfpin::output(PIN_ADC_TEMP);
     nrfpin::write(PIN_ADC_TEMP, false);

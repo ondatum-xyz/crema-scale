@@ -1,6 +1,6 @@
 # Carrier board
 
-A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the CJMCU-1232 solder onto it side by side, and the load cell, tare button and battery plug in. Everything is through-hole except one small transistor, Q1, and you can leave that off if you don't use a battery.
+A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the CJMCU-1232 solder onto it side by side, and the load cell, button and battery plug in. Everything is through-hole except one small transistor, Q1, and you can leave that off if you don't use a battery.
 
 ![Carrier board](../images/carrier-board.png)
 
@@ -15,9 +15,9 @@ Upload [`fab/crema-carrier-C-gerbers.zip`](fab/crema-carrier-C-gerbers.zip) to a
 | U1 | Pro Micro nRF52840 (SuperMini, nice!nano v2 compatible) | 2 × 13 pins, rows 15.24 mm apart |
 | U2 | CJMCU-1232 | 2 × 9 pins, rows 15.24 mm apart |
 | J1 | JST PH, 4-pin, side entry (S4B-PH-K) | load cell |
-| J2, J3 | JST PH, 2-pin, side entry (S2B-PH-K) | battery (optional), tare button |
+| J2, J3 | JST PH, 2-pin, side entry (S2B-PH-K) | battery (optional), button |
 | Q1 | AO3401A, SOT-23 | blocks a reversed battery. Only needed with a battery |
-| R1 | 1 kΩ, ¼ W axial | protects the tare pin if a battery is plugged into J3 by mistake |
+| R1 | 1 kΩ, ¼ W axial | protects the button pin if a battery is plugged into J3 by mistake |
 | C1 | 10 µF ceramic, 5 mm radial | |
 | C2 | 100 nF ceramic, 5 mm radial | |
 | – | Pin header, 2.54 mm: 2 × 13 and 2 × 9 | plain headers. Sockets make it too tall for the case |
@@ -59,7 +59,7 @@ pio run -e nrf52840_carrier -t upload
 |---|---|---|
 | ADC data, clock | D2, D3 | P0.17, P0.20 |
 | ADC power down, speed | D4, D5 | P0.22, P0.24 |
-| Tare button, through R1 | D9 | P1.06 |
+| Button, through R1 | D9 | P1.06 |
 
 Gain is fixed at 128 on the board.
 
