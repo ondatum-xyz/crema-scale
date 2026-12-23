@@ -86,7 +86,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **63 of 63 pass** for the stacked build, and **71 of 71** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **76 of 76 pass** for the stacked build, and **84 of 84** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
@@ -101,6 +101,10 @@ Rerun `check.py` after every change.
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
 | Base to the gauge potting | ≥ 0.6 | 0.64 |
 | Wall that closes the inner screw recess | 1.7 | 1.7 |
+| Floor-to-wall corner, across | 2.6 | 2.6 |
+| Floor ribs, tall rib beside the battery | 2.5, 8 | 2.5, 8 |
+| Rib under the load cell to the cell, which can move 1.0 | 1.3 | 1.3 |
+| Four wire clips: channel, mouth | 3.2, 1.6 | 3.2, 1.6 |
 | Depth of the engraved names | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
@@ -108,6 +112,22 @@ Rerun `check.py` after every change.
 | Rebuild with 10 parameter sets (nylon and resin fits, 110 mm platter, bigger board, 7 and 4.3 mm switches, 3 mm heads, wider hole tolerance, 60 mm cell, 13 mm cell) | no overlaps | no overlaps |
 
 `export.py` also checks that both wiring versions give an identical base.
+
+### Stiffness of the base
+
+![Ribs, gussets and wire clips in the base](images/ribs.png)
+
+A simple stress model compared the base with and without its ribs, corner radius, flares and gussets. They add 5% to its volume.
+
+| Load | Moves less by |
+|---|---|
+| 2 kg on the platter: tilt of the load cell's mount | 39% |
+| 2 kg on the platter: sag of the floor | 34% |
+| One foot off the table: twist | 24% |
+| Squeezing the walls | 19 to 32% |
+| 6 kg on the overload stop | 34% |
+
+This is a comparison on a coarse 1 × 1 × 0.5 mm grid with solid plastic, not a strength rating. Nothing has been load tested.
 
 The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 7.6 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
 

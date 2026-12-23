@@ -47,6 +47,17 @@ PARAMS = [
  ("cbore_x", "cbore_d/2 + cell_tol", "counterbore half length along the cell"),
  ("cbore_h", "shcs_head_h + cbore_clear", "counterbore depth"),
  ("end_ext", "max(0, cbore_x + cbore_wall - hole_a)", "pedestal and carrier run-out past the cell ends"),
+ # stiffening inside the base
+ ("floor_r", "2", "radius where the floor meets the walls. The taper outside leaves only 1.8 mm there without it"),
+ ("flare", "1.5", "45 degree flare at the foot of posts and bosses"),
+ ("rib_w", "1.6", "floor ribs and wall gussets, width"),
+ ("rib_t", "2.5", "floor ribs, height. Clears the board's solder tails and the overload travel of the cell"),
+ ("clip_w", "3.2", "wire clips: channel width, for two pairs of thin wires"),
+ ("clip_m", "1.6", "wire clips: mouth. Wires go in one at a time, so nothing has to bend"),
+ ("clip_t", "1.4", "wire clips: finger thickness"),
+ ("clip_h", "4", "wire clips: channel height below the lips"),
+ ("spine_h", "8", "height of the long rib between the load cell and the battery"),
+ ("gus_d", "4", "wall gussets, depth at the floor"),
  ("ped_h", "max(3, cbore_h + head_seat - floor_t)", "pedestal height above the floor"),
  ("clamp_fix", "15", "pedestal length on the cell"),
  ("clamp_L", "hole_b + cbore_x + cbore_wall", "carrier clamp length on the cell"),
@@ -198,13 +209,61 @@ def write(path): pathlib.Path(path).write_text(json.dumps({"commands": S}, inden
 
 # ------------------------------------------------------------------------------------------ model
 
+def flare(name, dia, x, y, on):
+    """45 degree cone round the foot of a post or boss."""
+    cmd("solid.cone", base=[e(x), e(y), "floor_t"], axis="Z", radius=f"({e(dia)})/2 + flare", top_radius=f"({e(dia)})/2", height="flare", operation="join", targets=[on], name=name)
+
+def gusset(name, plane, off, wall, sign, on):
+    """Triangle from the floor up a wall. plane XZ: on an X wall, centred on y = off. plane YZ: on a Y wall, centred on x = off."""
+    z0, z1 = "floor_t - 0.5", "wall_z - 3"
+    pts = [(f"{sign}*(({wall}) + 0.3)", z0), (f"{sign}*(({wall}) - gus_d)", z0), (f"{sign}*(({wall}) - gus_d)", "floor_t + rib_t"), (f"{sign}*(({wall}) - 0.8)", z1), (f"{sign}*(({wall}) + 0.3)", z1)]
+    cmd("sketch.create", plane=plane, offset=f"{off} - rib_w/2", name=name + "Sk")
+    # XZ: sketch y = -z. YZ: sketch x = y, y = z
+    cmd("sketch.line", points=[[a, f"-({z})"] if plane == "XZ" else [a, z] for a, z in pts], closed=True)
+    cmd("sketch.finish")
+    cmd("solid.extrude", distance="rib_w", operation="join", targets=[on], name=name)
+
+def stiffeners(b, hi):
+    """Floor ribs, and gussets on the walls. They stay out of the battery bay, the button's path and the board's pin rows."""
+    rib = ("floor_t - 0.5", "floor_t + rib_t"); end = f"{hi} + 0.3"; s = "bat_y + bat_W/2 + 0.5"
+    # two long ribs beside the load cell, wall to wall. The south one carries on the battery bay's rib, at its height
+    box("RibS", (f"-({end})", end), (s, s + " + 1.5"), ("floor_t - 0.5", "floor_t + 3"), "join", on=b)
+    box("Spine", (f"-({end})", "bat_x + bat_L/2 + 2"), (s, s + " + 1.5"), ("floor_t - 0.5", "floor_t + spine_h"), "join", on=b)
+    box("RibN", (f"-({end})", end), ("10 - rib_w", 10), rib, "join", on=b)
+    # cross ribs: through the overload stop to the button's pad, through a tray boss between the two rows of pins, and beyond the board
+    box("RibStop", ("bstop_x - rib_w/2", "bstop_x + rib_w/2"), ("sb_ys + 4", 10), rib, "join", on=b)
+    box("RibBoss", ("tb_bx - rib_w/2", "tb_bx + rib_w/2"), ("10 - rib_w", end), rib, "join", on=b)
+    box("RibEast", ("post_xy - post_d/2 + 0.8 - rib_w/2", "post_xy - post_d/2 + 0.8 + rib_w/2"), (f"-({end})", end), rib, "join", on=b)
+    gusset("GusEastS", "XZ", s + " + 0.75", hi, 1, b); gusset("GusEastN", "XZ", "10 - rib_w/2", hi, 1, b); gusset("GusWest", "XZ", s + " + 0.75", hi, -1, b)
+    gusset("GusSouth", "YZ", "13", hi, -1, b)
+    # the board sits 2 mm from the +Y wall: a shallow upright instead of a gusset
+    box("UprightN", ("tb_bx - 1.5", "tb_bx + 1.5"), (f"{hi} - 1.3", end), ("floor_t - 0.5", "wall_z - 3"), "join", on=b)
+
+def clip(name, x, y, along, on):
+    """Two fingers with 45 degree lips. The wires run along X or Y."""
+    l = "(clip_w - clip_m)/2"; z = "floor_t + clip_h"
+    prof = [("clip_w/2 + clip_t", "floor_t - 0.5"), ("clip_w/2", "floor_t - 0.5"), ("clip_w/2", z), (f"clip_w/2 - {l}", f"{z} + {l}"), (f"clip_w/2 - {l}", f"{z} + {l} + 0.4"),
+            ("clip_w/2 + 0.4", f"{z} + 2*{l} + 0.8"), ("clip_w/2 + clip_t", f"{z} + 2*{l} + 0.8")]
+    for n, sg in (("A", 1), ("B", -1)):
+        c = x if along == "Y" else y
+        pts = [(f"({e(c)}) + {sg}*({a})", h) for a, h in prof]
+        cmd("sketch.create", plane="XZ" if along == "Y" else "YZ", offset=f"({e(y if along == 'Y' else x)}) - 2", name=f"{name}{n}Sk")
+        cmd("sketch.line", points=[[a, f"-({h})"] if along == "Y" else [a, h] for a, h in pts], closed=True)
+        cmd("sketch.finish")
+        cmd("solid.extrude", distance=4, operation="join", targets=[on], name=name + n)
+
+# button and battery leads: past the battery bay, then round the free end of the load cell to the electronics
+CLIPS = [("ClipBattery", 14, -17, "Y"), ("ClipSouth", 28, -16.5, "X"), ("ClipEast", "B/2 - wall - 4.8", 0, "Y"), ("ClipNorth", "B/2 - wall - 4.8", 17, "Y")]
+
 def base():
     b = "Base"; hi = "B/2 - wall"
     box("BaseBlock", ("-B/2", "B/2"), ("-B/2", "B/2"), (0, "wall_z"), body=b)
     # the outer corners are rounded at the end, after the post webs that fill them
     box("BasePocketTool", (f"-({hi})", hi), (f"-({hi})", hi), ("floor_t", "wall_z + 5"), body="PocketTool")
     fillet("BasePocketCorners", corners(43.5, 10), "R_plat - skirt_t - gap_r - wall", "PocketTool")
+    fillet("BasePocketFloor", [[0, -43.5, 2.5]], "floor_r", "PocketTool")
     cmd("solid.combine", target=b, tools=["PocketTool"], operation="cut", name="BasePocket")
+    stiffeners(b, hi)
     # fixed end of the cell
     box("Pedestal", ("-(beam_L/2 + end_ext)", "-(beam_L/2) + clamp_fix"), (-10, 10), ("floor_t - 0.5", "beam_z0"), "join", on=b)
     # a 45 degree slope closes the end of the inner screw's recess. It runs midway between the recess and the
@@ -224,17 +283,20 @@ def base():
         Y = (f"post_xy", f"{hi} + 0.3") if sy > 0 else (f"-({hi} + 0.3)", "-post_xy")
         Xw = ("post_xy - post_d/2", f"{hi} + 0.3") if sx > 0 else (f"-({hi} + 0.3)", "-(post_xy - post_d/2)")
         Yw = ("post_xy - post_d/2", f"{hi} + 0.3") if sy > 0 else (f"-({hi} + 0.3)", "-(post_xy - post_d/2)")
+        flare(f"Post{i}Flare", "post_d", f"{sx}*post_xy", f"{sy}*post_xy", b)
         cyl(f"Post{i}", "post_d", f"{sx}*post_xy", f"{sy}*post_xy", ("floor_t - 0.5", "post_z"), "join", on=b)
         box(f"PostWeb{i}A", Xw, Y, ("floor_t - 0.5", "wall_z"), "join", on=b)
         box(f"PostWeb{i}B", X, Yw, ("floor_t - 0.5", "wall_z"), "join", on=b)
         cyl(f"PostInsert{i}", "insert_d", f"{sx}*post_xy", f"{sy}*post_xy", ("post_z - insert_h", "post_z + 1"), "cut", on=b)
         keyhole(f"PostKey{i}", f"{sx}*post_xy", f"{sy}*post_xy", (-1, "post_z - insert_h + 0.5"), b)
+    flare("BeamStopFlare", 9, "bstop_x", 0, b)
     cyl("BeamStop", 9, "bstop_x", 0, ("floor_t - 0.5", "bstop_z"), "join", on=b)
     cyl("BeamStopInsert", "insert_d", "bstop_x", 0, ("bstop_z - insert_h", "bstop_z + 1"), "cut", on=b)
     keyhole("BeamStopKey", "bstop_x", 0, (-1, "bstop_z - insert_h + 0.2"), b)
     # tray window in the -X wall (open at the top: no bridge) and tray bosses
     box("TrayWindow", ("-B/2 - 1", "-B/2 + wall + 0.5"), ("brd_y - win_w/2", "brd_y + win_w/2"), ("tray_z", "wall_z + 1"), "cut", on=b)
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
+        flare(f"TrayBoss{n}Flare", "boss_d", x, y, b)
         cyl(f"TrayBoss{n}", "boss_d", x, y, ("floor_t - 0.5", "tray_z"), "join", on=b)
         cyl(f"TrayInsert{n}", "insert_d", x, y, ("tray_z - insert_h", "tray_z + 1"), "cut", on=b)
     # LiPo pocket: ribs on three sides, open toward the button for the lead
@@ -254,6 +316,7 @@ def base():
     for s, x0, x1 in (("L", "btn_x - sb_hw - sb_clr - 1.6", "btn_x - sb_hw - sb_clr"), ("R", "btn_x + sb_hw + sb_clr", "btn_x + sb_hw + sb_clr + 1.6")):
         box(f"SwGuide{s}", (x0, x1), ("sb_yb - 1.5", "sb_ys + 4.5"), ("sb_z - 0.5", "sb_z + 2"), "join", on=b)
     cyl("SwInsert", "insert_d", "btn_x", "sb_ys", ("sb_z - insert_h", "sb_z + 1"), "cut", on=b)
+    for n, x, y, along in CLIPS: clip(n, x, y, along, b)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
     fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)

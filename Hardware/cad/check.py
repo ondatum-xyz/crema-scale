@@ -54,7 +54,7 @@ B = {b["name"]: b for b in res[0]["bodies"]}
 def ext(n, i): return B[n]["bbox"]["max"][i] - B[n]["bbox"]["min"][i]
 row("Overlapping bodies", 0, res[1]["count"], res[1]["count"] == 0 and not res[1]["unchecked"])
 near("Platter width", 100, ext("Platter", 0)); near("Platter depth", 100, ext("Platter", 1))
-near("Base width", 92, ext("Base", 0)); near("Platter top above base underside", 27.5, B["Platter"]["bbox"]["max"][2])
+near("Base width", 92, ext("Base", 0)); near("Nothing sticks out below the base", 0, B["Base"]["bbox"]["min"][2]); near("Platter top above base underside", 27.5, B["Platter"]["bbox"]["max"][2])
 near("Skirt to base wall (radial)", 2.0, (ext("Platter", 0) - ext("Base", 0)) / 2 - 2)
 near("Platter to corner stop (printed)", 1.0, dist(res[2]))
 def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
@@ -68,6 +68,14 @@ gap("Plastic under a load-end head", 2.0, [24.5, 3.0, 24], DN, "Carrier", [24.5,
 gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
 gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
 gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
+gap("Tall rib beside the battery", 8, [0, -9.2, 18], DN, "Base", [30, 5, 10], DN, "Base", 2)
+gap("Floor rib height", 2.5, [15, 9.2, 5.9], DN, "Base", [30, 5, 10], DN, "Base", 2)
+gap("Rib under the load cell to the cell (1.0 of overload travel)", 1.3, [20.75, 5.8, 6], DN, "Base", [20.75, 5.8, 5.6], UP, "REF_LoadCell", 2)
+D = 0.70710678
+gap("Plastic across the floor-to-wall corner (x part)", 1.836, [50, 5, -4], [-D, 0, D], "Base", [38, 5, 8], [D, 0, -D], "Base", 0)
+for n, o, ax in (("battery", [14, -17], 0), ("south", [28, -16.5], 1), ("east", [38.7, 0], 0), ("north", [38.7, 17], 0)):
+    P, M = [0, 0, 0], [0, 0, 0]; P[ax], M[ax] = 1, -1
+    gap(f"Wire clip, {n}: channel", 3.2, o + [4.5], P, "Base", o + [4.5], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.6, o + [7.5], P, "Base", o + [7.5], M, "Base", ax)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
 gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
 gap("Platter over a magnet", 2.4, [25, 25, 30], DN, "Platter", [25, 25, 20], UP, "Platter", 2)

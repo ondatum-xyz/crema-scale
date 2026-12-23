@@ -109,6 +109,8 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the r
 
 ![Where the eight inserts go](images/steps/inserts.jpg)
 
+![An insert above its hole, small end down](images/steps/insert.jpg)
+
 Eight M3 inserts, all from above:
 
 | Where | Qty | For |
@@ -191,7 +193,7 @@ The [wiring page](../Firmware/BREADBOARD.md#stacked-build-the-default) has the f
 | Green | AINP1 |
 | White | AINN1 |
 
-9. Solder a 90 mm wire to **D0 (P0.08)** and another to **GND**, for the tare button. Leave the far ends free.
+9. Solder a 180 mm wire to **D0 (P0.08)** and another to **GND**, for the tare button. Leave the far ends free. They go the long way round, through the clips.
 
 **Check, unpowered:**
 
@@ -261,7 +263,7 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 
 1. Straighten the four legs. Turn the switch so two legs go through each slot, and push it in until its back is flat on the plate.
 2. The four legs are two joined pairs. Find two that beep **only while the button is pressed**; two diagonally opposite legs always work.
-3. Solder a wire to each of those two: the 90 mm wires of the stack, or a 2-pin JST PH lead for the carrier board. It has no polarity.
+3. Solder a wire to each of those two: the 180 mm wires of the stack, or a 2-pin JST PH lead at least 120 mm long for the carrier board. It has no polarity.
 4. Bend all four legs outwards a little so the switch can't fall out, and trim them. Nothing may stick out below the foot.
 
 **Fit the cap**
@@ -296,8 +298,9 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
    - Carrier board: J2 is wired like Adafruit's and SparkFun's boards, so their 1S packs should plug straight in. Packs from other sellers are often the other way round. Match the + and − printed beside J2. Q1 is there to block a reversed cell, but that hasn't been tested on a real board.
    - Hand-wired: + to **B+**, − to **B−**. There is no protection, and a reversed cell destroys the board. Insulate each wire until it is soldered.
 3. Feel the battery pocket for sharp edges or stray plastic and remove them.
-4. Hold the cell in its pocket with foam tape. Leave it a little room to swell. No screw, pin or wire end may touch it.
-5. Leave the BOOST jumper open. It triples the charging current, which is only for cells above 500 mAh.
+4. The battery's wires need about 180 mm to reach the board through the clips. Most packs have less: use a JST PH extension lead, and check its polarity too. Don't cut the pack's own wires.
+5. Hold the cell in its pocket with foam tape. Leave it a little room to swell. No screw, pin or wire end may touch it.
+6. Leave the BOOST jumper open. It triples the charging current, which is only for cells above 500 mAh.
 
 Watch the first charge from start to finish, on a surface that can't burn. Stop if the cell gets warm or swells.
 
@@ -322,7 +325,16 @@ Both versions drop into the same window and use the same two bosses.
 2. Hold the Pro Micro to the side walls with two dabs of hot glue. Keep it off the USB socket.
 3. Lower the tray, face into the window. Two **M3 × 6** screws.
 
-**Both:** route the button wires along the floor, around the free end of the cell. Tape every wire down.
+**Both: tidy the wires**
+
+![The wires in their clips, carrier board version](images/steps/wires.jpg)
+
+Four clips in the floor lead the button and battery wires around the free end of the load cell.
+
+1. Press the wires into each clip **one at a time**. The mouth is 1.6 mm wide, so use wire up to 1.5 mm across its insulation. Don't bend the fingers open, above all in resin.
+2. Battery: along the clip beside the battery, then join the button wires in the other three.
+3. Load cell: from its cable tie, over the board, between the cell and the electronics.
+4. Tape down any loop that stands up, and the load cell's wires where they lie on the board.
 
 **Check:**
 

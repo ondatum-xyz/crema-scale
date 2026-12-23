@@ -29,7 +29,7 @@ These are pictures of the model, not of real parts.
 | File | Size, mm | Volume | Needed for |
 |---|---|---|---|
 | `fit-coupon.stl` | 62 × 16 × 7 | 5 cm³ | **first order** |
-| `base.stl` | 92 × 92 × 22.5 | 42 cm³ | every build |
+| `base.stl` | 92 × 92 × 22.5 | 44 cm³ | every build |
 | `platter.stl` | 100 × 100 × 9.5 | 43 cm³ | every build |
 | `carrier.stl` | 61 × 61 × 6.3 | 14 cm³ | every build |
 | `tare-cap.stl` | 11 × 11 × 6.4 | 0.3 cm³ | every build |

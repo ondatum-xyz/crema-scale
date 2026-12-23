@@ -273,6 +273,96 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "floor_r",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "radius where the floor meets the walls. The taper outside leaves only 1.8 mm there without it"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "flare",
+    "expression": "1.5 mm",
+    "unit": "mm",
+    "comment": "45 degree flare at the foot of posts and bosses"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_w",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "floor ribs and wall gussets, width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_t",
+    "expression": "2.5 mm",
+    "unit": "mm",
+    "comment": "floor ribs, height. Clears the board's solder tails and the overload travel of the cell"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clip_w",
+    "expression": "3.2 mm",
+    "unit": "mm",
+    "comment": "wire clips: channel width, for two pairs of thin wires"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clip_m",
+    "expression": "1.6 mm",
+    "unit": "mm",
+    "comment": "wire clips: mouth. Wires go in one at a time, so nothing has to bend"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clip_t",
+    "expression": "1.4 mm",
+    "unit": "mm",
+    "comment": "wire clips: finger thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "clip_h",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "wire clips: channel height below the lips"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "spine_h",
+    "expression": "8 mm",
+    "unit": "mm",
+    "comment": "height of the long rib between the load cell and the battery"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gus_d",
+    "expression": "4 mm",
+    "unit": "mm",
+    "comment": "wall gussets, depth at the floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "ped_h",
     "expression": "max(3, cbore_h + head_seat - floor_t)",
     "unit": "mm",
@@ -1134,6 +1224,21 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      -43.5,
+      2.5
+     ]
+    ],
+    "radius": "floor_r",
+    "body": "PocketTool",
+    "name": "BasePocketFloor"
+   }
+  },
+  {
    "command": "solid.combine",
    "params": {
     "target": "Base",
@@ -1142,6 +1247,336 @@
     ],
     "operation": "cut",
     "name": "BasePocket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "bat_y + bat_W/2 + 0.5",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (-(B/2 - wall + 0.3))",
+    "width": "(bat_y + bat_W/2 + 0.5 + 1.5) - (bat_y + bat_W/2 + 0.5)",
+    "height": "(floor_t + 3) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "RibS",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "bat_y + bat_W/2 + 0.5",
+     "floor_t - 0.5"
+    ],
+    "length": "(bat_x + bat_L/2 + 2) - (-(B/2 - wall + 0.3))",
+    "width": "(bat_y + bat_W/2 + 0.5 + 1.5) - (bat_y + bat_W/2 + 0.5)",
+    "height": "(floor_t + spine_h) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "Spine",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "-(B/2 - wall + 0.3)",
+     "10 - rib_w",
+     "floor_t - 0.5"
+    ],
+    "length": "(B/2 - wall + 0.3) - (-(B/2 - wall + 0.3))",
+    "width": "(10) - (10 - rib_w)",
+    "height": "(floor_t + rib_t) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "RibN",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "bstop_x - rib_w/2",
+     "sb_ys + 4",
+     "floor_t - 0.5"
+    ],
+    "length": "(bstop_x + rib_w/2) - (bstop_x - rib_w/2)",
+    "width": "(10) - (sb_ys + 4)",
+    "height": "(floor_t + rib_t) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "RibStop",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "tb_bx - rib_w/2",
+     "10 - rib_w",
+     "floor_t - 0.5"
+    ],
+    "length": "(tb_bx + rib_w/2) - (tb_bx - rib_w/2)",
+    "width": "(B/2 - wall + 0.3) - (10 - rib_w)",
+    "height": "(floor_t + rib_t) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "RibBoss",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "post_xy - post_d/2 + 0.8 - rib_w/2",
+     "-(B/2 - wall + 0.3)",
+     "floor_t - 0.5"
+    ],
+    "length": "(post_xy - post_d/2 + 0.8 + rib_w/2) - (post_xy - post_d/2 + 0.8 - rib_w/2)",
+    "width": "(B/2 - wall + 0.3) - (-(B/2 - wall + 0.3))",
+    "height": "(floor_t + rib_t) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "RibEast",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "bat_y + bat_W/2 + 0.5 + 0.75 - rib_w/2",
+    "name": "GusEastSSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "1*((B/2 - wall) + 0.3)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "1*((B/2 - wall) - gus_d)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "1*((B/2 - wall) - gus_d)",
+      "-(floor_t + rib_t)"
+     ],
+     [
+      "1*((B/2 - wall) - 0.8)",
+      "-(wall_z - 3)"
+     ],
+     [
+      "1*((B/2 - wall) + 0.3)",
+      "-(wall_z - 3)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rib_w",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "GusEastS"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "10 - rib_w/2 - rib_w/2",
+    "name": "GusEastNSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "1*((B/2 - wall) + 0.3)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "1*((B/2 - wall) - gus_d)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "1*((B/2 - wall) - gus_d)",
+      "-(floor_t + rib_t)"
+     ],
+     [
+      "1*((B/2 - wall) - 0.8)",
+      "-(wall_z - 3)"
+     ],
+     [
+      "1*((B/2 - wall) + 0.3)",
+      "-(wall_z - 3)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rib_w",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "GusEastN"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "bat_y + bat_W/2 + 0.5 + 0.75 - rib_w/2",
+    "name": "GusWestSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-1*((B/2 - wall) + 0.3)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "-1*((B/2 - wall) - gus_d)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "-1*((B/2 - wall) - gus_d)",
+      "-(floor_t + rib_t)"
+     ],
+     [
+      "-1*((B/2 - wall) - 0.8)",
+      "-(wall_z - 3)"
+     ],
+     [
+      "-1*((B/2 - wall) + 0.3)",
+      "-(wall_z - 3)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rib_w",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "GusWest"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "13 - rib_w/2",
+    "name": "GusSouthSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-1*((B/2 - wall) + 0.3)",
+      "floor_t - 0.5"
+     ],
+     [
+      "-1*((B/2 - wall) - gus_d)",
+      "floor_t - 0.5"
+     ],
+     [
+      "-1*((B/2 - wall) - gus_d)",
+      "floor_t + rib_t"
+     ],
+     [
+      "-1*((B/2 - wall) - 0.8)",
+      "wall_z - 3"
+     ],
+     [
+      "-1*((B/2 - wall) + 0.3)",
+      "wall_z - 3"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rib_w",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "GusSouth"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "tb_bx - 1.5",
+     "B/2 - wall - 1.3",
+     "floor_t - 0.5"
+    ],
+    "length": "(tb_bx + 1.5) - (tb_bx - 1.5)",
+    "width": "(B/2 - wall + 0.3) - (B/2 - wall - 1.3)",
+    "height": "(wall_z - 3) - (floor_t - 0.5)",
+    "operation": "join",
+    "name": "UprightN",
+    "targets": [
+     "Base"
+    ]
    }
   },
   {
@@ -1366,6 +1801,25 @@
    }
   },
   {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "1*post_xy",
+     "1*post_xy",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(post_d)/2 + flare",
+    "top_radius": "(post_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post1Flare"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": "post_d",
@@ -1512,6 +1966,25 @@
     "targets": [
      "Base"
     ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "-1*post_xy",
+     "1*post_xy",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(post_d)/2 + flare",
+    "top_radius": "(post_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post2Flare"
    }
   },
   {
@@ -1664,6 +2137,25 @@
    }
   },
   {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "-1*post_xy",
+     "-1*post_xy",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(post_d)/2 + flare",
+    "top_radius": "(post_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post3Flare"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": "post_d",
@@ -1810,6 +2302,25 @@
     "targets": [
      "Base"
     ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "1*post_xy",
+     "-1*post_xy",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(post_d)/2 + flare",
+    "top_radius": "(post_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post4Flare"
    }
   },
   {
@@ -1962,6 +2473,25 @@
    }
   },
   {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "bstop_x",
+     "0",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(9)/2 + flare",
+    "top_radius": "(9)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "BeamStopFlare"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": "9",
@@ -2093,6 +2623,25 @@
    }
   },
   {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "tb_ax",
+     "tb_ay",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(boss_d)/2 + flare",
+    "top_radius": "(boss_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "TrayBossAFlare"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": "boss_d",
@@ -2124,6 +2673,25 @@
     "targets": [
      "Base"
     ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "base": [
+     "tb_bx",
+     "brd_y",
+     "floor_t"
+    ],
+    "axis": "Z",
+    "radius": "(boss_d)/2 + flare",
+    "top_radius": "(boss_d)/2",
+    "height": "flare",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "TrayBossBFlare"
    }
   },
   {
@@ -2356,6 +2924,478 @@
     "targets": [
      "Base"
     ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(-17) - 2",
+    "name": "ClipBatteryASk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(14) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(14) + 1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(14) + 1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(14) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(14) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(14) + 1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(14) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipBatteryA"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(-17) - 2",
+    "name": "ClipBatteryBSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(14) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(14) + -1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(14) + -1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(14) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(14) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(14) + -1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(14) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipBatteryB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(28) - 2",
+    "name": "ClipSouthASk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-16.5) + 1*(clip_w/2 + clip_t)",
+      "floor_t - 0.5"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2)",
+      "floor_t - 0.5"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2)",
+      "floor_t + clip_h"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "floor_t + clip_h + (clip_w - clip_m)/2"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "floor_t + clip_h + (clip_w - clip_m)/2 + 0.4"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2 + 0.4)",
+      "floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8"
+     ],
+     [
+      "(-16.5) + 1*(clip_w/2 + clip_t)",
+      "floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipSouthA"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "(28) - 2",
+    "name": "ClipSouthBSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-16.5) + -1*(clip_w/2 + clip_t)",
+      "floor_t - 0.5"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2)",
+      "floor_t - 0.5"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2)",
+      "floor_t + clip_h"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "floor_t + clip_h + (clip_w - clip_m)/2"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "floor_t + clip_h + (clip_w - clip_m)/2 + 0.4"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2 + 0.4)",
+      "floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8"
+     ],
+     [
+      "(-16.5) + -1*(clip_w/2 + clip_t)",
+      "floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipSouthB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(0) - 2",
+    "name": "ClipEastASk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipEastA"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(0) - 2",
+    "name": "ClipEastBSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipEastB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(17) - 2",
+    "name": "ClipNorthASk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipNorthA"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(17) - 2",
+    "name": "ClipNorthBSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2)",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2)",
+      "-(floor_t + clip_h)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
+      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + 0.4)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ],
+     [
+      "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
+      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "ClipNorthB"
    }
   },
   {

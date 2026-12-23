@@ -28,6 +28,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | 4 | Silicone bumper foot, 10 mm diameter × 2.5 mm, self-adhesive | feet |
 | 1 | Cable tie, 2.5 mm wide | load-cell lead |
 | – | CA glue, hot glue (stack only), Kapton tape, foam tape, waterproof vinyl tape | |
+| 1 | JST PH 2-pin extension lead, 100 mm or longer (carrier board with a battery only) | battery wires, about 180 mm in all |
 | 1 | Silicone USB-C dust plug (optional) | splash protection |
 
 **No heat-set inserts?** Set `insert_d` to 2.7 mm and let the M3 screws cut their own thread. It wears if you adjust it often.
@@ -36,7 +37,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 
 | Qty | File | Volume |
 |---|---|---|
-| 1 | `base.stl` | 42 cm³ |
+| 1 | `base.stl` | 44 cm³ |
 | 1 | `platter.stl` | 43 cm³ |
 | 1 | `carrier.stl` | 14 cm³ |
 | 1 | `small-parts.stl` | 5 cm³: the four parts below in one print |

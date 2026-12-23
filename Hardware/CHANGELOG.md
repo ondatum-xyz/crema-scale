@@ -7,6 +7,8 @@
 - One base for both wiring versions, checked on every export. `small-parts.stl` prints the small parts for both.
 - The recess of the inner load-cell screw is closed at the end by a sloped face. It used to break out through the end of the raised block.
 - Print files with looser fits for black nylon, white resin and clear resin.
+- A stiffer base: floor ribs, gussets, a radius where the floor meets the walls, and flared feet on the posts and bosses.
+- Four clips that hold the button and battery wires clear of the load cell. The button wires of the hand-wired stack are now 180 mm long, not 90.
 - "crema" and "ondatum" on the underside of the base and on the carrier board.
 - The battery plug's polarity is confirmed against Adafruit's and SparkFun's board files. No wiring change.
 - 0.1 mm more clearance around the tare cap.
