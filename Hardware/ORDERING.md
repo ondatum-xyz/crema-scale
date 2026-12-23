@@ -41,6 +41,8 @@ The last two are small. Order both if you haven't decided. Leave out `small-part
 
 **Resin builds:** never heat an insert in resin, because it can crack. The insert holes in `stl/resin/` are 4.8 mm wide so that inserts drop in. Fix each one with a little epoxy, with an oiled screw in it to keep glue out of the thread. Ask for clear parts to be finished on the outside only, since sanding changes the fits. Clear parts also show every wire and solder joint.
 
+**A button in an accent colour:** order `tare-cap.stl` in SLA 9600 with matte spray paint. JLC3DP offers sky blue, white, silver, red and black. For any other colour, such as the amber in the picture, print the cap at home or paint a white one. The cap in `stl/resin/` has 0.45 mm of room all round, enough for a thin coat.
+
 **Other materials:** ABS or ASA works too, with the files in `stl/nylon/`. PLA softens under hot cups and creeps under load. Carbon-fibre nylon or metal near the antenna can weaken Bluetooth.
 
 **Tolerance is the weak point.** The files directly in `stl/` are for a tuned home printer, with fits of 0.15 to 0.35 mm. Those in `stl/nylon/` and `stl/resin/` have 0.25 to 0.45 mm instead, and larger magnet pockets. [JLC3DP quotes ±0.3 mm](https://jlc3dp.com/capabilities/3d-printing-service) for MJF and FDM, and warns that large flat parts can warp. So:
