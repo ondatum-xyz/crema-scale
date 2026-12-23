@@ -1,6 +1,6 @@
-# Crema Open: a Bluetooth espresso scale you can print
+# Crema Tara: a Bluetooth espresso scale you can print
 
-Rev B.4 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
+Rev B.5 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
@@ -51,7 +51,7 @@ Rev B.4 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 |---|---|
 | `stl/` | Print files for a home printer, already in print orientation |
 | `stl/nylon/`, `stl/resin/` | Looser fits for a printing service: see [ORDERING.md](ORDERING.md#1-printed-parts) |
-| `step/` | One STEP per part, plus `assembly.step`, for any CAD program. `strip.dxf` is the steel strip, for a laser cutter |
+| `step/` | One STEP per part, plus `assembly.step`, for any CAD program. `strip.dxf` is the steel plate, for a laser cutter |
 | `cad/build.py` | **The source.** Every dimension is a named parameter at the top; writes the script below |
 | `cad/crema-open.batch.json` | Generated SolidCraft command script |
 | `cad/crema-open.sc` | The SolidCraft design, with reference models of the bought parts (`REF_*`, not for printing) |
@@ -94,7 +94,7 @@ Rerun `check.py` after every change.
 | Platter / base / height | 100 / 92 / 29 mm | 100 / 92 / 29 |
 | Skirt to wall, radial | 2.0 | 2.0 |
 | Platter to corner stops, cell to its stop (as printed) | 1.0, 1.0 | 1.0, 1.0 |
-| Plastic between the steel strips and the cell: base, carrier | 2.0, 1.5 | 2.0, 1.5 |
+| Plastic between the steel plates and the cell: base, carrier | 2.0, 1.5 | 2.0, 1.5 |
 | Floor left under the cell's stop | 1.8 | 1.8 |
 | Battery above the floor; four drain holes | 1.5; 3.0 | 1.5; 3.0 |
 | Base wall, floor | 2.5, 2.5 | 2.5, 2.5 |
@@ -102,13 +102,15 @@ Rerun `check.py` after every change.
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 3.4 |
 | Base to the gauge potting | ≥ 0.6 | 0.64 |
-| Wall that closes the inner screw recess, 0.8 below its top. It slopes, and is about 0.6 at its thinnest edge | 1.7 | 1.7 |
+| Wall that closes the inner screw recess, 0.8 below its top. It slopes, and is about 0.6 at its thinnest edge | 1.6 | 1.6 |
 | Floor-to-wall corner, across | 2.6 | 2.6 |
 | Floor ribs, tall rib beside the battery | 2.5, 8 | 2.5, 8 |
 | Rib under the load cell to the cell, which can move 1.0 | 2.3 | 2.3 |
 | Rib width, on the floor and up the wall | 1.6, 1.6 | 1.6, 1.6 |
+| Pill-shaped pocket for each pair of M4 heads | 8.4 × 15.9 | 8.4 × 15.9 |
+| Chamfer at the mouth of the insert holes | 0.5 | 0.5 |
 | Four wire clips: channel, mouth | 3.2, 1.2 | 3.2, 1.2 |
-| Depth of the engraved names | 0.5 | 0.5 |
+| Depth of the engraved logo. Its thinnest stroke is 0.75 wide | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
 | Tightest gap while each part is put in: tare cap, switch bracket, electronics, load cell, carrier | ≥ 0.3, 0.25, 0.14, 0.25, 0.25 | 0.35, 0.30, 0.15, 0.30, 0.30 |
@@ -132,7 +134,7 @@ A simple stress model compared this base with the first rev B base, which had no
 
 This is a comparison on a coarse 1 × 1 × 0.5 mm grid with solid plastic, not a strength rating. Nothing has been load tested.
 
-The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.4 mm across in the screw recesses, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
+The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.4 mm across in the screw pockets, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
 
 ## Licence
 

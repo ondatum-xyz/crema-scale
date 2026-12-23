@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crema Open scale, rev B.4: writes the SolidCraft command script (crema-open.batch.json).
+"""Crema Tara scale, rev B.5: writes the SolidCraft command script (crema-open.batch.json).
 
     python3 build.py                                  # write the script
     solidcraft-cli run crema-open.batch.json --save crema-open.sc
@@ -39,18 +39,18 @@ PARAMS = [
  ("shcs_head_d", "7", "M4 socket head diameter"),
  ("shcs_head_h", "4", "M4 socket head height"),
  ("shcs_L", "10", "M4 screw length (reference model)"),
- ("cbore_clear", "0.3", "clearance round and above a head"),
+ ("cbore_clear", "0.3", "clearance above a head"),
  ("m4_clear", "4.5", "M4 clearance hole"),
- ("strip_t", "1", "steel strip under each pair of heads: spreads the clamp load, so the plastic creeps less"),
- ("strip_w", "8", "steel strip width"),
- ("strip_L", "hole_b - hole_a + shcs_head_d", "steel strip length"),
- ("cbore_w", "strip_w + 0.4", "recess width"),
+ ("strip_t", "1", "steel plate under each pair of heads: spreads the clamp load, so the plastic creeps less"),
+ ("strip_w", "8", "steel plate width: a bar with round ends, centred on the two screws"),
+ ("strip_clr", "0.2", "clearance round the steel plate"),
+ ("strip_L", "hole_b - hole_a + strip_w", "steel plate length"),
+ ("cbore_w", "strip_w + 2*strip_clr", "pill-shaped pocket width: takes the heads and the plate"),
  ("seat_fix", "2", "plastic between strip and cell, fixed end"),
  ("seat_load", "1.5", "plastic between strip and cell, load end"),
- ("cbore_wall", "2", "wall outside a counterbore"),
- ("cbore_d", "shcs_head_d + 2*cbore_clear", "counterbore diameter"),
- ("cbore_x", "cbore_d/2 + cell_tol", "counterbore half length along the cell"),
- ("cbore_h", "strip_t + shcs_head_h + cbore_clear", "recess depth: strip, head and clearance"),
+ ("cbore_wall", "1.9", "wall outside a counterbore"),
+ ("cbore_x", "cbore_w/2", "radius of the pocket's round ends"),
+ ("cbore_h", "strip_t + shcs_head_h + cbore_clear", "pocket depth: plate, head and clearance"),
  ("end_ext", "max(0, cbore_x + cbore_wall - hole_a)", "pedestal and carrier run-out past the cell ends"),
  # stiffening inside the base
  ("floor_r", "2", "radius where the floor meets the walls. The taper outside leaves only 1.8 mm there without it"),
@@ -92,6 +92,7 @@ PARAMS = [
  ("post_d", "8", "corner stop post diameter"),
  ("insert_d", "4", "M3 heat-set insert hole (2.7 to self-tap instead)"),
  ("insert_h", "4.5", "insert hole depth"),
+ ("insert_ch", "0.5", "chamfer at the mouth of the insert holes: centres the insert and takes the plastic it pushes up"),
  ("pilot_d", "2.6", "hole at tray boss B: an M3 screw forms its own thread. No brass here, it is beside the antenna"),
  ("key_d", "2.5", "key hole, across flats"),
  ("bstop_x", "(beam_L/2 - hole_a + beam_L/2 - hole_b)/2", "beam stop position"),
@@ -151,12 +152,13 @@ PARAMS = [
  ("sb_hw", "btn_body/2 + sb_clr + sb_cheek", "bracket half width"),
  ("sb_yb", "-(B/2 - wall) + btn_depth", "switch back, front of the bracket plate"), ("sb_ys", "sb_yb + 8", "bracket screw"),
  # feet
- ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"), ("mark_dp", "0.5", "depth of the engraved names"),
+ ("feet_xy", "32", "feet positions"), ("feet_d", "10.5", "feet pocket diameter"), ("feet_dp", "0.5", "feet pocket depth"), ("mark_dp", "0.5", "depth of the engraved logo"),
 ]
 
 # Looser fits for parts made by a printing service (+-0.2 to 0.3 mm). Applied on export, see export.py.
 # fl_clr and fl_t change together, so the board stays where it is. Resin can't take heat-set inserts: its holes are for gluing them in.
 _SERVICE = ["fit=0.4 mm", "fl_clr=0.25 mm", "fl_t=1 mm", "win_clr=0.35 mm", "cap_clr=0.45 mm", "sb_clr=0.4 mm", "mag_d=4.4 mm", "mag_h=1.8 mm"]
+LOGO, LOGO_Y = json.loads((pathlib.Path(__file__).parent / "logo.json").read_text()), -16
 FINISHES = {"nylon": _SERVICE, "resin": _SERVICE + ["insert_d=4.8 mm"]}
 
 S = []
@@ -190,8 +192,9 @@ def poly(name, pts, z, op="cut", on=None, body=None):
     cmd("solid.extrude", **p)
 
 def headpocket(name, x1, x2, z, on):
-    """Recess for a steel strip and the two M4 socket heads on it, at x1 < x2."""
-    box(name, (f"({e(x1)}) - cbore_x", f"({e(x2)}) + cbore_x"), ("-cbore_w/2", "cbore_w/2"), z, "cut", on=on)
+    """Pill-shaped pocket for a steel plate and two M4 socket heads. Its round ends are centred on the screws, at x1 and x2."""
+    box(name + "Mid", (x1, x2), ("-cbore_w/2", "cbore_w/2"), z, "cut", on=on)
+    for n, x in (("A", x1), ("B", x2)): cyl(name + n, "cbore_w", x, 0, z, "cut", on=on)
 
 def keyhole(name, x, y, z, on):
     """12-sided hole, key_d across flats. A true 2.5 mm circle exports as very short segments that make some printers stutter."""
@@ -216,6 +219,11 @@ def params(ps):
 def write(path): pathlib.Path(path).write_text(json.dumps({"commands": S}, indent=1) + "\n")
 
 # ------------------------------------------------------------------------------------------ model
+
+def insert_hole(name, x, y, top, on):
+    """Hole for a heat-set insert, from above, with a 45 degree chamfer at the mouth. top: the surface it starts from."""
+    cyl(name, "insert_d", x, y, (f"{top} - insert_h", f"{top} + 1"), "cut", on=on)
+    cmd("solid.cone", base=[e(x), e(y), f"{top} - insert_ch"], axis="Z", radius="insert_d/2", top_radius="insert_d/2 + insert_ch + 0.2", height="insert_ch + 0.2", operation="cut", targets=[on], name=name + "Chamfer")
 
 def flare(name, dia, x, y, on):
     """45 degree cone round the foot of a post or boss."""
@@ -304,18 +312,19 @@ def base():
     # overload stops: corner posts merged into the wall corners, and a boss under the load end
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"PostTop{i}", "post_d", f"{sx}*post_xy", f"{sy}*post_xy", ("wall_z - 1", "post_z"), "join", on=b)
-        cyl(f"PostInsert{i}", "insert_d", f"{sx}*post_xy", f"{sy}*post_xy", ("post_z - insert_h", "post_z + 1"), "cut", on=b)
+        insert_hole(f"PostInsert{i}", f"{sx}*post_xy", f"{sy}*post_xy", "post_z", b)
         keyhole(f"PostKey{i}", f"{sx}*post_xy", f"{sy}*post_xy", (-1, "post_z - insert_h + 0.5"), b)
     flare("BeamStopFlare", 9, "bstop_x", 0, b)
     cyl("BeamStop", 9, "bstop_x", 0, ("floor_t - 0.5", "bstop_z"), "join", on=b)
-    cyl("BeamStopInsert", "insert_d", "bstop_x", 0, ("bstop_z - insert_h", "bstop_z + 1"), "cut", on=b)
+    insert_hole("BeamStopInsert", "bstop_x", 0, "bstop_z", b)
     keyhole("BeamStopKey", "bstop_x", 0, (-1, "bstop_z - insert_h + 0.2"), b)
     # tray window in the -X wall (open at the top: no bridge) and tray bosses
     box("TrayWindow", ("-B/2 - 1", "-B/2 + wall + 0.5"), ("brd_y - win_w/2", "brd_y + win_w/2"), ("tray_z", "wall_z + 1"), "cut", on=b)
     for n, x, y in (("A", "tb_ax", "tb_ay"), ("B", "tb_bx", "brd_y")):
         flare(f"TrayBoss{n}Flare", "boss_d", x, y, b)
         cyl(f"TrayBoss{n}", "boss_d", x, y, ("floor_t - 0.5", "tray_z"), "join", on=b)
-        cyl(f"TrayInsert{n}", "insert_d" if n == "A" else "pilot_d", x, y, ("tray_z - insert_h", "tray_z + 1"), "cut", on=b)
+        if n == "A": insert_hole("TrayInsertA", x, y, "tray_z", b)
+        else: cyl("TrayInsertB", "pilot_d", x, y, ("tray_z - insert_h", "tray_z + 1"), "cut", on=b)
     # LiPo pocket: ribs on three sides, open toward the button for the lead
     x0, x1, y0, y1 = "bat_x - bat_L/2 - 0.5", "bat_x + bat_L/2 + 0.5", "bat_y - bat_W/2 - 0.5", "bat_y + bat_W/2 + 0.5"
     box("BatRibN", (x0 + " - rib_w", x1), (y1, y1 + " + rib_w"), ("floor_t - 0.5", "floor_t + bat_rib"), "join", on=b)
@@ -333,21 +342,17 @@ def base():
     box("SwPad", ("btn_x - sb_hw - sb_clr - 1.6", "btn_x + sb_hw + sb_clr + 1.6"), ("sb_yb - 1.5", "sb_ys + 4.5"), ("floor_t - 0.5", "sb_z"), "join", on=b)
     for s, x0, x1 in (("L", "btn_x - sb_hw - sb_clr - 1.6", "btn_x - sb_hw - sb_clr"), ("R", "btn_x + sb_hw + sb_clr", "btn_x + sb_hw + sb_clr + 1.6")):
         box(f"SwGuide{s}", (x0, x1), ("sb_yb - 1.5", "sb_ys + 4.5"), ("sb_z - 0.5", "sb_z + 2"), "join", on=b)
-    cyl("SwInsert", "insert_d", "btn_x", "sb_ys", ("sb_z - insert_h", "sb_z + 1"), "cut", on=b)
+    insert_hole("SwInsert", "btn_x", "sb_ys", "sb_z", b)
     for n, x, y, along in CLIPS: clip(n, x, y, along, b, "clip_hn" if n == "ClipNorth" else "clip_h")
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
     fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
     chamfer("BaseTaper", [[0, -46, 0]], "foot_c", b)
-    # names engraved in the underside, turned over so they read from below, clear of the insert holes in the floor
-    for n, words, y, h in (("Crema", "crema", -16, 10), ("Ondatum", "ondatum", -26, 6)):
-        cmd("sketch.create", plane="XY", offset="-mark_dp", name=f"Mark{n}Sk")
-        cmd("sketch.text", text=words, at=[0, y], height=h, align="center", letter_spacing=0.4)
-        cmd("sketch.finish")
-        cmd("solid.extrude", distance="mark_dp + 0.01", operation="new", name=f"Mark{n}", body_name=f"Mark{n}")
-        letters = [f"Mark{n}"] + [f"Mark{n} ({i})" for i in range(2, len(words) + 1)]   # one body per letter
-        cmd("solid.move", bodies=letters, axis=[0, 1, 0], angle=180, origin=[0, 0, 0], name=f"Mark{n}Turn")
-        cmd("solid.combine", target=b, tools=letters, operation="cut", name=f"Mark{n}Cut")
+    # the logo engraved in the underside (logo.json, from logo.py), mirrored so it reads from below, clear of the feet and the holes
+    cmd("sketch.create", plane="XY", offset="-0.2 mm", name="LogoSk")
+    for ring in (r for shape in LOGO["shapes"] for r in shape): cmd("sketch.line", points=[[-x, y + LOGO_Y] for x, y in ring], closed=True)
+    cmd("sketch.finish")
+    cmd("solid.extrude", distance="mark_dp + 0.2 mm", operation="cut", targets=[b], name="Logo")
 
 def tray():
     t = "Tray"
@@ -473,9 +478,9 @@ def coupon():
     """20-minute test print: every fit in one small block."""
     c = "FitCoupon"; x0, y0 = 70, -20
     box("CouponBlock", (x0, x0 + 62), (y0, y0 + 16), (0, 7), body=c)
-    slot("CouponCbore", x0 + 8, y0 + 8, "cbore_d", "cell_tol", ("7 - cbore_h + strip_t", 8), c)
+    cyl("CouponCbore", "cbore_w", x0 + 8, y0 + 8, ("7 - cbore_h + strip_t", 8), "cut", on=c)
     slot("CouponHole", x0 + 8, y0 + 8, "m4_clear", "cell_tol", (-1, 5), c)
-    cyl("CouponInsert", "insert_d", x0 + 19, y0 + 8, ("7 - insert_h", 8), "cut", on=c)
+    insert_hole("CouponInsert", x0 + 19, y0 + 8, "7", c)
     cyl("CouponPilot", "pilot_d", x0 + 19, y0 + 2.8, ("7 - insert_h", 8), "cut", on=c)
     cyl("CouponMagnet", "mag_d", x0 + 27, y0 + 8, ("7 - mag_h", 8), "cut", on=c)
     cyl("CouponCap", "cap_d + 2*cap_clr", x0 + 37, y0 + 8, (-1, 8), "cut", on=c)
@@ -500,7 +505,7 @@ def refs(stack=True):
     cyl("REF_SbHead", 5.5, "btn_x", "sb_ys", ("sb_z + 2", "sb_z + 5"), body="REF_M3_Bracket")
     cyl("REF_SbShank", 2.9, "btn_x", "sb_ys", ("sb_z - 4", "sb_z + 2.1"), "join", on="REF_M3_Bracket")
     for n, x, z in (("Fix", "-(beam_L/2) + (hole_a + hole_b)/2", ("cbore_h - strip_t", "cbore_h")), ("Load", "beam_L/2 - (hole_a + hole_b)/2", ("beam_z1 + seat_load", "beam_z1 + seat_load + strip_t"))):
-        box(f"REF_Strip{n}", (f"{x} - strip_L/2", f"{x} + strip_L/2"), ("-strip_w/2", "strip_w/2"), z, body=f"REF_Strip_{n}")
+        cyl(f"REF_Strip{n}1", "strip_w", f"{x} - (hole_b - hole_a)/2", 0, z, body=f"REF_Strip_{n}"); cyl(f"REF_Strip{n}2", "strip_w", f"{x} + (hole_b - hole_a)/2", 0, z, "join", on=f"REF_Strip_{n}"); box(f"REF_Strip{n}Mid", (f"{x} - (hole_b - hole_a)/2", f"{x} + (hole_b - hole_a)/2"), ("-strip_w/2", "strip_w/2"), z, "join", on=f"REF_Strip_{n}")
         for m, sg in (("A", "-"), ("B", "+")): cyl(f"REF_Strip{n}{m}", "m4_clear", f"{x} {sg} (hole_b - hole_a)/2", 0, (z[0] + " - 1", z[1] + " + 1"), "cut", on=f"REF_Strip_{n}")
     for i, (x, up) in enumerate((("-(beam_L/2 - hole_a)", 1), ("-(beam_L/2 - hole_b)", 1), ("beam_L/2 - hole_a", 0), ("beam_L/2 - hole_b", 0)), 1):
         n = f"REF_M4_{i}"

@@ -5,7 +5,7 @@
 
 Works on both builds: crema-open.sc (stacked boards on a tray) and crema-carrier.sc (carrier board).
 """
-import json, pathlib, subprocess, sys, tempfile
+import json, math, pathlib, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).parent
 from build import FINISHES
@@ -67,10 +67,22 @@ def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
     if err: return row(name, want, err, False)
     p = [x["hits"][0][0]["point"][ax] for x in r]; near(name, want, abs(p[0] - p[1]))
 UP, DN = [0, 0, 1], [0, 0, -1]
+HOLES = [("corner stop " + str(i + 1), x, y, 24, "Base") for i, (x, y) in enumerate(((38, 38), (38, -38), (-38, 38), (-38, -38)))] + [("cell stop", 20.75, 0, 6.3, "Base"), ("electronics", -37, 10, 6, "Base"), ("switch bracket", 24, -27.5, 6, "Base"), ("fit coupon", 89, -12, 7, "FitCoupon")]
+r, err = run([ray([x, y, top - 0.25], [d, 0, 0], [b]) for _, x, y, top, b in HOLES for d in (1, -1)])
+if err: row("Insert hole chamfers", 4.5, err, False)
+else:
+    p = [q["hits"][0][0]["point"][0] for q in r]
+    for i, h in enumerate(HOLES): near(f"Insert hole, {h[0]}: width halfway down its chamfer", 4.5, p[2 * i] - p[2 * i + 1])
+# the pocket for each pair of M4 heads is a pill: 8.4 wide between the screws, with round ends centred on them
+for part, top, sg in (("Base", 1.0, -1), ("Carrier", B["Carrier"]["bbox"]["max"][2] - 0.5, 1)):
+    A = [(24.5, c, s) for c, s in ((0, 1), (.6, .8), (1, 0), (.6, -.8), (0, -1))] + [(17.0, -c, s) for c, s in ((0, 1), (.6, .8), (1, 0), (.6, -.8), (0, -1))] + [(20.75, 0, 1), (20.75, 0, -1)]
+    r, err = run([ray([sg * x, 0, top], [sg * c, s, 0], [part]) for x, c, s in A])
+    q = err or [math.hypot(h["hits"][0][0]["point"][0] - sg * x, h["hits"][0][0]["point"][1]) for h, (x, _, _) in zip(r, A)]
+    row(f"{part}: pill-shaped screw pocket, distance to its wall in {len(A)} directions", 4.2, err or f"{min(q):.2f} to {max(q):.2f}", not err and all(abs(v - 4.2) < .02 for v in q))
 gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 7.25], DN, "Base", [20.75, 3.2, 6.6], UP, "REF_LoadCell", 2)
-gap("Plastic under the load-end strip", 1.5, [24.5, 3.0, 26], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
-gap("Plastic over the fixed-end strip", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
-gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 4.5], [1, 0, 0], "Base", [-5, 0, 4.5], [-1, 0, 0], "Base", 0)
+gap("Plastic under the load-end plate", 1.5, [24.5, 3.0, 26], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
+gap("Plastic over the fixed-end plate", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
+gap("Wall at the end of the inner screw recess", 1.6, [-15, 0, 4.5], [1, 0, 0], "Base", [-5, 0, 4.5], [-1, 0, 0], "Base", 0)
 gap("Floor left under the beam stop's insert", 1.8, [20.75, 1.7, -1], UP, "Base", [20.75, 1.7, 7], DN, "Base", 2)
 gap("Battery held above the floor", 1.5, [-11.5, -25.5, 12], DN, "Base", [-5, -25.5, 12], DN, "Base", 2)
 gap("Hole beside the antenna, for a self-threading screw", 2.6, [-2.96, 23, 4], [1, 0, 0], "Base", [-2.96, 23, 4], [-1, 0, 0], "Base", 0)
@@ -110,11 +122,13 @@ c = B["Carrier"]["bbox"]; s = min(-c["min"][0], c["max"][0], -c["min"][1], c["ma
 row("Platter supported out to |x|, |y|", ">= 30", round(s, 2), s >= 30)
 for n in ("Base", T, "Carrier", "Platter", "TareCap", "SwitchBracket", "FitCoupon"): row(f"{n} is one closed body", True, B[n]["closed"], B[n]["closed"])
 
-# names in the underside: rays up from below, over each word
-for word, y in (("crema", -13), ("ondatum", -24)):
-    r, err = run([dict(command="view.pick", params=dict(rays=[dict(origin=[x / 4, y, -5], dir=UP) for x in range(-60, 61)], bodies=["Base"], all=True))])
-    z = [h[0]["point"][2] for h in r[0]["hits"] if h]; near(f"Depth of the engraved {word}", 0.5, max(z))
-    n = sum(v > 0.4 for v in z); row(f"Engraved strokes of {word} hit by 121 rays", "15 to 70", n, 15 <= n <= 70)
+# the logo in the underside: a ray up from below at the middle of every stroke, and at places that must stay flat
+from build import LOGO, LOGO_Y
+for name, pts, want in (("Logo: every stroke is engraved", LOGO["probes"], 0.5), ("Logo: the places between strokes are flat", LOGO["blank"], 0.0)):
+    r, err = run([dict(command="view.pick", params=dict(rays=[dict(origin=[-x, y + LOGO_Y, -5], dir=UP) for x, y in pts], bodies=["Base"], all=True))])
+    if err: row(name, want, err, False); continue
+    z = [h[0]["point"][2] if h else 99 for h in r[0]["hits"]]; off = [v for v in z if abs(v - want) > 0.02]
+    row(name, f"{want} at {len(pts)} places", f"{len(pts) - len(off)} right", not off)
 
 # Can each part be put in? Move it along its assembly path and measure the tightest gap to what is already there.
 def down(dy=0, top=24, low=0.3): return [(0, dy, z) for z in (top, 18, 14, 11, 8, 6, 4, 2, 1, low)]

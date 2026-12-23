@@ -21,7 +21,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | Qty | Part | Use |
 |---|---|---|
 | 4 | M4 × 10 socket head cap screw (ISO 4762, head 7 × 4 mm), stainless | load cell, both ends. Longer than 14 mm hits the stop |
-| 2 | **Steel strip, 14.5 × 8 × 1 mm**, two 4.5 mm holes 7.5 mm apart | under each pair of M4 heads. See below |
+| 2 | **Steel plate, 15.5 × 8 × 1 mm**, round ends, two 4.5 mm holes 7.5 mm apart | under each pair of M4 heads. See below |
 | 2 | M3 × 6 socket head cap screw | 1 switch bracket, 1 electronics tray. The carrier board uses an M3 × 8 in place of the second |
 | 1 | M3 × 6 **nylon** screw | beside the antenna, both versions |
 | 5 | M3 × 4 set screw, flat point, 1.5 mm key | overload stops |
@@ -33,7 +33,7 @@ The base and most parts are the same for both wiring versions. Specs only, so yo
 | 1 | JST PH 2-pin extension lead, 100 mm (carrier board with a battery only) | only if the pack's own wires are under about 130 mm |
 | 1 | Silicone USB-C dust plug (optional) | splash protection |
 
-**The steel strips** stop the screw heads from sinking into the plastic. Cut them from 8 × 1 mm flat bar and drill them, or have them laser cut from [`step/strip.dxf`](step/strip.dxf) (in mm; two, 1 mm stainless). Take the burrs off and round the corners a little. Two ordinary M4 washers don't fit side by side. The scale goes together without the strips, but then expect the zero to drift more and check the screws often.
+**The steel plates** stop the screw heads from sinking into the plastic. Each is an 8 mm bar with round ends, to fit the pill-shaped pockets. Have them laser cut from [`step/strip.dxf`](step/strip.dxf) (in mm; two, 1 mm stainless). Or make them from 8 × 1 mm flat bar: drill the holes and file both ends round. Take the burrs off. Two ordinary M4 washers don't fit side by side. The scale goes together without the plates, but then expect the zero to drift more and check the screws often.
 
 **No heat-set inserts?** Set `insert_d` to 2.7 mm and let the M3 screws cut their own thread. It wears if you adjust it often.
 

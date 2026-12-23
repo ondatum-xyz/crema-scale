@@ -3,7 +3,7 @@
 You can have the printed parts and the carrier board made, then assemble the scale with the [build guide](BUILD.md). You still need a soldering iron and the electronics in [BOM.md](BOM.md).
 
 > [!WARNING]
-> **Nobody has ordered or built this set yet.** Rev B.4 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
+> **Nobody has ordered or built this set yet.** Rev B.5 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
 
 The files work with any 3D printing service and board maker. JLC is used as the example because its two shops, [JLC3DP](https://jlc3dp.com) for prints and [JLCPCB](https://jlcpcb.com) for boards, can [share one order](https://jlc3dp.com/help/article/How-to-combine-orders-for-JLC3DP-and-JLCPCB-products).
 

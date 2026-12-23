@@ -5,7 +5,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 > [!WARNING]
 > **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-> **Status:** rev B.4 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
+> **Status:** rev B.5 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
 **Steps**
 
@@ -74,9 +74,9 @@ Start from the end with the wide round pocket:
 
 | Feature | Should | If not, change |
 |---|---|---|
-| Wide round pocket | take an M4 socket head, just below the top | `cbore_clear` |
+| Wide round pocket | take one end of a steel plate and an M4 socket head on it. Too tight: `strip_clr`. Head too high: `cbore_clear` | `strip_clr`, `cbore_clear` |
 | Small hole beside it, 2.6 mm | take a steel M3 screw, which cuts its own thread | `pilot_d` |
-| 4.0 mm hole | let an insert start by hand, then sink with heat (use a spare) | `insert_d` |
+| 4.0 mm hole with a chamfer | let an insert start by hand, then sink with heat (use a spare) | `insert_d` |
 | 4.2 mm pocket | take a magnet, flush | `mag_d` |
 | 9.1 mm hole | let the tare cap slide freely | `cap_clr` |
 | Rectangle | let the plastic body of your USB-C plug through | `usb_w`, `usb_h` |
@@ -99,7 +99,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the r
 
 **Check:**
 
-- [ ] The base sits flat, the screw recess underneath is clean, and its steel strip drops in
+- [ ] The base sits flat, the screw pocket underneath is clean, and its steel plate drops in
 - [ ] The tare cap slides through the hole in the base wall **from the inside** and stops on its cone
 - [ ] The tray or USB face drops into the window in the wall. File its edges if it binds
 - [ ] The switch bracket slides between its two guides
@@ -122,7 +122,7 @@ Seven M3 inserts, all from above:
 | Block beside the button hole | 1 | switch bracket |
 
 1. Set the iron to about 230 to 245 °C for PETG. Work in moving air.
-2. Stand an insert on its hole, small end down. Rest the tip in it and let the weight of the iron do the work.
+2. Stand an insert on its hole, small end down. The chamfer centres it. Rest the tip in it and let the weight of the iron do the work.
 3. Stop when it is flush. Press a flat piece of metal on it for a few seconds while it cools, so it sets level.
 
 The second round boss, between the two boards, has a smaller 2.6 mm hole and **no insert**: brass there would weaken the Bluetooth signal. Wind a steel M3 screw in and out of it once, so it cuts a thread for the nylon one.
@@ -246,14 +246,14 @@ Unplug it.
 
 1. Find the arrow on the cell's label. It must point **down**, and the **wired end goes towards the USB window**.
 2. Stand the cell on the raised block and line up the two holes.
-3. Lay a **steel strip** in the recess underneath, then fit two **M4 × 10** screws through it. Start both by hand, then tighten with a short 3 mm key until snug, and stop there. The strip spreads the pressure, but there is still plastic between it and the cell.
+3. Drop a **steel plate** into the pocket underneath, then fit two **M4 × 10** screws through it. Start both by hand, then tighten with a short 3 mm key until snug, and stop there. The plate spreads the pressure, but there is still plastic between it and the cell.
 4. Tighten them again a day later, before you calibrate: the plastic settles.
 5. Push a cable tie through the tunnel in the small block next to the cell. Tie the lead down, leaving a little slack between the tie and the cell.
 
 **Check:**
 
 - [ ] The cell is parallel to the walls, and its free end touches nothing
-- [ ] The screw heads are inside the recess, not proud of the underside
+- [ ] The screw heads are inside the pocket, not proud of the underside
 - [ ] Pulling on the lead moves the tie, not the cell
 
 ## 10. Fit the tare button
@@ -354,7 +354,7 @@ Four clips in the floor lead the button and battery wires around the free end of
 ![Carrier](images/steps/carrier.jpg)
 
 1. Lay the carrier on the free end of the cell, magnets and raised rib **up**, with its open slot over the rest of the cell.
-2. Lay the second **steel strip** in the recess, then two **M4 × 10** screws from above, snug. The heads must sit below the top of the rib.
+2. Drop the second **steel plate** into its pocket, then two **M4 × 10** screws from above, snug. The heads must sit below the top of the rib.
 
 ![Platter](images/steps/platter.jpg)
 
@@ -384,7 +384,7 @@ Threadlocker is optional. Use a drop of a low-strength one on the thread only, s
 ## 15. Seal the underside
 
 1. Stick the four feet into their round pockets.
-2. Cover the screw recess and the five small key holes with waterproof vinyl tape. Don't skip the recess: it opens into the case.
+2. Cover the screw pocket and the five small key holes with waterproof vinyl tape. Don't skip the pocket: it opens into the case.
 3. Leave the four **3 mm drain holes** open. They let water out if some gets in.
 4. Fit a USB-C dust plug when no cable is in.
 

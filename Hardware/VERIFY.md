@@ -14,7 +14,7 @@ Parts from a printing service vary more than the fits allow for. Test the coupon
 ## Print and fit
 
 - [ ] Every coupon feature
-- [ ] Bridges over the USB opening and the screw recesses are flat enough for the steel strip to seat
+- [ ] Bridges over the USB opening and the screw pockets are flat enough for the steel plate to seat
 - [ ] Inserts stay put when a stop is pressed hard. There is 1.8 mm of floor under the cell's stop
 - [ ] The nylon screw beside the antenna holds in its bare 2.6 mm hole, and still does after five refits
 - [ ] Water poured on the floor inside (no electronics fitted) runs out of the four drain holes and doesn't reach the battery's raised strips
@@ -41,7 +41,7 @@ Parts from a printing service vary more than the fits allow for. Test the coupon
 - [ ] **USB-edge test:** 500 g at the left edge. This is what the carrier is meant to fix
 - [ ] Noise: `noise 800`. The rev A prototype measured about 0.017 g sd filtered at rest; rev B should be compared with that, not assumed equal
 - [ ] Linearity with at least three weights; return to zero after each
-- [ ] Creep: 300 g for 10 minutes with `log`. Repeat a week later, since PETG settles under screws even with the steel strips. Check that the four M4 screws are still snug
+- [ ] Creep: 300 g for 10 minutes with `log`. Repeat a week later, since PETG settles under screws even with the steel plates. Check that the four M4 screws are still snug
 - [ ] Heat: a cup of hot water for 5 minutes, then remove it and watch the zero
 
 ## Overload and load path

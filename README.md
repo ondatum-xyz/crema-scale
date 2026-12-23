@@ -1,13 +1,20 @@
-# Crema Scale
+# Crema Tara
 
-A Bluetooth espresso scale you can print and build yourself. It streams weight to a phone 20 times a second, and works with the Crema iOS app or anything else that speaks its [protocol](PROTOCOL.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Hardware/images/logo-dark.svg">
+  <img src="Hardware/images/logo.svg" alt="Crema Tara, by Ondatum" width="420">
+</picture>
+
+**Tara** is an open-source espresso scale. Its name is Italian for *tare*, which is what its one button does.
+
+It is a Bluetooth scale you can print and build yourself. It streams weight to a phone 20 times a second, and works with the Crema iOS app or anything else that speaks its [protocol](PROTOCOL.md).
 
 ![The assembled scale](Hardware/images/assembled.png)
 
 > [!WARNING]
 > **Not waterproof. It has no IP rating, and it is an untested prototype.** Keep water away from it, don't rinse it, and never leave a battery-powered one charging unattended. You build and use it at your own risk: read [Safety](#safety) first.
 
-The electronics and firmware run on a working prototype. This enclosure (rev B.4) and the carrier board have been designed and checked in CAD, but not made yet, and the accuracy hasn't been measured.
+The electronics and firmware run on a working prototype. This enclosure (rev B.5) and the carrier board have been designed and checked in CAD, but not made yet, and the accuracy hasn't been measured.
 
 | Folder | What |
 |---|---|

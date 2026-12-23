@@ -1,5 +1,14 @@
 # Changelog
 
+## Rev B.5
+
+- **The scale has a name: Crema Tara.** The app and the firmware still call it `Crema`, so nothing needs pairing again.
+- **A new logo** in the underside and on the back of the carrier board: a cup on its dial, over lettering drawn in single strokes of even width. `cad/logo.py` draws it, so no font is needed. The board's copper, holes and outline are unchanged, so it stays rev C.
+- **Pill-shaped pockets for the load-cell screws**, in the base and the carrier, in place of rectangular ones. The round ends are centred on the screws.
+- **The steel plate under each pair has round ends too**, to fit, and is 1 mm longer: 15.5 × 8 × 1 mm. It has about 1.7 times the area of the bare heads. An old rectangular strip doesn't fit a new part unless you file its corners round.
+- A 0.5 mm chamfer at the mouth of all seven insert holes, and in the fit coupon. It centres the insert and gives the plastic it pushes up somewhere to go.
+- The base, the carrier and the coupon changed. Rev B.4 prints still work, with the old strips.
+
 ## Rev B.4
 
 - The wire clip beside the board is 2 mm lower and holds one pair of wires, so the plugs of the rev C board slide in and out over it.

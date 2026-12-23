@@ -158,5 +158,12 @@ class Board:
         t = pcbnew.PCB_TEXT(self.b); t.SetText(s); t.SetPosition(self.pt(x, y)); t.SetLayer(self.b.GetLayerID(layer)); t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size))); t.SetTextThickness(FromMM(max(0.12, size * 0.15)))
         t.SetTextAngleDegrees(rot); t.SetMirrored(layer.startswith("B."))
         t.SetHorizJustify({"c": pcbnew.GR_TEXT_H_ALIGN_CENTER, "l": pcbnew.GR_TEXT_H_ALIGN_LEFT, "r": pcbnew.GR_TEXT_H_ALIGN_RIGHT}[just]); self.b.Add(t)
+    def art(self, strokes, x, y, scale=1.0, layer="F.SilkS"):
+        """Line art: (width, centre line) pairs, centred on x, y. Mirrored on the back."""
+        m = -scale if layer.startswith("B.") else scale
+        for w, pts in strokes:
+            for p, q in zip(pts, pts[1:]):
+                s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(self.pt(x + m * p[0], y + scale * p[1])); s.SetEnd(self.pt(x + m * q[0], y + scale * q[1]))
+                s.SetLayer(self.b.GetLayerID(layer)); s.SetWidth(FromMM(w * scale)); self.b.Add(s)
     def save(self):   # copper areas are filled by kicad-cli (run.sh)
         pcbnew.SaveBoard(str(self.path), self.b)
