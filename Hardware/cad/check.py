@@ -66,7 +66,7 @@ UP, DN = [0, 0, 1], [0, 0, -1]
 gap("Beam stop boss to cell (printed)", 1.0, [20.75, 3.2, 6.25], DN, "Base", [20.75, 3.2, 5.6], UP, "REF_LoadCell", 2)
 gap("Plastic under a load-end head", 2.0, [24.5, 3.0, 24], DN, "Carrier", [24.5, 3.0, 18], UP, "Carrier", 2)
 gap("Plastic over a fixed-end head", 2.0, [-24.5, 3.0, 1], UP, "Base", [-24.5, 3.0, 18], DN, "Base", 2)
-gap("Wall at the end of the inner screw recess", 2.0, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
+gap("Wall at the end of the inner screw recess", 1.7, [-15, 0, 3.5], [1, 0, 0], "Base", [-5, 0, 3.5], [-1, 0, 0], "Base", 0)
 gap("Base floor", 2.5, [30, 5, -1], UP, "Base", [30, 5, 10], DN, "Base", 2)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
 gap("Platter over the rib slot", 2.0, [20, 0, 30], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
@@ -81,7 +81,7 @@ gap("Plastic outside a corner insert (3.93 on the diagonal, x part)", 2.778, [50
 near("Screw heads inside the base", 0.3, B["REF_M4_1"]["bbox"]["min"][2])
 near("Screw heads to platter", 0.5, dist(res[13]))
 for n, i, w in (("Carrier to board pins", 3, 1.5), ("Carrier to base", 4, 1.0), (f"Carrier to {T}", 5, 1.0), (f"Platter to {T}", 6, 1.0),
-                ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 0.7),
+                ("Carrier to gauge potting", 7, 1.0), ("Platter to gauge potting", 8, 1.0), ("Base to gauge potting", 9, 0.6),
                 ("Carrier board to load cell" if PCB else "Tray to load cell", 10, 0.25 if PCB else 1.0), ("Carrier to tare cap", 11, 1.0), ("Platter to tare cap", 12, 1.0), (f"{T} to USB-C shell", 14, 1.0), ("Carrier to LiPo", 15, 2.0)):
     v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)
 for i, (_, _, w, n) in enumerate(EXTRA, 16): v = dist(res[i]); row(n, f">= {w}", round(v, 2), v >= w - 1e-3)

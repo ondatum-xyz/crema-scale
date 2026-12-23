@@ -238,7 +238,7 @@ Unplug it.
 
 ![The load cell and its two lower screws](images/steps/cell.jpg)
 
-![The raised block, with a step that closes the end of the screw recess](images/steps/mount.jpg)
+![The raised block. Its sloped face closes the end of the screw recess](images/steps/mount.jpg)
 
 1. Find the arrow on the cell's label. It must point **down**, and the **wired end goes towards the USB window**.
 2. Stand the cell on the raised block and line up the two holes.

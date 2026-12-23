@@ -207,10 +207,13 @@ def base():
     cmd("solid.combine", target=b, tools=["PocketTool"], operation="cut", name="BasePocket")
     # fixed end of the cell
     box("Pedestal", ("-(beam_L/2 + end_ext)", "-(beam_L/2) + clamp_fix"), (-10, 10), ("floor_t - 0.5", "beam_z0"), "join", on=b)
-    # close the end of the inner screw's recess: a roof beside the cell's coating, then a wall below it.
-    # The coating starts 17 mm from the cell's end and hangs 1.1 mm below the cell.
-    box("PedStep", ("-(beam_L/2) + clamp_fix - 0.5", "-(beam_L/2) + hole_b + cbore_x + 0.15"), (-10, 10), ("floor_t - 0.5", "beam_z0 - 1"), "join", on=b)
-    box("PedEnd", ("-(beam_L/2) + clamp_fix - 0.5", "-(beam_L/2) + hole_b + cbore_x + cbore_wall"), (-10, 10), ("floor_t - 0.5", "cbore_h"), "join", on=b)
+    # a 45 degree slope closes the end of the inner screw's recess. It runs midway between the recess and the
+    # cell's coating, which starts 17 mm from the cell's end and hangs 1.1 mm below the cell. On XZ, sketch y = -z.
+    px, z0, z1 = "-(beam_L/2) + clamp_fix", "floor_t - 0.5", "beam_z0"
+    cmd("sketch.create", plane="XZ", offset="-10", name="PedSlopeSk")
+    cmd("sketch.line", points=[[e(x), f"-({z})"] for x, z in ((px + " - 0.5", z0), (px + " - 0.5", z1), (px, z1), (f"{px} + ({z1}) - ({z0})", z0))], closed=True)
+    cmd("sketch.finish")
+    cmd("solid.extrude", distance=20, operation="join", targets=[b], name="PedSlope")
     headpocket("FixCbore", "-(beam_L/2) + hole_a", "-(beam_L/2) + hole_b", (-1, "cbore_h"), b)
     for n, a in (("Outer", "hole_a"), ("Inner", "hole_b")):
         x = f"-(beam_L/2) + {a}"

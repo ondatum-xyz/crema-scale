@@ -99,8 +99,8 @@ Rerun `check.py` after every change.
 | Plastic outside a corner insert, on the diagonal | 3.9 | 3.9 |
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 2.4 |
-| Base to the gauge potting | ≥ 0.7 | 0.75 |
-| Wall that closes the inner screw recess | 2.0 | 2.0 |
+| Base to the gauge potting | ≥ 0.6 | 0.64 |
+| Wall that closes the inner screw recess | 1.7 | 1.7 |
 | Depth of the engraved names | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |

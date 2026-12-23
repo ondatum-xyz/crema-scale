@@ -1226,39 +1226,50 @@
    }
   },
   {
-   "command": "solid.box",
+   "command": "sketch.create",
    "params": {
-    "corner": [
-     "-(beam_L/2) + clamp_fix - 0.5",
-     "-10",
-     "floor_t - 0.5"
-    ],
-    "length": "(-(beam_L/2) + hole_b + cbore_x + 0.15) - (-(beam_L/2) + clamp_fix - 0.5)",
-    "width": "(10) - (-10)",
-    "height": "(beam_z0 - 1) - (floor_t - 0.5)",
-    "operation": "join",
-    "name": "PedStep",
-    "targets": [
-     "Base"
-    ]
+    "plane": "XZ",
+    "offset": "-10",
+    "name": "PedSlopeSk"
    }
   },
   {
-   "command": "solid.box",
+   "command": "sketch.line",
    "params": {
-    "corner": [
-     "-(beam_L/2) + clamp_fix - 0.5",
-     "-10",
-     "floor_t - 0.5"
+    "points": [
+     [
+      "-(beam_L/2) + clamp_fix - 0.5",
+      "-(floor_t - 0.5)"
+     ],
+     [
+      "-(beam_L/2) + clamp_fix - 0.5",
+      "-(beam_z0)"
+     ],
+     [
+      "-(beam_L/2) + clamp_fix",
+      "-(beam_z0)"
+     ],
+     [
+      "-(beam_L/2) + clamp_fix + (beam_z0) - (floor_t - 0.5)",
+      "-(floor_t - 0.5)"
+     ]
     ],
-    "length": "(-(beam_L/2) + hole_b + cbore_x + cbore_wall) - (-(beam_L/2) + clamp_fix - 0.5)",
-    "width": "(10) - (-10)",
-    "height": "(cbore_h) - (floor_t - 0.5)",
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 20,
     "operation": "join",
-    "name": "PedEnd",
     "targets": [
      "Base"
-    ]
+    ],
+    "name": "PedSlope"
    }
   },
   {

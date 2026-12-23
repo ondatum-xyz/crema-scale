@@ -5,7 +5,7 @@
 - **The tare button can now be assembled.** In rev B.1 the cap had to pass between the wall and a fixed switch holder with 0.3 mm to spare in total, and only glue held the switch. The switch now sits on a small bracket (`switch-bracket.stl`) that goes in after the cap, slides to set the feel, and is held by one M3 × 6 screw.
 - `check.py` moves the cap, switch, electronics, load cell and carrier along their assembly paths and measures the tightest gap.
 - One base for both wiring versions, checked on every export. `small-parts.stl` prints the small parts for both.
-- The recess of the inner load-cell screw is closed at the end. It used to break out through the end of the raised block.
+- The recess of the inner load-cell screw is closed at the end by a sloped face. It used to break out through the end of the raised block.
 - Print files with looser fits for black nylon, white resin and clear resin.
 - "crema" and "ondatum" on the underside of the base and on the carrier board.
 - The battery plug's polarity is confirmed against Adafruit's and SparkFun's board files. No wiring change.
