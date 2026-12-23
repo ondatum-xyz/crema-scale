@@ -1,6 +1,6 @@
 # Crema Open: a Bluetooth espresso scale you can print
 
-Rev B.3 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
+Rev B.4 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
@@ -86,7 +86,7 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **86 of 86 pass** for the stacked build, and **94 of 94** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **86 of 86 pass** for the stacked build, and **103 of 103** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|

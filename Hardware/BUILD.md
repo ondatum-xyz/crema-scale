@@ -5,7 +5,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 > [!WARNING]
 > **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-> **Status:** rev B.3 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
+> **Status:** rev B.4 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
 **Steps**
 
@@ -158,7 +158,7 @@ The board and its parts list are described on [its own page](pcb/README.md).
 
 1. **Q1**, only if you'll use a battery. It is the one small part: tin one pad, tack a leg, check it is straight, then solder the other two. It only fits one way.
 2. **C1** (10 µF) and **C2** (100 nF). Either way round.
-3. **R1** (1 kΩ), either way round. Then **J1, J2, J3**: match the outline printed on the board. J2 is only for a battery.
+3. **R1** (1 kΩ), either way round. Then **J1, J2, J3**: match the outline printed on the board, with the openings facing off the end of the board. Press them flat before you solder. J2 is only for a battery.
 4. **Pin headers**: push the short ends down through the board, black plastic on top. Solder one pin at each end, check they stand upright, then do the rest. Trim the tails underneath to 1.5 mm.
 5. **Modules**, chip side up: the Pro Micro with its **USB-C over the "USB-C" mark**, the CJMCU-1232 with its **crystal at the "crystal end" mark**. Solder, then trim the pins on top.
 6. **Load-cell lead.** Join the cell's wires to a 4-pin JST PH lead by colour and cover each joint with heat-shrink: red to **R**, green to **G**, white to **W**, black to **B**. Leads don't follow a colour code, so go by the letters on the board, not the lead's own colours.
@@ -320,7 +320,7 @@ Both versions drop into the same window and use the same two bosses.
 2. Slide the USB face onto the USB-C socket, with its foot flat on the board. Hold them together: the face can't be added afterwards.
 3. Lower both, face into the window, and check that no wire is pinched.
 4. Fit the **M3 × 8 steel** screw through the foot and the **M3 × 6 nylon** screw beside the antenna. No metal there: it weakens the Bluetooth signal.
-5. With **USB unplugged**, plug in the load cell (J1), the button (J3) and the battery if you have one (J2). J2 and J3 are the same size: the battery goes in the one marked **LiPo**, nearest the load cell.
+5. With **USB unplugged**, plug in the load cell (J1), the button (J3) and the battery if you have one (J2). The plugs slide in sideways, from the wall. There is about 10 mm of room, so push them home with a fingertip or a blunt tool, never by the wires. J2 and J3 are the same size: the battery goes in the one marked **LiPo**, nearest the load cell.
 
 **Hand-wired stack**
 
@@ -337,8 +337,8 @@ Both versions drop into the same window and use the same two bosses.
 Four clips in the floor lead the button and battery wires around the free end of the load cell.
 
 1. Press the wires into each clip **one at a time**. The mouth is 1.2 mm wide, so ordinary plug leads, 1.3 to 1.6 mm across, press through and stay in. Thinner wires can lift out: add a dab of hot glue. Don't bend the fingers open, above all in resin.
-2. Battery: along the clip beside the battery, then join the button wires in the other three.
-3. Load cell: from its cable tie, along the floor **under the front edge of the board** (or tray), through the gap in the cross rib. On the carrier board, come up at the far end to J1. Keep these wires out of the space between the two modules: the antenna is there.
+2. Battery: along the clip beside the battery, then with the button wires through the next two. The last clip, beside the board, is lower and only has room for the button wires.
+3. Load cell: from its cable tie, along the floor **under the front edge of the board** (or tray), through the gap in the cross rib. On the carrier board, come up between the end of the board and the wall, just past the last clip, and turn into J1. Keep these wires out of the space between the two modules: the antenna is there.
 4. Tape down any loop that stands up.
 
 **Check:**

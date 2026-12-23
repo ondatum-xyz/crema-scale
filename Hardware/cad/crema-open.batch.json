@@ -408,6 +408,15 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "clip_hn",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "the clip beside the board: lower, for one pair of wires, so the plugs slide out over it"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "spine_h",
     "expression": "8 mm",
     "unit": "mm",
@@ -3666,23 +3675,23 @@
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2)",
-      "-(floor_t + clip_h)"
+      "-(floor_t + clip_hn)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2 + 0.4)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 + 0.4)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ]
     ],
     "closed": true
@@ -3725,23 +3734,23 @@
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2)",
-      "-(floor_t + clip_h)"
+      "-(floor_t + clip_hn)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2 + 0.4)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 + 0.4)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ]
     ],
     "closed": true

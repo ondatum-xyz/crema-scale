@@ -8,14 +8,14 @@ A two-layer board that replaces the hand wiring. The Pro Micro nRF52840 and the 
 
 ## Order it
 
-Upload [`fab/crema-carrier-B-gerbers.zip`](fab/crema-carrier-B-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 73.6 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine. [ORDERING.md](../ORDERING.md#2-carrier-board) lists the settings.
+Upload [`fab/crema-carrier-C-gerbers.zip`](fab/crema-carrier-C-gerbers.zip) to any board maker: 2 layers, 1.6 mm, 1 oz copper, any colour. It is 75.5 × 34.9 mm. The smallest track is 0.25 mm, so the cheapest process is fine. [ORDERING.md](../ORDERING.md#2-carrier-board) lists the settings.
 
 | Ref | Part | Note |
 |---|---|---|
 | U1 | Pro Micro nRF52840 (SuperMini, nice!nano v2 compatible) | 2 × 13 pins, rows 15.24 mm apart |
 | U2 | CJMCU-1232 | 2 × 9 pins, rows 15.24 mm apart |
-| J1 | JST PH, 4-pin, vertical (B4B-PH-K) | load cell |
-| J2, J3 | JST PH, 2-pin, vertical (B2B-PH-K) | battery (optional), tare button |
+| J1 | JST PH, 4-pin, side entry (S4B-PH-K) | load cell |
+| J2, J3 | JST PH, 2-pin, side entry (S2B-PH-K) | battery (optional), tare button |
 | Q1 | AO3401A, SOT-23 | blocks a reversed battery. Only needed with a battery |
 | R1 | 1 kΩ, ¼ W axial | protects the tare pin if a battery is plugged into J3 by mistake |
 | C1 | 10 µF ceramic, 5 mm radial | |
@@ -34,6 +34,8 @@ The [build guide](../BUILD.md#7a-carrier-board) has this step by step, with the 
 4. Join the load cell to the J1 lead by colour: R (E+), G (S+), W (S−), B (E−). If pressing down makes the weight fall, swap green and white.
 
 All three plugs are at the end away from the antenna, so no wire has to cross in front of it. J2 and J3 take the same plug: the battery's is marked **LiPo**.
+
+The plugs go in from the side, so buy the side-entry sockets (part numbers starting with **S**, not B). The usual vertical ones would have their wires bending just under the moving platter.
 
 **Before you connect a battery, unplug USB.** J2 is a 2-pin JST PH with + on circuit 1 and − on circuit 2. That is the same way round as Adafruit's Feather and SparkFun's Thing Plus boards, checked against their published board files. It is a common habit, not a standard, and packs from other sellers come in both polarities. Check yours against the + and − marks with a multimeter. Q1 is there to block a reversed cell, so the scale should just stay off, but **nobody has tested it on a real board**. That is with USB unplugged: with USB in, the module drives its own battery pin, and that could hold Q1 on. Don't bridge Q1's pads: without it a reversed cell destroys the board.
 

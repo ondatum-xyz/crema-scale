@@ -41,8 +41,12 @@ def dist(r):
     n = r.get("near") or []
     return min((x.get("distance_mm", x.get("distance", x.get("clearance"))) for x in n), default=99)
 
-EXTRA = [("Base", "REF_McuTailsS", 0.5, "Base to MCU solder tails"), ("Base", "REF_AdsTailsS", 0.5, "Base to ADC solder tails"), ("Base", "REF_AdsTailsN", 0.5, "Base to ADC solder tails, far row"), ("Carrier", "REF_Plug_Tare", 1.0, "Carrier to the tare plug and wires"),
-         ("Platter", "REF_Plug_Cell", 1.0, "Platter to the load cell plug and wires"), ("Platter", "REF_Plug_LiPo", 1.0, "Platter to the battery plug and wires"), ("Carrier", "REF_Plug_Cell", 1.0, "Carrier to the load cell plug"), ("REF_M3_A", "REF_MCU", 0.5, "Face plate screw to the MCU module")] if PCB else []
+EXTRA = [("Base", "REF_McuTailsS", 0.5, "Base to MCU solder tails"), ("Base", "REF_AdsTailsS", 0.5, "Base to ADC solder tails"), ("Base", "REF_AdsTailsN", 0.5, "Base to ADC solder tails, far row"), 
+         ("Carrier", "REF_Plug_Tare", 5.0, "Carrier to the tare plug"), ("Platter", "REF_Plug_Cell", 5.0, "Platter to the load cell plug"), ("Platter", "REF_Plug_LiPo", 5.0, "Platter to the battery plug"), ("Carrier", "REF_Plug_Cell", 5.0, "Carrier to the load cell plug"),
+         ("Base", "REF_Plug_Tare", 1.5, "Corner post to the tare plug"), ("Base", "REF_Plug_LiPo", 0.5, "Wire clip to the battery plug"), ("REF_LoadCell", "REF_Plug_LiPo", 1.0, "Load cell to the battery plug"),
+         ("Base", "REF_PlugWay_Cell", 0.2, "The load cell plug can slide out"), ("Base", "REF_PlugWay_LiPo", 0.2, "The battery plug can slide out"), ("Base", "REF_PlugWay_Tare", 0.2, "The tare plug can slide out"),
+         ("Base", "REF_PlugTails_Cell", 0.5, "Base to the load cell plug's solder tails"), ("Base", "REF_PlugTails_LiPo", 0.5, "Base to the battery plug's solder tails"), ("Base", "REF_PlugTails_Tare", 0.5, "Base to the tare plug's solder tails"),
+         ("REF_M3_A", "REF_MCU", 0.5, "Face plate screw to the MCU module")] if PCB else []
 print("result | check | expected | measured")
 res, err = run([{"command": "inspect.measure", "params": {}}, {"command": "inspect.interference", "params": {}},
     clear("Base", "Platter"), clear("Carrier", TOP), clear("Carrier", "Base"), clear("Carrier", T),
@@ -81,9 +85,9 @@ gap("Floor rib height", 2.5, [15, 9.2, 5.9], DN, "Base", [30, 5, 10], DN, "Base"
 gap("Rib under the load cell to the cell (1.0 of overload travel)", 2.3, [20.75, 5.8, 7], DN, "Base", [20.75, 5.8, 6.6], UP, "REF_LoadCell", 2)
 D = 0.70710678
 gap("Plastic across the floor-to-wall corner (x part)", 1.836, [50, 5, -4], [-D, 0, D], "Base", [38, 5, 8], [D, 0, -D], "Base", 0)
-for n, o, ax in (("battery", [14, -17], 0), ("south", [28, -16.5], 1), ("east", [38.7, 0], 0), ("north", [38.7, 17], 0)):
+for n, o, ax, lo in (("battery", [14, -17], 0, 0), ("south", [28, -16.5], 1, 0), ("east", [38.7, 0], 0, 0), ("north", [38.7, 17], 0, 2)):
     P, M = [0, 0, 0], [0, 0, 0]; P[ax], M[ax] = 1, -1
-    gap(f"Wire clip, {n}: channel", 3.2, o + [4.5], P, "Base", o + [4.5], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.2, o + [7.7], P, "Base", o + [7.7], M, "Base", ax)
+    gap(f"Wire clip, {n}: channel", 3.2, o + [4.5 - lo / 2], P, "Base", o + [4.5 - lo / 2], M, "Base", ax); gap(f"Wire clip, {n}: mouth", 1.2, o + [7.7 - lo], P, "Base", o + [7.7 - lo], M, "Base", ax)
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
 gap("Platter over the rib slot", 2.0, [20, 0, 32], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
 gap("Platter over a magnet", 2.4, [25, 25, 32], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
@@ -122,7 +126,7 @@ def path(moving, against, points):
     r, err = run(cmds)
     if err: return None, err
     gaps = [dist(x) for x in r[1::2]]; i = gaps.index(min(gaps)); return gaps[i], points[i]
-BRD = ["UsbFace", "REF_Carrier_PCB", "REF_MCU", "REF_USBC", "REF_ADC", "REF_McuTailsS", "REF_McuTailsN", "REF_AdsTailsS", "REF_AdsTailsN"] if PCB else [n for n in B if n == "Tray" or n.startswith("REF_") and n[4:7] in ("MCU", "USB", "ADC")]
+BRD = ["UsbFace", "REF_Carrier_PCB", "REF_MCU", "REF_USBC", "REF_ADC", "REF_McuTailsS", "REF_McuTailsN", "REF_AdsTailsS", "REF_AdsTailsN"] + [f"REF_Plug{t}_{n}" for t in ("", "Tails") for n in ("Cell", "LiPo", "Tare")] if PCB else [n for n in B if n == "Tray" or n.startswith("REF_") and n[4:7] in ("MCU", "USB", "ADC")]
 PATHS = {
     # the cap goes down behind the wall, then outward through its hole
     "Tare cap into the base, switch bracket out": (["TareCap"], ["Base"], down(4.2, low=0) + [(0, y, 0) for y in (3, 2, 1, 0.5)], 0.3),

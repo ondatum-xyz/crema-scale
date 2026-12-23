@@ -1,6 +1,6 @@
 #!/bin/sh
 # Factory files: gerbers and drill in fab/, and the schematic as a PDF. Run run.sh first.
-set -e; cd "$(dirname "$0")"; N=crema-carrier; R=B
+set -e; cd "$(dirname "$0")"; N=crema-carrier; R=C
 APP="${KICAD_APP:-/Applications/KiCad/KiCad.app}"; [ -d "$APP" ] || APP="$HOME/Applications/KiCad/KiCad.app"; CLI="$APP/Contents/MacOS/kicad-cli"
 T=$(mktemp -d); mkdir -p fab; HERE=$PWD; exec 2>/dev/null
 "$CLI" pcb export gerbers --no-protel-ext -l F.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts -o "$T/" $N.kicad_pcb

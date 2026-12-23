@@ -18,6 +18,7 @@ Parts from a printing service vary more than the fits allow for. Test the coupon
 - [ ] Inserts stay put when a stop is pressed hard. There is 1.8 mm of floor under the cell's stop
 - [ ] The nylon screw beside the antenna holds in its bare 2.6 mm hole, and still does after five refits
 - [ ] Water poured on the floor inside (no electronics fitted) runs out of the four drain holes and doesn't reach the battery's raised strips
+- [ ] With the board screwed in, each plug can be pushed home and pulled out again
 - [ ] Each wire clip keeps hold of a wire when the base is turned over
 - [ ] Tray face plate sits flush in the wall; two screws hold it against pushing and pulling a USB cable
 - [ ] The cap goes in from inside, and the switch bracket slides in behind it

@@ -408,6 +408,15 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "clip_hn",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "the clip beside the board: lower, for one pair of wires, so the plugs slide out over it"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "spine_h",
     "expression": "8 mm",
     "unit": "mm",
@@ -3729,23 +3738,23 @@
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2)",
-      "-(floor_t + clip_h)"
+      "-(floor_t + clip_hn)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2 + 0.4)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 + 0.4)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ],
      [
       "(B/2 - wall - 4.8) + 1*(clip_w/2 + clip_t)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ]
     ],
     "closed": true
@@ -3788,23 +3797,23 @@
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2)",
-      "-(floor_t + clip_h)"
+      "-(floor_t + clip_hn)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 - (clip_w - clip_m)/2)",
-      "-(floor_t + clip_h + (clip_w - clip_m)/2 + 0.4)"
+      "-(floor_t + clip_hn + (clip_w - clip_m)/2 + 0.4)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 + 0.4)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ],
      [
       "(B/2 - wall - 4.8) + -1*(clip_w/2 + clip_t)",
-      "-(floor_t + clip_h + 2*(clip_w - clip_m)/2 + 0.8)"
+      "-(floor_t + clip_hn + 2*(clip_w - clip_m)/2 + 0.8)"
      ]
     ],
     "closed": true
@@ -5781,11 +5790,19 @@
       "41.5"
      ],
      [
-      "31.5",
+      "33.4",
       "41.5"
      ],
      [
-      "31.5",
+      "33.4",
+      "9.1"
+     ],
+     [
+      "22.4",
+      "9.1"
+     ],
+     [
+      "22.4",
       "11"
      ],
      [
@@ -6111,13 +6128,13 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "25.6",
-     "20.05",
+     "25.25",
+     "16.5",
      "cb_z + cb_t"
     ],
-    "length": "(30.1) - (25.6)",
-    "width": "(29.95) - (20.05)",
-    "height": "(cb_z + cb_t + 10) - (cb_z + cb_t)",
+    "length": "(34.85) - (25.25)",
+    "width": "(26.4) - (16.5)",
+    "height": "(cb_z + cb_t + 4.8) - (cb_z + cb_t)",
     "operation": "new",
     "name": "REF_PlugCell",
     "body_name": "REF_Plug_Cell"
@@ -6127,13 +6144,45 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "25.6",
-     "12.45",
+     "34.86",
+     "16.55",
+     "cb_z + cb_t + 0.15"
+    ],
+    "length": "(39.7) - (34.86)",
+    "width": "(26.349999999999998) - (16.55)",
+    "height": "(cb_z + cb_t + 4.65) - (cb_z + cb_t + 0.15)",
+    "operation": "new",
+    "name": "REF_PlugWayCell",
+    "body_name": "REF_PlugWay_Cell"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "26.1",
+     "18.0",
+     "cb_z - 1.8"
+    ],
+    "length": "(27.1) - (26.1)",
+    "width": "(24.9) - (18.0)",
+    "height": "(cb_z) - (cb_z - 1.8)",
+    "operation": "new",
+    "name": "REF_PlugTailCell",
+    "body_name": "REF_PlugTails_Cell"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "25.25",
+     "9.55",
      "cb_z + cb_t"
     ],
-    "length": "(30.1) - (25.6)",
-    "width": "(18.35) - (12.45)",
-    "height": "(cb_z + cb_t + 10) - (cb_z + cb_t)",
+    "length": "(34.85) - (25.25)",
+    "width": "(15.45) - (9.55)",
+    "height": "(cb_z + cb_t + 4.8) - (cb_z + cb_t)",
     "operation": "new",
     "name": "REF_PlugLiPo",
     "body_name": "REF_Plug_LiPo"
@@ -6143,16 +6192,80 @@
    "command": "solid.box",
    "params": {
     "corner": [
-     "25.6",
-     "32.05",
+     "34.86",
+     "9.600000000000001",
+     "cb_z + cb_t + 0.15"
+    ],
+    "length": "(39.7) - (34.86)",
+    "width": "(15.399999999999999) - (9.600000000000001)",
+    "height": "(cb_z + cb_t + 4.65) - (cb_z + cb_t + 0.15)",
+    "operation": "new",
+    "name": "REF_PlugWayLiPo",
+    "body_name": "REF_PlugWay_LiPo"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "26.1",
+     "11.05",
+     "cb_z - 1.8"
+    ],
+    "length": "(27.1) - (26.1)",
+    "width": "(13.95) - (11.05)",
+    "height": "(cb_z) - (cb_z - 1.8)",
+    "operation": "new",
+    "name": "REF_PlugTailLiPo",
+    "body_name": "REF_PlugTails_LiPo"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "25.25",
+     "27.45",
      "cb_z + cb_t"
     ],
-    "length": "(30.1) - (25.6)",
-    "width": "(37.95) - (32.05)",
-    "height": "(cb_z + cb_t + 10) - (cb_z + cb_t)",
+    "length": "(34.85) - (25.25)",
+    "width": "(33.35) - (27.45)",
+    "height": "(cb_z + cb_t + 4.8) - (cb_z + cb_t)",
     "operation": "new",
     "name": "REF_PlugTare",
     "body_name": "REF_Plug_Tare"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "34.86",
+     "27.5",
+     "cb_z + cb_t + 0.15"
+    ],
+    "length": "(39.7) - (34.86)",
+    "width": "(33.300000000000004) - (27.5)",
+    "height": "(cb_z + cb_t + 4.65) - (cb_z + cb_t + 0.15)",
+    "operation": "new",
+    "name": "REF_PlugWayTare",
+    "body_name": "REF_PlugWay_Tare"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "26.1",
+     "28.95",
+     "cb_z - 1.8"
+    ],
+    "length": "(27.1) - (26.1)",
+    "width": "(31.85) - (28.95)",
+    "height": "(cb_z) - (cb_z - 1.8)",
+    "operation": "new",
+    "name": "REF_PlugTailTare",
+    "body_name": "REF_PlugTails_Tare"
    }
   },
   {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crema Open scale, rev B.3: writes the SolidCraft command script (crema-open.batch.json).
+"""Crema Open scale, rev B.4: writes the SolidCraft command script (crema-open.batch.json).
 
     python3 build.py                                  # write the script
     solidcraft-cli run crema-open.batch.json --save crema-open.sc
@@ -63,6 +63,7 @@ PARAMS = [
  ("clip_m", "1.2", "wire clips: mouth. Each wire is pressed through on its own; its insulation gives, not the clip"),
  ("clip_t", "1.4", "wire clips: finger thickness"),
  ("clip_h", "4", "wire clips: channel height below the lips"),
+ ("clip_hn", "2", "the clip beside the board: lower, for one pair of wires, so the plugs slide out over it"),
  ("spine_h", "8", "height of the long rib between the load cell and the battery"),
  ("gus_d", "4", "wall gussets, depth at the floor"),
  ("ped_h", "max(3, cbore_h + seat_fix - floor_t)", "pedestal height above the floor"),
@@ -254,9 +255,9 @@ def stiffeners(b, hi):
     # the board sits 2 mm from the +Y wall: a shallow upright instead of a gusset
     gusset("UprightN", "YZ", "tb_bx", hi, 1, b, upright=True)
 
-def clip(name, x, y, along, on):
+def clip(name, x, y, along, on, h="clip_h"):
     """Two fingers with 45 degree lips. The wires run along X or Y."""
-    l = "(clip_w - clip_m)/2"; z = "floor_t + clip_h"
+    l = "(clip_w - clip_m)/2"; z = f"floor_t + {h}"
     prof = [("clip_w/2 + clip_t", "floor_t - 0.5"), ("clip_w/2", "floor_t - 0.5"), ("clip_w/2", z), (f"clip_w/2 - {l}", f"{z} + {l}"), (f"clip_w/2 - {l}", f"{z} + {l} + 0.4"),
             ("clip_w/2 + 0.4", f"{z} + 2*{l} + 0.8"), ("clip_w/2 + clip_t", f"{z} + 2*{l} + 0.8")]
     for n, sg in (("A", 1), ("B", -1)):
@@ -333,7 +334,7 @@ def base():
     for s, x0, x1 in (("L", "btn_x - sb_hw - sb_clr - 1.6", "btn_x - sb_hw - sb_clr"), ("R", "btn_x + sb_hw + sb_clr", "btn_x + sb_hw + sb_clr + 1.6")):
         box(f"SwGuide{s}", (x0, x1), ("sb_yb - 1.5", "sb_ys + 4.5"), ("sb_z - 0.5", "sb_z + 2"), "join", on=b)
     cyl("SwInsert", "insert_d", "btn_x", "sb_ys", ("sb_z - insert_h", "sb_z + 1"), "cut", on=b)
-    for n, x, y, along in CLIPS: clip(n, x, y, along, b)
+    for n, x, y, along in CLIPS: clip(n, x, y, along, b, "clip_hn" if n == "ClipNorth" else "clip_h")
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"FootPocket{i}", "feet_d", f"{sx}*feet_xy", f"{sy}*feet_xy", (-1, "feet_dp"), "cut", on=b)
     fillet("BaseCorners", corners(46, 10), "R_plat - skirt_t - gap_r", b)
@@ -372,7 +373,7 @@ def tray():
     box("UsbOpening", ("-B/2 - 1", f"{xf2} + 0.1"), ("brd_y - usb_w/2", "brd_y + usb_w/2"), ("usb_z - usb_h/2", "usb_z + usb_h/2"), "cut", on=t)
     fillet("UsbCorners", [[-44, 23 + a*6.25, 12.6 + b*3.5] for a in (1, -1) for b in (1, -1)], "usb_r", t)
 
-PCB_OUTLINE = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (31.5, 41.5), (31.5, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]   # as in ../pcb/build.py
+PCB_OUTLINE = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (33.4, 41.5), (33.4, 9.1), (22.4, 9.1), (22.4, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]   # as in ../pcb/build.py
 PCB_PARAMS = [
  ("cb_z", "tray_z", "carrier board underside, on the tray bosses"), ("cb_t", "1.6", "carrier board thickness"),
  ("cb_pm_z", "cb_z + cb_t + hdr_h", "module undersides"), ("cb_usb_z", "cb_pm_z + pm_pcb_t + usb_c", "USB-C centre height"),
@@ -407,9 +408,11 @@ def carrier_refs():
         for m, a, b in (("Mcu", -42, "-9.2"), ("Ads", "cb_ads_x0 + 0.3", "cb_ads_x0 + ads_L - 0.3")):
             box(f"REF_{m}Hdr{n}", (a, b), (y + " - 1.27", y + " + 1.27"), ("cb_z + cb_t", "cb_pm_z"), body=f"REF_{m}Header{n}")
             box(f"REF_{m}Tail{n}", (a, b), (y + " - 0.8", y + " + 0.8"), ("cb_z - cb_tail", "cb_z"), body=f"REF_{m}Tails{n}")
-    # JST PH plugs, 10 mm to the top of the bent wires; capacitors
-    for n, X, Y in (("Cell", (25.6, 30.1), (20.05, 29.95)), ("LiPo", (25.6, 30.1), (12.45, 18.35)), ("Tare", (25.6, 30.1), (32.05, 37.95))):
-        box(f"REF_Plug{n}", X, Y, ("cb_z + cb_t", "cb_z + cb_t + 10"), body=f"REF_Plug_{n}")
+    # JST PH side-entry headers with their plugs in (9.6 x 4.8 mm, from JST's drawing), the solder tails, and the way each plug slides out
+    for n, y0, y1 in (("Cell", 16.5, 26.4), ("LiPo", 9.55, 15.45), ("Tare", 27.45, 33.35)):
+        box(f"REF_Plug{n}", (25.25, 34.85), (y0, y1), ("cb_z + cb_t", "cb_z + cb_t + 4.8"), body=f"REF_Plug_{n}")
+        box(f"REF_PlugWay{n}", (34.86, 39.7), (y0 + 0.05, y1 - 0.05), ("cb_z + cb_t + 0.15", "cb_z + cb_t + 4.65"), body=f"REF_PlugWay_{n}")
+        box(f"REF_PlugTail{n}", (26.1, 27.1), (y0 + 1.5, y1 - 1.5), ("cb_z - 1.8", "cb_z"), body=f"REF_PlugTails_{n}")
     box("REF_R1", (3, 10.6), (36.75, 39.25), ("cb_z + cb_t", "cb_z + cb_t + 2.5"), body="REF_Resistor")
     box("REF_Caps", (13.2, 25.3), (35.7, 38.3), ("cb_z + cb_t", "cb_z + cb_t + 6"), body="REF_Capacitors")
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crema carrier board, rev B. Writes the KiCad project: schematic, board, and the two module footprints.
+"""Crema carrier board, rev C. Writes the KiCad project: schematic, board, and the two module footprints.
 
 Run with KiCad's Python (see README.md). x and y are the enclosure's coordinates in mm (Hardware cad/build.py).
 """
@@ -7,7 +7,7 @@ import json, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 import sys; sys.path.insert(0, str(HERE))
 import kigen as k
-NAME, REV = "crema-carrier", "B"
+NAME, REV = "crema-carrier", "C"
 
 # ---- modules: pin 1 of each row is the end away from the USB-C (MCU) or the crystal end (ADC); chip side up
 MCU_A = ["D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "GND", "GND", "D0", "D1", "B-"]
@@ -48,16 +48,16 @@ G, V = "GND", "+3V3"
 mcu = rows(MCU_A, MCU_B, {("A", "D9"): "TARE", ("A", "D5"): "ADC_SPEED", ("A", "D4"): "ADC_PDWN", ("A", "D3"): "ADC_SCLK", ("A", "D2"): "ADC_DOUT", ("A", "GND"): G, ("A", "B-"): G, ("B", "GND"): G, ("B", "VCC"): V, ("B", "B+"): "BAT+"})
 adc = rows(ADC_A, ADC_B, {("A", "+5V"): V, ("A", "GND"): G, ("A", "REFP"): V, ("A", "SCLK"): "ADC_SCLK", ("A", "DOUT"): "ADC_DOUT", ("A", "PDMN"): "ADC_PDWN", ("A", "SPEED"): "ADC_SPEED", ("A", "GAIN1"): V, ("A", "GAIN0"): V,
     ("B", "3.3V"): V, ("B", "GND"): G, ("B", "TEMP"): G, ("B", "A0"): G, ("B", "CLKIN"): G, ("B", "AINN1"): "CELL_S-", ("B", "AINP1"): "CELL_S+", ("B", "AINN2"): G, ("B", "AINP2"): G})
-PH = "Connector_JST:JST_PH_B%dB-PH-K_1x%02d_P2.00mm_Vertical"
+PH = "Connector_JST:JST_PH_S%dB-PH-K_1x%02d_P2.00mm_Horizontal"
 PARTS = [
  dict(ref="U1", sym="crema:ProMicro_nRF52840", val="ProMicro_nRF52840", fp="crema:ProMicro_nRF52840", nets=mcu, at=(80, 80), pinnames=names(MCU_A, MCU_B), desc="SuperMini nRF52840 / nice!nano v2 compatible module"),
  dict(ref="U2", sym="crema:CJMCU-1232", val="CJMCU-1232", fp="crema:CJMCU-1232", nets=adc, at=(170, 80), pinnames=names(ADC_A, ADC_B), desc="ADS1232 load cell ADC module"),
- dict(ref="J1", sym="Connector_Generic:Conn_01x04", val="Load cell", fp=PH % (4, 4), nets={"1": V, "2": "CELL_S+", "3": "CELL_S-", "4": G}, at=(240, 60), desc="JST PH 4-pin, vertical"),
+ dict(ref="J1", sym="Connector_Generic:Conn_01x04", val="Load cell", fp=PH % (4, 4), nets={"1": V, "2": "CELL_S+", "3": "CELL_S-", "4": G}, at=(240, 60), desc="JST PH 4-pin, side entry"),
  # + on circuit 1, minus on 2: the same way round as Adafruit's and SparkFun's boards and packs
- dict(ref="J2", sym="Connector_Generic:Conn_01x02", val="LiPo 1S", fp=PH % (2, 2), nets={"1": "BAT_IN", "2": G}, at=(240, 90), desc="JST PH 2-pin, vertical. Optional", dnp=False),
+ dict(ref="J2", sym="Connector_Generic:Conn_01x02", val="LiPo 1S", fp=PH % (2, 2), nets={"1": "BAT_IN", "2": G}, at=(240, 90), desc="JST PH 2-pin, side entry. Optional", dnp=False),
  # gate at ground: Q1 only conducts when the plug's + is positive, so a reversed cell is blocked
  dict(ref="Q1", sym="Transistor_FET:AO3401A", val="AO3401A", fp="Package_TO_SOT_SMD:SOT-23", nets={"1": G, "2": "BAT+", "3": "BAT_IN"}, at=(285, 90), desc="P-channel MOSFET, SOT-23. Reversed battery protection"),
- dict(ref="J3", sym="Connector_Generic:Conn_01x02", val="Tare", fp=PH % (2, 2), nets={"1": "TARE_SW", "2": G}, at=(240, 115), desc="JST PH 2-pin, vertical"),
+ dict(ref="J3", sym="Connector_Generic:Conn_01x02", val="Tare", fp=PH % (2, 2), nets={"1": "TARE_SW", "2": G}, at=(240, 115), desc="JST PH 2-pin, side entry"),
  # J2 and J3 take the same plug: R1 limits the current into the pin if a battery ends up in the button's plug
  dict(ref="R1", sym="Device:R", val="1k", fp="Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal", nets={"1": "TARE_SW", "2": "TARE"}, at=(285, 115), desc="1/4 W axial"),
  dict(ref="C1", sym="Device:C", val="10uF", fp="Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", nets={"1": V, "2": G}, at=(80, 135), desc="Ceramic, 10 V or more, 2.5 mm pitch"),
@@ -71,46 +71,49 @@ def board():
     B = k.Board(HERE / f"{NAME}.kicad_pcb", HERE)
     def P(r, *a): return B.place(BYREF[r], NAME, *a)
     P("U1", -25.5, 23); P("U2", 12.75, 23)
-    # All three plugs sit at the end away from the antenna. The battery's is nearest to the battery; the two 2-pin plugs are kept apart
-    P("J2", 28.4, 14.4, 90); P("J1", 28.4, 22, 90); P("J3", 28.4, 34, 90); P("Q1", -21.5, 37.4, 180); P("R1", 10.6, 38, 180)
+    # All three plugs sit at the end away from the antenna and open toward the side wall, so no wire rises toward the platter.
+    # The battery's is nearest to the battery; the two 2-pin plugs are kept apart. J3 ends below the corner post (y 33.5)
+    P("J2", 26.6, 11.5, 90); P("J1", 26.6, 18.45, 90); P("J3", 26.6, 29.4, 90); P("Q1", -21.5, 37.4, 180); P("R1", 10.6, 38, 180)
     P("C1", 14.5, 37); P("C2", 21.5, 37); P("H1", -37, 10); P("H2", -2.96, 23)
-    # USB end; ear on tray boss A clears the cell pedestal; notches at both top corners clear the stop posts
-    out = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (31.5, 41.5), (31.5, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]
+    # USB end; ear on tray boss A clears the cell pedestal; the notch clears a stop post; the tab carries J2
+    out = [(-42.1, 33.4), (-33.2, 33.4), (-33.2, 41.5), (33.4, 41.5), (33.4, 9.1), (22.4, 9.1), (22.4, 11), (-32.2, 11), (-32.2, 6.6), (-42.1, 6.6)]
     B.outline(out, 1.0)
     pad = B.pad; m = lambda r, n: pad("U1", (MCU_A.index(n) if r == "A" else 13 + MCU_B.index(n)) + 1); a = lambda r, n: pad("U2", (ADC_A.index(n) if r == "A" else 9 + ADC_B.index(n)) + 1)
     def lane(net, p, y, q): B.track(net, [p, (p[0], y + 0.4), (p[0] + 0.4, y), (q[0] - 0.4, y), (q[0], y + 0.4), q])
     lane("ADC_SPEED", m("A", "D5"), 14.0, a("A", "SPEED")); lane("ADC_PDWN", m("A", "D4"), 13.5, a("A", "PDMN")); lane("ADC_SCLK", m("A", "D3"), 13.0, a("A", "SCLK"))
     p, q = m("A", "D2"), a("A", "DOUT"); B.track("ADC_DOUT", [p, (p[0], 12.7), (p[0] + 0.4, 12.3), (q[0], 12.3)]); B.via("ADC_DOUT", q[0], 12.3); B.track("ADC_DOUT", [(q[0], 12.3), q], layer="B.Cu")
-    ex = 30.8   # button: along the front edge and up the far end
-    p, q = m("A", "D9"), pad("R1", 2); B.track("TARE", [p, (p[0], 12.05), (p[0] + 0.4, 11.65), (ex - 0.4, 11.65), (ex, 12.05), (ex, 39), (ex - 0.4, 39.4), (q[0] + 0.4, 39.4), (q[0], 39), q], layer="B.Cu")
-    p, q = pad("R1", 1), pad("J3", 1); B.track("TARE_SW", [p, (p[0], 38.5), (p[0] + 0.4, 38.9), (25.6, 38.9), (26.2, 38.3), (26.2, 34.6), (26.8, 34), q])
+    ex = 32.7   # button: along the front edge and up the far end
+    p, q = m("A", "D9"), pad("R1", 2); B.track("TARE", [p, (p[0], 12.05), (p[0] + 0.4, 11.65), (23, 11.65), (24.6, 10.05), (ex - 0.4, 10.05), (ex, 10.45), (ex, 39), (ex - 0.4, 39.4), (q[0] + 0.4, 39.4), (q[0], 39), q], layer="B.Cu")
+    p, q = pad("R1", 1), pad("J3", 1); B.track("TARE_SW", [p, (p[0], 38.5), (p[0] + 0.4, 38.9), (28.8, 38.9), (29.4, 38.3), (29.4, q[1] + 0.6), (28.8, q[1]), q])
     # supply: along the back edge, down past the ADC, then under it to the reference and gain pins
-    p = m("B", "VCC"); y = 33.6; q = a("B", "3.3V"); B.track(V, [p, (p[0], y - 0.5), (p[0] + 0.5, y), (24.6, y), (25.4, y - 0.8), (25.4, 18.8), (24.6, 18), (a("A", "GAIN0")[0], 18)], 0.8)
+    p = m("B", "VCC"); y = 33.6; q = a("B", "3.3V"); B.track(V, [p, (p[0], y - 0.5), (p[0] + 0.5, y), (23.8, y), (24.6, y - 0.8), (24.6, 18.45), (24.15, 18), (a("A", "GAIN0")[0], 18)], 0.8)
     B.track(V, [q, (q[0], y)], 0.8)
     for n in ("+5V", "REFP", "GAIN1", "GAIN0"): c = a("A", n); B.track(V, [c, (c[0], 18)], 0.8 if n == "+5V" else 0.4)
     for r in ("C1", "C2"): c = pad(r, 1); B.track(V, [c, (c[0], y)], 0.6)
-    c = pad("J1", 1); B.track(V, [(25.4, c[1]), c], 0.6)
+    c = pad("J1", 1); B.track(V, [(24.6, c[1]), c], 0.6)
     # the cell's two signals: straight across under the ADC module, with ground poured round them
     for n, i, pn in (("CELL_S+", 2, "AINP1"), ("CELL_S-", 3, "AINN1")):
         c = pad("J1", i); q = a("B", pn); B.track(n, [c, (q[0] + 0.5, c[1]), (q[0], c[1] + 0.5), q], layer="B.Cu")
     # battery: J2, up the far end and along the back edge to Q1, then the module's B+
-    c, d, t = pad("J2", 1), pad("Q1", 3), pad("Q1", 2); q = m("B", "B+"); vx, by, bx = -18.9, 40.7, 29.95
+    c, d, t = pad("J2", 1), pad("Q1", 3), pad("Q1", 2); q = m("B", "B+"); vx, by, bx = -18.9, 40.7, 31.55
     B.track("BAT_IN", [c, (bx - 0.5, c[1]), (bx, c[1] + 0.5), (bx, by - 0.6), (bx - 0.6, by), (d[0] + 0.6, by), (d[0], by - 0.6), d], 0.8)
     B.track("BAT+", [t, (vx, t[1])], 0.8); B.via("BAT+", vx, t[1], 0.8, 0.4)
     B.track("BAT+", [q, (q[0], 32.2), (q[0] + 0.5, 32.7), (vx - 0.5, 32.7), (vx, 33.2), (vx, t[1])], 0.8, "B.Cu")
     B.keepout("Antenna", [(-14.2, 14.7), (0.4, 14.7), (0.4, 32.8), (-14.2, 32.8)], ["F.Cu", "B.Cu"], tracks=False)   # no copper area; one slow button trace leaves the module here
-    ins = [(-41.7, 33.0), (-32.8, 33.0), (-32.8, 41.1), (31.1, 41.1), (31.1, 11.4), (-32.6, 11.4), (-32.6, 7.0), (-41.7, 7.0)]
+    ins = [(-41.7, 33.0), (-32.8, 33.0), (-32.8, 41.1), (33, 41.1), (33, 9.5), (22.8, 9.5), (22.8, 11.4), (-32.6, 11.4), (-32.6, 7.0), (-41.7, 7.0)]
     B.zone(G, ins, ["F.Cu", "B.Cu"])
-    for x, yy in ((-25, 36), (-10, 36), (-2, 36), (-17, 35), (3.5, 35.5), (-39, 24), (-28, 22), (-20, 22), (3, 28), (4, 21), (18, 21), (18, 28), (22.5, 28), (-3, 39), (12, 21)): B.via(G, x, yy)
+    for x, yy in ((-25, 36), (-10, 36), (-2, 36), (-17, 35), (3.5, 35.5), (-39, 24), (-28, 22), (-20, 22), (3, 28), (4, 21), (18, 19.3), (18, 28), (22.5, 28), (-3, 39), (12, 19.3), (26.2, 36.6)): B.via(G, x, yy)
     T = B.text
-    for t, yy in (("R", 22), ("G", 24), ("W", 26), ("B", 28)): T(t, 25.35, yy, 0.8)
-    T("+", 25.6, 14.4, 1.0); T("-", 25.6, 16.4, 1.0); T("LiPo", 24.4, 12.4, 0.8); T("BUTTON", 28.4, 31.0, 0.8)
+    # the modules and plugs hide the front near the pads, so the pads are marked on the back too
+    for i, t in enumerate("RGWB"): T(t, 23.3, 18.45 + 2 * i, 0.8); T(t, 28.4, 18.45 + 2 * i, 0.9, "B.SilkS")
+    T("LiPo +", 22.4, 12.3, 0.9); T("BUTTON", 29.6, 34.5, 0.8)
+    T("+", 28.4, 11.5, 1.0, "B.SilkS"); T("-", 28.4, 13.5, 1.0, "B.SilkS"); T("LiPo", 28.6, 15.2, 0.8, "B.SilkS"); T("button", 29.4, 30.4, 0.8, "B.SilkS")
     T("LiPo 1S: check", -9, 37.6, 0.9); T("+ and - first!", -9, 36.2, 0.9)
     T("USB-C", -40.2, 23, 1.0, rot=90); T("crema / ondatum", -9, 39.2, 1.0)
-    T("ANTENNA", -4, 29, 0.8); T("keep clear", -4, 27.6, 0.8); T("crystal end", 22.6, 23, 0.8, rot=90)
-    T("crema", -22, 27, 3.0, "B.SilkS"); T("ondatum", -22, 23.6, 1.5, "B.SilkS"); T("carrier board rev B", -22, 21, 1.0, "B.SilkS"); T("CERN-OHL-S-2.0", -22, 19.2, 1.0, "B.SilkS")
+    T("ANTENNA", -4, 29, 0.8); T("keep clear", -4, 27.6, 0.8); T("crystal end", 21.6, 23, 0.8, rot=90)
+    T("crema", -22, 27, 3.0, "B.SilkS"); T("ondatum", -22, 23.6, 1.5, "B.SilkS"); T("carrier board rev C", -22, 21, 1.0, "B.SilkS"); T("CERN-OHL-S-2.0", -22, 19.2, 1.0, "B.SilkS")
     for r in ("H1", "H2"): B.fp[r].Reference().SetVisible(False)
-    for r, x, yy in (("J1", 25.55, 20.3), ("J2", 25.55, 18.2), ("J3", 25.4, 32.8), ("Q1", -23.3, 35.2), ("C1", 15.75, 34.8), ("C2", 22.75, 34.8), ("R1", 6.8, 36)): f = B.fp[r].Reference(); f.SetPosition(B.pt(x, yy)); f.SetTextSize(k.VECTOR2I(k.FromMM(.8), k.FromMM(.8))); f.SetTextAngleDegrees(0)
+    for r, x, yy in (("J1", 23.3, 26.6), ("J2", 24, 10.4), ("J3", 26.2, 34.5), ("Q1", -23.3, 35.2), ("C1", 15.75, 34.8), ("C2", 22.75, 34.8), ("R1", 6.8, 36)): f = B.fp[r].Reference(); f.SetPosition(B.pt(x, yy)); f.SetTextSize(k.VECTOR2I(k.FromMM(.8), k.FromMM(.8))); f.SetTextAngleDegrees(0)
     for f in B.fp.values(): f.Value().SetVisible(False)
     B.save()
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Rev B.4
+
+- The wire clip beside the board is 2 mm lower and holds one pair of wires, so the plugs of the rev C board slide in and out over it.
+- Only the base changed. A rev B.3 base also takes the rev C board, but then connect the plugs before you lower the board.
+
 ## Rev B.3
 
 Fixes from a design review. From rev B.2, print the base, carrier, USB face and coupon again.
@@ -13,6 +18,12 @@ Fixes from a design review. From rev B.2, print the base, carrier, USB face and 
 - Wire clips have a 1.2 mm mouth, was 1.6 mm, so they hold ordinary plug leads.
 - Guide: unplug USB before connecting a battery; retighten the load-cell screws after a day; more wire in the parts list.
 - Firmware 0.6 switches the scale off on battery, when idle or empty. The tare button wakes it.
+
+## Carrier board, rev C
+
+- **The plugs now go in from the side.** The sockets are side-entry JST PH (S4B-PH-K and S2B-PH-K). With the vertical ones, the wires bent about 1 mm under the moving platter; now the plugs stay 7 mm or more below the moving parts.
+- The board is 1.9 mm longer at the plug end. Same holes and pin map.
+- "LiPo +" is printed beside the pin, where it can still be read with the modules fitted. The plug pins are also marked on the back.
 
 ## Carrier board, rev B
 
