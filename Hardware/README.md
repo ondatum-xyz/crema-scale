@@ -1,6 +1,6 @@
 # Crema Tara: a Bluetooth espresso scale you can print
 
-Rev B.6 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, no supports, off-the-shelf electronics.
+Rev B.8 prototype. A 100 × 100 mm load-cell scale that streams weight over Bluetooth to the Crema iOS app. Six printed parts, a round silicone mat, off-the-shelf electronics.
 
 ![Assembled](images/assembled.png)
 
@@ -15,10 +15,10 @@ Rev B.6 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 
 | | |
 |---|---|
-| Size | 100 × 100 mm, 29 mm to the top, about 31 mm on its feet |
+| Size | 100 × 100 mm, 30 mm to the top, about 33 mm with feet and mat |
 | Load cell | 2 kg single-point, 58 × 12.7 × 12.7 mm, 4 × M4. Use it for cups, not for tamping |
 | Electronics | Pro Micro nRF52840 (nice!nano v2 compatible) and a CJMCU-1232 (ADS1232), either stacked and hand-wired or on the [carrier board](pcb/README.md) |
-| Power | USB-C, or an optional 1S LiPo charged through the board. On battery it switches off after 5 minutes without use. The battery option is **unproven** |
+| Power | USB-C, or an optional 1S LiPo charged through the board. On battery it switches off after 5 minutes without use, or when you hold the button. The battery option is **unproven** |
 | Display | None: the phone is the display. The floor at the back right is free for one later |
 | Printer | Any bed of 105 mm or more, PETG, 0.4 mm nozzle |
 | Tools | Soldering iron, 1.5 / 2.5 / 3 mm hex keys, side cutters, multimeter |
@@ -41,6 +41,10 @@ Rev B.6 prototype. A 100 × 100 mm load-cell scale that streams weight over Blue
 - **One base for both wiring versions.** The hand-wired stack and the carrier board use the same window and the same two bosses. Only a small part differs, and `small-parts.stl` has both.
 - **Electronics tray (hand-wired):** the board stack sits on a small tray that includes the USB face plate. If your clone board is a different size, change three numbers and reprint only the tray.
 - **Carrier board:** both modules side by side on a small circuit board, with plugs for the load cell, button and battery. It uses `usb-face.stl` instead of the tray.
+- **Mat:** a 90 mm round silicone mat, 2 mm thick, lies in a 1 mm recess in the platter. Half of it stands proud, so a cup wider than the mat rests on it too. It isn't glued: lift it out to wash it. It is there for grip and to protect the top. By a rough calculation, a mat this thin does almost nothing against the machine's vibration.
+
+![The mat, fitted and lifted out](images/mat.png)
+
 - **Splash protection:** the platter's skirt hangs 4 mm below the wall top and stands 2 mm clear of it. The USB opening is under it, 6.6 mm above the inside floor. The button has a cone seat, and its switch sits on a bracket that slides, so you can set the feel. It is meant to shed drips, which hasn't been tested; **it isn't waterproof**. Don't rinse the base.
 
 ![Section through the load cell](images/section.png)
@@ -79,6 +83,7 @@ python3 check.py && python3 check.py crema-carrier.sc && python3 export.py
 | Tact switch height | `btn_h` (4.3 to 7) | tare cap |
 | Switch or bracket too tight | `sb_clr` | switch bracket, base |
 | Load cell length or height | `beam_L` (up to 60), `beam_H` | base, carrier, platter |
+| Mat size, thickness, recess depth | `mat_d` (up to 95), `mat_t`, `mat_dp` | platter |
 | Magnet size | `mag_d`, `mag_h` | carrier, platter |
 | Battery | `bat_L`, `bat_W`, `bat_T` | base |
 
@@ -86,12 +91,12 @@ Rerun `check.py` after every change.
 
 ## Checks
 
-`check.py` compares the model with numbers written down before modelling. Result for the published files: **86 of 86 pass** for the stacked build, and **103 of 103** for the carrier-board build. The numbers below are for the stacked build.
+`check.py` compares the model with numbers written down before modelling. Result for the published files: **99 of 99 pass** for the stacked build, and **116 of 116** for the carrier-board build. The numbers below are for the stacked build.
 
 | Check | Expected | Measured |
 |---|---|---|
 | Overlaps between any two bodies, bought parts included | 0 | 0 |
-| Platter / base / height | 100 / 92 / 29 mm | 100 / 92 / 29 |
+| Platter / base / height | 100 / 92 / 30 mm | 100 / 92 / 30 |
 | Skirt to wall, radial | 2.0 | 2.0 |
 | Platter to corner stops, cell to its stop (as printed) | 1.0, 1.0 | 1.0, 1.0 |
 | Plastic between the steel plates and the cell: base, carrier | 2.0, 1.5 | 2.0, 1.5 |
@@ -99,6 +104,7 @@ Rerun `check.py` after every change.
 | Battery above the floor; four drain holes | 1.5; 3.0 | 1.5; 3.0 |
 | Base wall, floor | 2.5, 2.5 | 2.5, 2.5 |
 | Plastic outside a corner insert, on the diagonal | 3.9 | 3.9 |
+| Recess for the mat: across, depth. Mat above the platter | 90.6, 1.0. 1.0 | 90.6, 1.0. 1.0 |
 | Platter over the rib slot, over a magnet | 2.0, 2.4 | 2.0, 2.4 |
 | Carrier to the gauge potting, to the board pins | ≥ 1.0, ≥ 1.5 | 1.9, 3.4 |
 | Base to the gauge potting | ≥ 0.6 | 0.64 |
@@ -111,6 +117,7 @@ Rerun `check.py` after every change.
 | Chamfer at the mouth of the insert holes | 0.5 | 0.5 |
 | Four wire clips: channel, mouth | 3.2, 1.2 | 3.2, 1.2 |
 | Depth of the engraved logo. Its thinnest stroke is 0.75 wide | 0.8 | 0.8 |
+| Depth of the simplified logo on the button. Its line is 0.67 wide | 0.5 | 0.5 |
 | Platter supported out to | ≥ 30 | 30.6 |
 | USB opening | 12.5 × 7.0 | 12.5 × 7.0 |
 | Tightest gap while each part is put in: tare cap, switch bracket, electronics, load cell, carrier | ≥ 0.3, 0.25, 0.14, 0.25, 0.25 | 0.35, 0.30, 0.15, 0.30, 0.30 |
@@ -134,7 +141,7 @@ A simple stress model compared this base with the first rev B base, which had no
 
 This is a comparison on a coarse 1 × 1 × 0.5 mm grid with solid plastic, not a strength rating. Nothing has been load tested.
 
-The STLs are watertight, one shell per part. In print orientation the only unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.4 mm across in the screw pockets, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
+The STLs are watertight, one shell per part. In print orientation the mat recess needs supports, 1 mm high, and the mat hides the marks. The only other unsupported spans are bridges and small round holes: 12.5 mm over the USB opening, 8.4 mm across in the screw pockets, the 0.5 mm deep foot pockets, the 9.1 mm button hole and the 3.5 mm cable-tie tunnel.
 
 ## Licence
 

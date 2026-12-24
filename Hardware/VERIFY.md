@@ -35,6 +35,15 @@ Parts from a printing service vary more than the fits allow for. Test the coupon
 - [ ] Bluetooth range compared with the stacked build
 - [ ] `noise 800` compared with the stacked build
 
+## Battery drain when off
+
+- [ ] Meter in the battery lead, µA range, USB unplugged, scale switched off with the button. Under about 25 µA is good. About 0.7 mA means the processor board has the leaky 5.6k resistor: swap the board. Start on the mA range, because the scale draws more while it is on
+- [ ] It switches on with a quick tap, 50 times out of 50, and stays off after a long hold until the next press
+- [ ] Holding it past 2 s switches it off, and letting go doesn't switch it back on
+- [ ] Plugging in USB while it is off starts it
+- [ ] Holding for 10 s opens pairing (slow blink) every time: on battery from on, on battery from off, and on USB. Letting go between 2 and 10 s on battery leaves it off
+- [ ] With `button press tare`: the press that switches it on doesn't tare again, and later presses do
+
 ## Weighing
 
 - [ ] **Corner test:** the same 200 g at the centre and near all four corners. Aim for under 0.2 g difference

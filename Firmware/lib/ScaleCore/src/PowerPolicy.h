@@ -14,7 +14,7 @@ struct PowerConfig {
     uint16_t presentMv   = 2500;           // below this the reading isn't a LiPo, so lowMv doesn't apply
 };
 
-enum class PowerOff : uint8_t { No = 0, Idle = 1, LowBattery = 2 };
+enum class PowerOff : uint8_t { No = 0, Idle = 1, LowBattery = 2, Button = 3 };   // Button: asked for, never returned by update()
 
 class PowerPolicy {
 public:

@@ -29,6 +29,7 @@ void ScaleConsole::printHelp() {
 
 void ScaleConsole::printInfo() {
     io_.print("board=");    io_.print(hooks_.board);
+    if (hooks_.version) { io_.print(" fw="); io_.print(hooks_.version); }
     io_.print(" weight=");  io_.print(core_.weight(), 2);
     io_.print(" g stable="); io_.print(core_.stable() ? 1 : 0);
     io_.print(" raw=");     io_.print(core_.lastRaw());

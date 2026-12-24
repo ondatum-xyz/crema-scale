@@ -38,6 +38,11 @@ inline void wakeOnLow(int8_t pin) {
     port(pin)->PIN_CNF[pin & 31] |= GPIO_PIN_CNF_SENSE_Low << GPIO_PIN_CNF_SENSE_Pos;
 }
 
+// Input buffer off, no pull: for a line whose other end has no power, so it can't float and draw current.
+inline void release(int8_t pin) {
+    if (pin >= 0) port(pin)->PIN_CNF[pin & 31] = GPIO_PIN_CNF_INPUT_Disconnect << GPIO_PIN_CNF_INPUT_Pos;
+}
+
 inline void write(int8_t pin, bool high) {
     if (pin < 0) return;
     if (high) port(pin)->OUTSET = pinBit(pin);

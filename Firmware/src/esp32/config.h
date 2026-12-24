@@ -13,6 +13,7 @@ constexpr uint32_t NOTIFY_INTERVAL_MS = 50;  // 20 Hz to the app
 inline crema::ScaleConfig scaleConfig() {
     crema::ScaleConfig c;
     c.emaAlpha      = 0.35f;   // HX711 at 80 SPS (RATE pin high)
+    c.vibrationSamples = 1;    // not tried on this board
     c.stableSpanG   = 0.10f;
     c.tareSamples   = 16;
     c.calSamples    = 40;

@@ -5,7 +5,7 @@ From a pile of parts to a calibrated scale. Read a whole step before you start i
 > [!WARNING]
 > **Not waterproof, and it has no IP rating.** This is an untested prototype for people who are comfortable with soldering and small electronics. Read the [safety notes](../README.md#safety) first. Unplug it before you open it, and disconnect the battery.
 
-> **Status:** rev B.6 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
+> **Status:** rev B.8 has been checked in CAD, including whether every part can be put in, but nobody has printed it yet. The carrier board hasn't been made yet either. If a step doesn't work, please open an issue.
 
 **Steps**
 
@@ -86,12 +86,12 @@ Start from the end with the wide round pocket:
 
 ## 4. Print the parts
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports**. The files are already the right way up. Avoid PLA: it softens under hot cups and creeps under load.
+PETG, 0.4 mm nozzle, 0.2 mm layers, **no supports except under the platter**. The files are already the right way up. Avoid PLA: it softens under hot cups and creeps under load.
 
 | File | Qty | Walls | Infill | Note |
 |---|---|---|---|---|
 | `base` | 1 | 4 | 30 % | 100 % around the load-cell pedestal and the five stops, if your slicer has modifiers |
-| `platter` | 1 | 4 | 30 % | the visible top is on the bed: a clean plate gives a clean top |
+| `platter` | 1 | 4 | 30 % | the visible top is on the bed: a clean plate gives a clean top. **Turn supports on, from the bed only**: they fill the 1 mm recess for the mat, which hides the marks |
 | `carrier` | 1 | 6 | **100 %** | it carries the load, so stiffness matters |
 | `small-parts` | 1 | 4 | 100 % | tray, USB face, switch bracket and tare cap in one go. Use a brim |
 
@@ -273,7 +273,7 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 
 ![The cap goes down behind the wall, then outwards](images/steps/cap.jpg)
 
-5. Lower the cap behind the wall, small end towards the middle of the scale. Push it out through the hole until its cone seats. About 1 mm shows outside.
+5. Lower the cap behind the wall, small end towards the middle of the scale. Push it out through the hole until its cone seats. About 1 mm shows outside. Turn it until the cup's handle on its face points right.
 
 **Fit the bracket**
 
@@ -281,7 +281,7 @@ The cap goes in from the inside, then the switch comes up behind it on its own b
 
 6. Hold the cap out with a finger. Lower the bracket between its guides, well back from the cap.
 7. Start an **M3 × 6** screw through the slot. Leave it loose.
-8. Slide the bracket forward until the switch just touches the cap **without clicking**. Tighten the screw.
+8. Slide the bracket forward until the switch just touches the cap **without clicking**. Check that the cup's handle still points right. Tighten the screw.
 
 ![Finished button](images/steps/button-done.jpg)
 
@@ -359,11 +359,13 @@ Four clips in the floor lead the button and battery wires around the free end of
 ![Platter](images/steps/platter.jpg)
 
 3. Lower the platter. The slot in its underside goes over the rib, and the magnets pull it home.
+4. Clear any support left in the round recess, so its floor is flat. Lay the mat in it. Don't glue it.
 
 **Check:**
 
 - [ ] The gap around the skirt is even, about 2 mm
 - [ ] Press lightly in the middle and at each corner: it springs back and rubs nowhere
+- [ ] The mat lies flat and stands about 1 mm above the platter
 - [ ] Lift the platter off and put it back: the reading returns to where it was
 
 ## 14. Set the overload stops
@@ -396,7 +398,8 @@ This keeps drips out. **It doesn't make the scale waterproof.**
 2. In the serial monitor, with an empty platter: `tare`.
 3. Put your known weight in the middle and type `cal 200`, using its real weight in grams. The scale saves the result.
 4. Check with a second, different weight.
-5. **Pair:** hold the button for 3 seconds until the light starts to blink slowly, then connect from the app within a minute. Holding it for 10 seconds forgets every paired phone.
+5. **Pair:** hold the button for 10 seconds until the light blinks slowly, then connect from the app within a minute. On battery the scale switches off on the way: keep holding. To forget every paired phone, type `unpair` over USB.
+6. **Optional: give the button other jobs.** As shipped it is for power: press to switch on, hold 2 seconds to switch off (on battery). `button press tare` makes a short press tare, for example. The [firmware page](../Firmware/README.md#the-button-nrf) lists the choices.
 
 Calibrate again if you change from one wiring version to the other: they measure at different gains.
 
@@ -415,5 +418,6 @@ Now go through [VERIFY.md](VERIFY.md). Its corner test is the quickest way to fi
 | Different reading at each corner | The platter or carrier rubs, or a stop touches |
 | Slow drift | A wire touches the cell, carrier or platter; or it hasn't warmed up |
 | Button always pressed, or never clicks | Slide the bracket back or forward (step 10) |
+| Battery flat after a few weeks unused | Some processor boards leak when off: measure it, see [VERIFY.md](VERIFY.md#battery-drain-when-off) |
 | Scale is off when you come back to it | On battery it switches off after 5 minutes without use, or when the battery is empty (five blinks). Take the cup off and press the button |
-| App can't pair | The one-minute window has closed: hold the button for 3 seconds again. If it still fails, forget *Crema* in the phone's Bluetooth settings |
+| App can't pair | The one-minute window has closed: hold the button for 10 seconds again. If it still fails, forget *Crema* in the phone's Bluetooth settings |

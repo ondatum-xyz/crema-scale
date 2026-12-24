@@ -25,6 +25,7 @@ constexpr uint8_t kInfoUuidLE[16]    = {0xDE, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00
 constexpr uint8_t CMD_TARE    = 0x01;  // 0x02 / 0x03 reserved for start / stop timer
 constexpr uint8_t CMD_MODE    = 0x04;  // + 1 byte: 0 live, 1 average of the last 10 readings, 2 continuous mean
 constexpr uint8_t CMD_CALIBRATE = 0x05; // + uint32 LE reference weight in centigrams (1 g to 5 kg), on the tared scale
+constexpr int     CONTROL_MAX_LEN = 5; // the longest command: CMD_CALIBRATE + its uint32
 constexpr uint32_t CAL_MIN_CG = 100, CAL_MAX_CG = 500000;
 constexpr uint8_t FLAG_STABLE = 0x01;
 constexpr uint8_t FLAG_MODE_SHIFT = 1; // flags bits 1-2: the output mode the value was measured in

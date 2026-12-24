@@ -12,11 +12,17 @@ inline int32_t signExtend24(uint32_t v) {
     return (v & 0x800000u) ? (int32_t)(v | 0xFF000000u) : (int32_t)v;
 }
 
+constexpr int kMaxVibrationSamples = 8;
+
 struct ScaleConfig {
-    float emaAlpha      = 0.35f;   // first, light smoothing per raw sample (higher = faster, noisier)
+    // Vibration filter: the mean of the last vibrationSamples readings, with lone spikes taken out. 8 readings at 80 SPS
+    // last 0.1 s, which holds a whole number of cycles of every multiple of 10 Hz, so shaking at 50, 60, 100 or 120 Hz
+    // averages out. It adds 44 ms of delay. 1 turns it off; at 10 SPS it would take 0.8 s, so it's off there.
+    int   vibrationSamples = kMaxVibrationSamples;
+    float emaAlpha      = 0.6f;    // first, light smoothing per raw sample (higher = faster, noisier)
     // Adaptive second stage: heavy smoothing (steadyAlpha) while the weight holds still, rising smoothly to
     // movingAlpha as the reading moves away from the output by adaptBandG or more. Steady readings settle; a pour
-    // is followed with under 0.2 g of lag at 2 g/s. No switching, so no steps.
+    // is followed with about 0.25 g of lag at 2 g/s. No switching, so no steps.
     float steadyAlpha   = 0.025f;
     float movingAlpha   = 0.5f;
     float adaptBandG    = 0.25f;
@@ -80,8 +86,9 @@ public:
     float   calGrams() const { return calGrams_; }
     void    setEmaAlpha(float a) { cfg_.emaAlpha = a; }
     // Retune the per-sample smoothing for a new rate, keeping the same time constants.
-    void    setRate(float sps, float emaAlpha, float steadyAlpha, float movingAlpha) {
+    void    setRate(float sps, float emaAlpha, float steadyAlpha, float movingAlpha, int vibrationSamples) {
         cfg_.sps = sps; cfg_.emaAlpha = emaAlpha; cfg_.steadyAlpha = steadyAlpha; cfg_.movingAlpha = movingAlpha;
+        cfg_.vibrationSamples = vibrationSamples; vibN_ = 0;   // refills from the next reading
     }
     float   zeroTrim() const { return zeroTrim_ / factor_; }   // grams the zero tracking has moved since the tare
     const NoiseStats& noise() const { return noise_; }
@@ -102,6 +109,12 @@ private:
     float   zeroTrim_ = 0;   // counts added to the offset by zero tracking since the tare
     int32_t med_[3] = {};    // last three raw readings, for the median-of-3 spike filter
     int     medN_ = 0;
+    int32_t vib_[kMaxVibrationSamples] = {};   // last readings without spikes, for the vibration filter
+    int     vibPos_ = 0, vibN_ = 0;
+    float   vibrationMean(int32_t counts);
+    float   jump_[8] = {};                     // how far each of the last readings stood out from its neighbours, counts
+    int     jumpPos_ = 0;
+    int32_t withoutSpike(int32_t reading, int32_t median);
 
     Output  output_ = Output::Live;
     volatile uint8_t requestedOutput_ = 0xFF;   // 0xFF: no change asked for

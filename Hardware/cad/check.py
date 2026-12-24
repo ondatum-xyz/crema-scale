@@ -58,7 +58,7 @@ B = {b["name"]: b for b in res[0]["bodies"]}
 def ext(n, i): return B[n]["bbox"]["max"][i] - B[n]["bbox"]["min"][i]
 row("Overlapping bodies", 0, res[1]["count"], res[1]["count"] == 0 and not res[1]["unchecked"])
 near("Platter width", 100, ext("Platter", 0)); near("Platter depth", 100, ext("Platter", 1))
-near("Base width", 92, ext("Base", 0)); near("Nothing sticks out below the base", 0, B["Base"]["bbox"]["min"][2]); near("Platter top above base underside", 29.0, B["Platter"]["bbox"]["max"][2])
+near("Base width", 92, ext("Base", 0)); near("Nothing sticks out below the base", 0, B["Base"]["bbox"]["min"][2]); near("Platter top above base underside", 30.0, B["Platter"]["bbox"]["max"][2])
 near("Skirt to base wall (radial)", 2.0, (ext("Platter", 0) - ext("Base", 0)) / 2 - 2)
 near("Platter to corner stop (printed)", 1.0, dist(res[2]))
 def gap(name, want, o1, d1, b1, o2, d2, b2, ax):
@@ -103,6 +103,9 @@ for n, o, ax, lo in (("battery", [13.7, -17], 0, 0), ("south", [28, -16.5], 1, 0
 gap("Base wall", 2.5, [50, 0, 12], [-1, 0, 0], "Base", [35, 0, 12], [1, 0, 0], "Base", 0)
 gap("Platter over the rib slot", 2.0, [20, 0, 32], DN, "Platter", [20, 0, 20], UP, "Platter", 2)
 gap("Platter over a magnet", 2.4, [25, 25, 32], DN, "Platter", [25, 25, 20], UP, "Platter", 2)
+gap("Recess for the mat, across", 90.6, [0, 20, 29.3], [0, 1, 0], "Platter", [0, 20, 29.3], [0, -1, 0], "Platter", 1)
+gap("Recess for the mat, depth", 1.0, [0, 47.5, 40], DN, "Platter", [0, 20, 40], DN, "Platter", 2)
+gap("Mat stands above the platter", 1.0, [0, 20, 40], DN, "REF_Mat", [0, 47.5, 40], DN, "Platter", 2)
 gap("Rib to platter slot, sideways", 0.3, [15, 10, 26.4], [0, -1, 0], "Carrier", [15, 0, 26.6], [0, 1, 0], "Platter", 1)
 gap("USB opening width", 12.5, [-45, 23, 12], [0, 1, 0], T, [-45, 23, 12], [0, -1, 0], T, 1)
 gap("USB opening height", 7.0, [-45, 23, 12], UP, T, [-45, 23, 12], DN, T, 2)
@@ -129,6 +132,14 @@ for name, pts, want in (("Logo: every stroke is engraved", LOGO["probes"], 0.8),
     if err: row(name, want, err, False); continue
     z = [h[0]["point"][2] if h else 99 for h in r[0]["hits"]]; off = [v for v in z if abs(v - want) > 0.02]
     row(name, f"{want} at {len(pts)} places", f"{len(pts) - len(off)} right", not off)
+
+# the simplified logo on the button: rays from the front onto the middle of the rim's line at 24 places and of the handle, and onto the face inside and outside the rim
+xs = [x for x, _ in LOGO["key"][0]]; r_out = max(y for _, y in LOGO["key"][0]); r_in = max(y for _, y in LOGO["key"][1]); cx = min(xs) + r_out; mid = (r_out + r_in) / 2
+turn = lambda r, n: [(cx + r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+for name, pts, want in (("Button: the cup's rim and handle are engraved", turn(mid, 24) + [(max(xs) - 0.5, 0)], 0.5), ("Button: the face stays flat inside and beside the cup", turn(r_in - 0.3, 12) + [p for p in turn(r_out + 0.4, 12) if p[0] < cx + 1], 0.0)):
+    r, err = run([dict(command="view.pick", params=dict(rays=[dict(origin=[24 + x, -60, 10.3 + y], dir=[0, 1, 0]) for x, y in pts], bodies=["TareCap"], all=True))])
+    if err: row(name, want, err, False); continue
+    z = [h[0]["point"][1] + 47 if h else 99 for h in r[0]["hits"]]; row(name, f"{want} at {len(pts)} places", f"{sum(abs(v - want) <= 0.02 for v in z)} right", all(abs(v - want) <= 0.02 for v in z))
 
 # Can each part be put in? Move it along its assembly path and measure the tightest gap to what is already there.
 def down(dy=0, top=24, low=0.3): return [(0, dy, z) for z in (top, 18, 14, 11, 8, 6, 4, 2, 1, low)]

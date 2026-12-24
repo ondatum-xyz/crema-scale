@@ -9,6 +9,7 @@ namespace crema {
 
 struct ConsoleHooks {
     const char* board = "";
+    const char* version = nullptr;         // firmware version for `info`, if the board has one
     void (*saveFactor)(float factor) = nullptr;
     bool (*setSpeed)(int sps) = nullptr;   // nullptr: board can't change rate from firmware
     int  (*speed)() = nullptr;             // current samples per second, if known

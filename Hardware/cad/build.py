@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crema Tara scale, rev B.5: writes the SolidCraft command script (crema-open.batch.json).
+"""Crema Tara scale, rev B.8: writes the SolidCraft command script (crema-open.batch.json).
 
     python3 build.py                                  # write the script
     solidcraft-cli run crema-open.batch.json --save crema-open.sc
@@ -24,7 +24,12 @@ PARAMS = [
  ("B", "P - 2*(skirt_t + gap_r)", "base outer size"),
  ("wall", "2.5", "base wall"),
  ("floor_t", "2.5", "base floor"),
- ("plat_t", "4", "platter plate"),
+ ("plat_t", "5", "platter plate"),
+ ("mat_d", "90", "round silicone mat in the platter top. The flat of the platter is 96.8 across"),
+ ("mat_t", "2", "mat thickness"),
+ ("mat_dp", "1", "recess depth: the rest of the mat stands proud, so wide cups rest on it too"),
+ ("mat_clr", "0.3", "clearance round the mat"),
+ ("mat_c", "0.4", "chamfer round the recess"),
  ("vgap", "1.5", "wall top to platter underside"),
  ("skirt_ovl", "4", "skirt overlap below the wall top"),
  ("stop_gap", "1", "printed gap at the overload stops"),
@@ -146,6 +151,7 @@ PARAMS = [
  ("cap_d", "8.4", "tare cap diameter"), ("cap_clr", "0.35", "cap to hole, radial"),
  ("cap_cone", "1.3", "45 degree cone that keeps the cap captive"),
  ("cap_proud", "1", "cap proud of the wall"),
+ ("key_dp", "0.5", "depth of the power symbol engraved in the cap"),
  ("btn_depth", "8", "wall inner face to switch back"),
  ("sb_z", "6", "switch bracket underside (top of its pad)"), ("sb_clr", "0.3", "switch to bracket and bracket to guides, each side"),
  ("sb_cheek", "2", "bracket cheek thickness: leaves 1.4 beside the slots for the legs"), ("sb_adj", "0.8", "bracket slides this far each way to set the button feel"),
@@ -449,6 +455,8 @@ def platter():
     box("RibSlot", ("beam_L/2 - clamp_L - fit", "car_half + fit"), ("-beam_W/2 - fit", "beam_W/2 + fit"), ("plat_z0 - 1", "plat_z0 + rib_h"), "cut", on=p)
     for i, (sx, sy) in enumerate(SIGNS, 1):
         cyl(f"PlatterMag{i}", "mag_d", f"{sx}*mag_xy", f"{sy}*mag_xy", ("plat_z0 - 1", "plat_z0 + mag_h"), "cut", on=p)
+    cyl("MatRecess", "mat_d + 2*mat_clr", 0, 0, ("plat_z1 - mat_dp", "plat_z1 + 1"), "cut", on=p)
+    chamfer("MatRecessEdge", [[45.3, 0, 30]], "mat_c", p)
     chamfer("PlatterEdge", [[0, -50, 27.5]], "edge_c", p)
 
 def tare_cap():
@@ -458,6 +466,11 @@ def tare_cap():
     cmd("solid.cone", base=["btn_x", yc, "btn_z"], axis="Y", radius="cap_d/2", top_radius="cap_d/2 + cap_cone", height="cap_cone", operation="join", targets=[c], name="CapCone")
     cyl("CapFlange", "cap_d + 2*cap_cone", "btn_x", f"{yi} - 0.01", "btn_z", "join", on=c, axis="Y", h=0.81)
     cyl("CapTail", 5, "btn_x", f"{yi} + 0.5", "btn_z", "join", on=c, axis="Y", h="btn_depth - btn_h - 0.1 - 0.5")
+    # the simplified logo (logo.json, from logo.py) is the power symbol, engraved in the face. On XZ, sketch y = -z and the plane faces the inside
+    cmd("sketch.create", plane="XZ", offset="-(B/2 + cap_proud + 0.2 mm)", name="KeySk")
+    for ring in LOGO["key"]: cmd("sketch.line", points=[[f"btn_x + {x}", f"-(btn_z + {y})"] for x, y in ring], closed=True)
+    cmd("sketch.finish")
+    cmd("solid.extrude", distance="key_dp + 0.2 mm", operation="cut", targets=[c], name="KeySymbol")
 
 def switch_bracket():
     """Holds the tact switch: solder it in on the bench, slide it forward against the cap, tighten one M3 x 6."""
@@ -496,6 +509,7 @@ def refs(stack=True):
     box("REF_PotTop", (-12, 9), (-5, 5), ("beam_z1", "beam_z1 + 1.1"), body="REF_GaugeTop")
     box("REF_PotBot", (-12, 9), (-5, 5), ("beam_z0 - 1.1", "beam_z0"), body="REF_GaugeBottom")
     if stack: stack_refs()
+    cyl("REF_MatDisc", "mat_d", 0, 0, ("plat_z1 - mat_dp", "plat_z1 - mat_dp + mat_t"), body="REF_Mat")
     box("REF_Bat", ("bat_x - bat_L/2", "bat_x + bat_L/2"), ("bat_y - bat_W/2", "bat_y + bat_W/2"), ("floor_t + bat_lift", "floor_t + bat_lift + bat_T"), body="REF_LiPo")
     box("REF_Joint", (36, 41.3), (-31, -11), ("floor_t", "floor_t + 6"), body="REF_LeadJoint")   # the plug pair, if the battery needs an extension lead
     box("REF_Sw", ("btn_x - btn_body/2", "btn_x + btn_body/2"), ("sb_yb - 3.5", "sb_yb"), ("btn_z - btn_body/2", "btn_z + btn_body/2"), body="REF_Switch")

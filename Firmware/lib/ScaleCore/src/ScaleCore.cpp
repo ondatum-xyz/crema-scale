@@ -20,9 +20,38 @@ void ScaleCore::resetFilter() {
     filtered_ = 0;
     fast_ = 0;
     medN_ = 0;
+    vibN_ = 0;
+    for (float& j : jump_) j = 0;
     windowCount_ = 0;
     windowPos_ = 0;
     resetAverages();
+}
+
+// The reading itself, or the median of it and its neighbours if it stands out far more than recent readings did.
+// Using the median for every reading would be simpler, but it turns fast shaking into a slow wobble (three readings
+// per cycle, as 25 or 50 Hz can give, is the worst case), and no average removes that afterwards.
+int32_t ScaleCore::withoutSpike(int32_t reading, int32_t median) {
+    float largest = 0;
+    for (float j : jump_) if (j > largest) largest = j;
+    float limit = 0.05f * fabsf(factor_) + 2.0f * largest;
+    float jump = fabsf((float)(reading - median));
+    jump_[jumpPos_] = jump < limit ? jump : limit;   // capped, so a big spike doesn't let the next one through
+    jumpPos_ = (jumpPos_ + 1) % 8;
+    return jump > limit ? median : reading;
+}
+
+// Mean of the last vibrationSamples readings, relative to the offset. Kept in counts, so zero tracking doesn't disturb it.
+float ScaleCore::vibrationMean(int32_t counts) {
+    int n = cfg_.vibrationSamples;
+    if (n > kMaxVibrationSamples) n = kMaxVibrationSamples;
+    if (n <= 1) return (float)(counts - offset_);
+    if (vibN_ == 0) vibPos_ = 0;
+    vib_[vibPos_] = counts;
+    vibPos_ = (vibPos_ + 1) % n;
+    if (vibN_ < n) vibN_++;
+    int64_t sum = 0;
+    for (int i = 0; i < vibN_; i++) sum += vib_[i] - (int64_t)offset_;
+    return (float)sum / vibN_;
 }
 
 void ScaleCore::resetAverages() {
@@ -123,8 +152,11 @@ ScaleCore::Event ScaleCore::onRaw(int32_t raw) {
         m = a > b ? (b > c ? b : (a > c ? c : a)) : (a > c ? a : (b > c ? c : b));
     }
     float grams = ((float)(m - offset_) - zeroTrim_) / factor_;
-    if (medN_ == 1) { fast_ = filtered_ = grams; }
-    fast_ += cfg_.emaAlpha * (grams - fast_);
+    int32_t clean = m;
+    if (cfg_.vibrationSamples > 1 && medN_ >= 3) clean = withoutSpike(med_[(medN_ - 2) % 3], m);   // the middle one of the three
+    float calm = (vibrationMean(clean) - zeroTrim_) / factor_;
+    if (medN_ == 1) { fast_ = filtered_ = calm; }
+    fast_ += cfg_.emaAlpha * (calm - fast_);
     float e = fast_ - filtered_;
     float k = fminf(1.0f, (e * e) / (cfg_.adaptBandG * cfg_.adaptBandG));
     filtered_ += (cfg_.steadyAlpha + (cfg_.movingAlpha - cfg_.steadyAlpha) * k) * e;

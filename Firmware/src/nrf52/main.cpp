@@ -7,6 +7,7 @@
 #include "config.h"
 #include "nrf_pins.h"
 #include "ADS1232.h"
+#include "Button.h"
 #include "CremaProtocol.h"
 #include "PowerPolicy.h"
 #include "ScaleCore.h"
@@ -108,11 +109,31 @@ static void saveFactor(float v) {
     publishInfo();   // the app shows the factor
 }
 
+static const char* BUTTON_FILE = "/crema_button";    // what each press does: one byte per kind of press
+static crema::ButtonMap buttonMap;
+
+static void loadButtonMap() {
+    File f(InternalFS);
+    uint8_t b[crema::BUTTON_PRESS_COUNT + 1];
+    if (!f.open(BUTTON_FILE, FILE_O_READ)) return;
+    buttonMap.load(b, f.read(b, sizeof b));
+    f.close();
+}
+
+static bool saveButtonMap() {
+    InternalFS.remove(BUTTON_FILE);
+    File f(InternalFS);
+    if (!f.open(BUTTON_FILE, FILE_O_WRITE)) return false;
+    bool ok = f.write((const uint8_t*)buttonMap.on, sizeof buttonMap.on) == sizeof buttonMap.on;
+    f.close();
+    return ok;
+}
+
 // ---------- Console hooks ----------
 
 static void applyRate(int sps) {
-    if (sps == 10) core.setRate(10, EMA_ALPHA_10SPS, STEADY_ALPHA_10SPS, MOVING_ALPHA_10SPS);
-    else           core.setRate(80, EMA_ALPHA_80SPS, STEADY_ALPHA_80SPS, MOVING_ALPHA_80SPS);
+    if (sps == 10) core.setRate(10, EMA_ALPHA_10SPS, STEADY_ALPHA_10SPS, MOVING_ALPHA_10SPS, VIBRATION_SAMPLES_10SPS);
+    else           core.setRate(80, EMA_ALPHA_80SPS, STEADY_ALPHA_80SPS, MOVING_ALPHA_80SPS, VIBRATION_SAMPLES_80SPS);
 }
 
 static bool setSpeed(int sps) {
@@ -125,9 +146,11 @@ static int clientCount() { return Bluefruit.connected(); }
 
 // ---------- Pairing ----------
 // The weight and the tare command need an encrypted link with a bonded phone. A phone can only bond while the
-// pairing window is open (hold the button 3 s, or `pair` on USB); a bond made outside it is deleted and the
+// pairing window is open (hold the button, see Button below, or `pair` on USB); a bond made outside it is deleted and the
 // phone dropped. A central that never encrypts is dropped after UNSECURED_DROP_MS, so a stranger can't hold the
 // scale's only connection.
+
+static const char* LAYOUT_FILE = "/crema_gatt";   // phones told about the current layout (see announceLayout)
 
 static uint32_t pairWindowUntil = 0;
 static bool pairWindowOpen() { return pairWindowUntil && (int32_t)(pairWindowUntil - millis()) > 0; }
@@ -144,10 +167,26 @@ static void forgetAllPhones() {
         if (c && c->connected()) c->disconnect();
     }
     Bluefruit.Periph.clearBonds();
+    InternalFS.remove(LAYOUT_FILE);
     Serial.println("BLE: all paired phones forgotten");
 }
 
-static bool boardCommand(const char* cmd, const char*, Stream& io) {
+static bool boardCommand(const char* cmd, const char* arg, Stream& io) {
+    if (!strcmp(cmd, "button")) {
+        if (*arg) {
+            bool ok = true;
+            if (!strcmp(arg, "reset")) buttonMap = crema::ButtonMap();
+            else ok = buttonMap.set(arg);
+            if (!ok) { io.println("usage: button press|double|hold none|off|tare|pair|mode, or button reset"); return true; }
+            if (!saveButtonMap()) io.println("button: couldn't save, so this lasts until the scale switches off");
+        }
+        io.print("button:");
+        for (int i = 0; i < crema::BUTTON_PRESS_COUNT; i++) {
+            io.print(' '); io.print(crema::BUTTON_PRESSES[i]); io.print('='); io.print(crema::BUTTON_ACTIONS[(int)buttonMap.on[i]]);
+        }
+        io.println(" (while off, any press switches the scale on)");
+        return true;
+    }
     if (!strcmp(cmd, "pair"))   { openPairWindow(); return true; }
     if (!strcmp(cmd, "unpair")) { forgetAllPhones(); return true; }
     if (!strcmp(cmd, "battery")) {
@@ -165,12 +204,15 @@ static bool boardCommand(const char* cmd, const char*, Stream& io) {
 static crema::ConsoleHooks hooks() {
     crema::ConsoleHooks h;
     h.board = "nrf52840+ads1232";
+    static char version[12];
+    snprintf(version, sizeof version, "%u.%u.%u", FW_MAJOR, FW_MINOR, FW_PATCH);
+    h.version = version;
     h.saveFactor = saveFactor;
     h.setSpeed = PIN_ADC_SPEED >= 0 ? setSpeed : nullptr;
     h.speed = currentSpeed;
     h.clients = clientCount;
     h.command = boardCommand;
-    h.extraHelp = "pair | unpair | battery";
+    h.extraHelp = "pair | unpair | battery | button [press|double|hold <action>]";
     return h;
 }
 static crema::ScaleConsole console(Serial, core, hooks());
@@ -205,12 +247,110 @@ static void onConnect(uint16_t h) {
     Serial.println("BLE: connected");
 }
 
+// ---------- Layout changes ----------
+// iOS remembers a paired scale's services, so after an update that adds one it keeps using the old list. Send each
+// paired phone one Service Changed indication per GATT_LAYOUT_REV, and once it confirms, hang up: the app
+// reconnects by itself and discovers the current services. LAYOUT_FILE holds the revision, then the 6-byte
+// identity address of every phone that has confirmed it.
+
+static volatile bool layoutConfirmed[BLE_MAX_CONNECTION] = {};   // set from the BLE task
+constexpr int LAYOUT_MAX_PHONES = 8;
+
+static int loadLayoutPhones(uint8_t list[LAYOUT_MAX_PHONES][6]) {
+    File f(InternalFS);
+    if (!f.open(LAYOUT_FILE, FILE_O_READ)) return 0;
+    int n = 0;
+    if (f.read() == GATT_LAYOUT_REV)
+        while (n < LAYOUT_MAX_PHONES && f.read(list[n], 6) == 6) n++;
+    f.close();
+    return n;
+}
+
+static bool layoutKnownBy(const uint8_t addr[6]) {
+    uint8_t list[LAYOUT_MAX_PHONES][6];
+    int n = loadLayoutPhones(list);
+    for (int i = 0; i < n; i++)
+        if (!memcmp(list[i], addr, 6)) return true;
+    return false;
+}
+
+static void rememberLayoutPhone(const uint8_t addr[6]) {
+    uint8_t list[LAYOUT_MAX_PHONES][6];
+    int n = loadLayoutPhones(list);
+    if (n == LAYOUT_MAX_PHONES) memmove(list[0], list[1], 6 * --n);   // forget the oldest
+    memcpy(list[n++], addr, 6);
+    InternalFS.remove(LAYOUT_FILE);
+    File f(InternalFS);
+    if (!f.open(LAYOUT_FILE, FILE_O_WRITE)) return;
+    f.write(GATT_LAYOUT_REV);
+    f.write(list[0], 6 * n);
+    f.close();
+}
+
+static void announceLayout() {
+    enum class Step : uint8_t { Idle, Settling, Sent, Finished };
+    static Step step[BLE_MAX_CONNECTION] = {};
+    static uint32_t since[BLE_MAX_CONNECTION] = {};
+    static uint32_t lastTry = 0;
+    static uint8_t addr[BLE_MAX_CONNECTION][6];
+    if (millis() - lastTry < 250) return;
+    lastTry = millis();
+
+    for (uint16_t h = 0; h < BLE_MAX_CONNECTION; h++) {
+        BLEConnection* c = Bluefruit.Connection(h);
+        if (!c || !c->connected() || !c->secured()) { step[h] = Step::Idle; continue; }
+        uint32_t waited = millis() - since[h];
+        switch (step[h]) {
+        case Step::Idle:
+            layoutConfirmed[h] = false;
+            since[h] = millis();
+            step[h] = Step::Settling;
+            break;
+        case Step::Settling: {
+            if (waited < LAYOUT_SETTLE_MS) break;
+            bond_keys_t keys;
+            if (!c->bonded() || !c->loadBondKey(&keys)) {   // still pairing: its keys aren't stored yet
+                if (waited > LAYOUT_GIVE_UP_MS) step[h] = Step::Finished;
+                break;
+            }
+            memcpy(addr[h], keys.peer_id.id_addr_info.addr, 6);
+            if (layoutKnownBy(addr[h])) { step[h] = Step::Finished; break; }
+            uint16_t first = 0;
+            sd_ble_gatts_initial_user_handle_get(&first);
+            uint32_t err = sd_ble_gatts_service_changed(h, first, infoChr.handles().cccd_handle);
+            if (err == NRF_SUCCESS) {
+                step[h] = Step::Sent;
+            } else if (waited > LAYOUT_GIVE_UP_MS) {
+                Serial.print("BLE: couldn't tell the phone its services changed (0x");
+                Serial.print(err, HEX);
+                Serial.println("); if the app shows an old version, forget the scale and pair again");
+                step[h] = Step::Finished;
+            }
+            break;
+        }
+        case Step::Sent:
+            if (!layoutConfirmed[h]) break;
+            rememberLayoutPhone(addr[h]);
+            Serial.println("BLE: phone told its services changed; reconnecting");
+            step[h] = Step::Finished;
+            c->disconnect();
+            break;
+        case Step::Finished:
+            break;
+        }
+    }
+}
+
 // Refuse pairing before it completes when the window is closed: hang up as soon as the phone asks to pair, so it
 // never stores keys the scale doesn't have. (Bluefruit has already answered the request; this runs after it.)
 // A phone that's already paired doesn't ask: it just encrypts with its stored keys.
 static void onBleEvent(ble_evt_t* evt) {
+    if (evt->header.evt_id == BLE_GATTS_EVT_SC_CONFIRM) {
+        uint16_t h = evt->evt.gatts_evt.conn_handle;
+        if (h < BLE_MAX_CONNECTION) layoutConfirmed[h] = true;
+    }
     if (evt->header.evt_id != BLE_GAP_EVT_SEC_PARAMS_REQUEST || pairWindowOpen()) return;
-    Serial.println("BLE: pairing refused (window closed): hold the button 3 s to pair");
+    Serial.println("BLE: pairing refused (window closed): open the pairing window first");
     sd_ble_gap_disconnect(evt->evt.gap_evt.conn_handle, BLE_HCI_REMOTE_USER_TERMINATED_CONNECTION);
 }
 
@@ -219,7 +359,7 @@ static void onPairComplete(uint16_t h, uint8_t status) {
     BLEConnection* c = Bluefruit.Connection(h);
     if (!c || status != BLE_GAP_SEC_STATUS_SUCCESS) return;
     if (!pairWindowOpen()) {
-        Serial.println("BLE: pairing refused (window closed): hold the button 3 s to pair");
+        Serial.println("BLE: pairing refused (window closed): open the pairing window first");
         c->removeBondKey();
         c->disconnect();
         return;
@@ -272,7 +412,7 @@ static void setupBLE() {
 
     controlChr.setProperties(CHR_PROPS_WRITE | CHR_PROPS_WRITE_WO_RESP);
     controlChr.setPermission(SECMODE_NO_ACCESS, SECMODE_ENC_NO_MITM);
-    controlChr.setMaxLen(4);
+    controlChr.setMaxLen(crema::CONTROL_MAX_LEN);
     controlChr.setWriteCallback(onControlWrite);
     controlChr.begin();
 
@@ -299,51 +439,67 @@ static void publish(float grams, bool stable) {
 }
 
 // ---------- Button ----------
+// While the scale is off, any press switches it on (wakeOnLow, below). While it is on, a press, a double press and a
+// 2 s hold each do what the user chose with `button`; as shipped only the hold does something: it switches off.
+// Held for 10 s the button always opens the pairing window, on or off, whatever the settings. If the 2 s hold switched
+// the scale off on the way, it starts again at 10 s with the window open (see switchOff).
 
-// Wakes the scale when it is off (see Switching off). While it is on, a short press only counts as use, so the idle
-// clock starts again: taring is the phone's job. Hold 3 s: open the pairing window. Hold 10 s: forget every paired phone.
-static uint32_t pressedAt = 0;   // 0 = not pressed
+static crema::ButtonReader button;
 
-static void handleButton() {
-    static bool last = true;
-    static uint32_t changedAt = 0;
-    bool now = nrfpin::read(PIN_BUTTON);
-    if (now == last || millis() - changedAt <= 30) return;
-    changedAt = millis();
-    last = now;
-    if (!now) { pressedAt = millis() | 1; return; }
-    uint32_t held = millis() - pressedAt;
-    pressedAt = 0;
-    if (held >= BTN_UNPAIR_HOLD_MS)    forgetAllPhones();
-    else if (held >= BTN_PAIR_HOLD_MS) openPairWindow();
+static void switchOff(crema::PowerOff why);
+
+static bool canDo(crema::ButtonAction a) {
+    return a != crema::ButtonAction::None && !(a == crema::ButtonAction::Off && usbPowered());
 }
 
-// LED: a short flash on a press, to show the scale is on; lit while taring; solid once a hold reaches
-// 3 s; fast flicker past 10 s; slow blink while pairing is open.
+static void doAction(crema::ButtonAction a) {
+    if (!canDo(a)) return;
+    switch (a) {
+    case crema::ButtonAction::Off:  switchOff(crema::PowerOff::Button); break;
+    case crema::ButtonAction::Tare: core.requestTare(); break;
+    case crema::ButtonAction::Pair: openPairWindow(); break;
+    case crema::ButtonAction::Mode: core.requestOutput((crema::Output)(((uint8_t)core.output() + 1) % 3)); break;
+    case crema::ButtonAction::None: break;
+    }
+}
+
+static void handleButton() {
+    switch (button.update(millis(), !nrfpin::read(PIN_BUTTON), canDo(buttonMap.twice()), canDo(buttonMap.hold()))) {
+    case crema::ButtonEvent::Press:  doAction(buttonMap.press()); break;
+    case crema::ButtonEvent::Double: doAction(buttonMap.twice()); break;
+    case crema::ButtonEvent::Hold:   doAction(buttonMap.hold()); break;
+    case crema::ButtonEvent::Pair:   openPairWindow(); break;
+    case crema::ButtonEvent::None:   break;
+    }
+}
+
+// LED: a short flash on a press, to show the scale is on; lit while taring; slow blink while pairing is open.
 static void updateLed() {
-    uint32_t t = millis();
+    uint32_t t = millis(), held = button.heldFor(t);
     bool on;
-    if (pressedAt && t - pressedAt >= BTN_UNPAIR_HOLD_MS)      on = (t / 80) % 2;
-    else if (pressedAt && t - pressedAt >= BTN_PAIR_HOLD_MS)   on = true;
-    else if (pairWindowOpen())                                 on = (t / 400) % 2;
-    else                                                       on = core.busy() || (pressedAt && t - pressedAt < BTN_FLASH_MS);
+    if (pairWindowOpen()) on = (t / 400) % 2;
+    else                  on = core.busy() || (held && held < BTN_FLASH_MS);
     nrfpin::write(PIN_LED, on);
 }
 
 // ---------- Switching off ----------
-// On battery the scale switches off after 5 minutes without use (30 with a phone connected), or when the cell is
-// empty. System OFF: the chip draws microamps and the load cell and ADC have no power. The button, or
+// On battery the scale switches off when the button asks (see Button), after 5 minutes without use (30 with a phone
+// connected), or when the cell is empty. System OFF: the chip draws microamps and the load cell and ADC have no power. The button, or
 // plugging in USB, restarts it. It zeroes itself once on the way up, because the reading means nothing before that.
 
+constexpr uint8_t RESTART_TO_PAIR = 0x50;   // left in GPREGRET2, which survives a restart: open the pairing window
+
 static void switchOff(crema::PowerOff why) {
-    Serial.println(why == crema::PowerOff::LowBattery ? "Battery empty: switching off" : "Idle: switching off");
+    bool held = button.down();
+    uint32_t downAt = millis() - button.heldFor(millis());
+    Serial.println(why == crema::PowerOff::LowBattery ? "Battery empty: switching off" : why == crema::PowerOff::Button ? "Button: switching off" : "Idle: switching off");
     Bluefruit.Advertising.restartOnDisconnect(false);
     Bluefruit.Advertising.stop();
     for (uint16_t h = 0; h < BLE_MAX_CONNECTION; h++) {
         BLEConnection* c = Bluefruit.Connection(h);
         if (c && c->connected()) c->disconnect();
     }
-    for (int i = 0; i < (why == crema::PowerOff::LowBattery ? 10 : 2); i++) {   // 5 blinks: empty. 1 blink: idle
+    for (int i = 0; i < (why == crema::PowerOff::LowBattery ? 10 : 2); i++) {   // 5 blinks: empty. 1 blink: idle or button
         nrfpin::write(PIN_LED, i % 2 == 0);
         delay(150);
     }
@@ -352,6 +508,19 @@ static void switchOff(crema::PowerOff why) {
     static const int8_t kLow[] = {PIN_ADC_SPEED, PIN_ADC_GAIN0, PIN_ADC_GAIN1, PIN_ADC_A0, PIN_ADC_TEMP, PIN_ADC_CLKIN, PIN_LED};
     for (int8_t p : kLow) nrfpin::write(p, false);
     nrfpin::write(PIN_VCC_CTRL, VCC_CTRL_ACTIVE_LOW);
+    nrfpin::release(PIN_ADC_DOUT);
+    // A button that is still down would switch the scale straight back on: wait until it has been up for 50 ms.
+    // Held on to 10 s, it starts the scale again to pair.
+    for (uint32_t up = millis(); millis() - up < 50; delay(5)) {
+        bool down = !nrfpin::read(PIN_BUTTON);
+        if (down) up = millis();
+        if (down && held && millis() - downAt >= button.config().pairMs) {
+            sd_power_gpregret_clr(1, 0xFF);
+            sd_power_gpregret_set(1, RESTART_TO_PAIR);
+            NVIC_SystemReset();
+        }
+        if ((down && !held) || usbPowered()) NVIC_SystemReset();   // pressed or plugged in just now: start, as it would from off
+    }
     nrfpin::wakeOnLow(PIN_BUTTON);
     delay(5);
     sd_power_system_off();
@@ -359,7 +528,7 @@ static void switchOff(crema::PowerOff why) {
 }
 
 static void updatePower() {
-    bool inUse = pressedAt || core.busy() || pairWindowOpen();
+    bool inUse = button.down() || core.busy() || pairWindowOpen();
     crema::PowerOff off = powerPolicy.update(millis(), usbPowered(), Bluefruit.connected() > 0, inUse, core.weight(), batteryMv);
     if (off != crema::PowerOff::No) switchOff(off);
 }
@@ -367,6 +536,8 @@ static void updatePower() {
 // ---------- Main ----------
 
 void setup() {
+    bool pairNow = NRF_POWER->GPREGRET2 == RESTART_TO_PAIR;   // read before Bluetooth starts: after that the register is its own
+    NRF_POWER->GPREGRET2 = 0;
     Serial.begin(115200);                         // USB CDC; doesn't wait for a host
 
     nrfpin::output(PIN_LED);
@@ -383,6 +554,7 @@ void setup() {
 
     InternalFS.begin();
     core.setFactor(loadFactor(scaleConfig().defaultFactor));
+    loadButtonMap();
 
     bool adcOk = adc.begin(ADC_GAIN, ADC_DEFAULT_SPS);
     applyRate(adc.sps());
@@ -391,6 +563,7 @@ void setup() {
     updateBattery(true);
     publishInfo();
     core.requestTare();
+    if (pairNow) openPairWindow();
     nrfpin::write(PIN_LED, false);
 
     Serial.print("Crema Scale (nRF52840 + ADS1232) ready. factor=");
@@ -432,6 +605,7 @@ void loop() {
 
     updateBattery();
     dropUnsecured();
+    announceLayout();
     updatePower();
     updateLed();
     console.tick(millis());

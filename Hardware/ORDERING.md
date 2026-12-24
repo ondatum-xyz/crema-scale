@@ -3,7 +3,7 @@
 You can have the printed parts and the carrier board made, then assemble the scale with the [build guide](BUILD.md). You still need a soldering iron and the electronics in [BOM.md](BOM.md).
 
 > [!WARNING]
-> **Nobody has ordered or built this set yet.** Rev B.6 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
+> **Nobody has ordered or built this set yet.** Rev B.8 and the carrier board have only been checked in CAD. Order the fit coupon first, and the smallest quantity of everything else. The finished scale **isn't waterproof and has no IP rating**: read the [safety notes](../README.md#safety).
 
 The files work with any 3D printing service and board maker. JLC is used as the example because its two shops, [JLC3DP](https://jlc3dp.com) for prints and [JLCPCB](https://jlcpcb.com) for boards, can [share one order](https://jlc3dp.com/help/article/How-to-combine-orders-for-JLC3DP-and-JLCPCB-products).
 
@@ -24,13 +24,13 @@ Pick a finish, then upload the files from its folder one by one, in **millimetre
 These are pictures of the model, not of real parts.
 
 > [!CAUTION]
-> **The two resins are for looks more than for use.** They soften near the temperature of a hot cup, so the platter can sag or mark. Resin is also brittle, and a load cell mounted on it may drift. Always use a mat, don't stand hot metal on it, and keep it out of the sun. Nobody has tested either one.
+> **The two resins are for looks more than for use.** They soften near the temperature of a hot cup, so the platter can sag or mark. Resin is also brittle, and a load cell mounted on it may drift. Always use the silicone mat, don't stand hot metal on it, and keep it out of the sun. Nobody has tested either one.
 
 | File | Size, mm | Volume | Needed for |
 |---|---|---|---|
 | `fit-coupon.step` | 62 × 16 × 7 | 5 cm³ | **first order** |
 | `base.step` | 92 × 92 × 24 | 47 cm³ | every build |
-| `platter.step` | 100 × 100 × 9.5 | 43 cm³ | every build |
+| `platter.step` | 100 × 100 × 10.5 | 46 cm³ | every build |
 | `carrier.step` | 61 × 61 × 6.8 | 15 cm³ | every build |
 | `tare-cap.step` | 11 × 11 × 6.4 | 0.3 cm³ | every build |
 | `switch-bracket.step` | 10.8 × 14.5 × 8.6 | 0.3 cm³ | every build |

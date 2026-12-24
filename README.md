@@ -14,7 +14,7 @@ It is a Bluetooth scale you can print and build yourself. It streams weight to a
 > [!WARNING]
 > **Not waterproof. It has no IP rating, and it is an untested prototype.** Keep water away from it, don't rinse it, and never leave a battery-powered one charging unattended. You build and use it at your own risk: read [Safety](#safety) first.
 
-The electronics and firmware run on a working prototype. This enclosure (rev B.6) and the carrier board have been designed and checked in CAD, but not made yet, and the accuracy hasn't been measured.
+The electronics and firmware run on a working prototype. This enclosure (rev B.8) and the carrier board have been designed and checked in CAD, but not made yet, and the accuracy hasn't been measured.
 
 | Folder | What |
 |---|---|

@@ -1,5 +1,38 @@
 # Changelog
 
+## Rev B.8
+
+- **The button carries the simplified Crema logo:** a cup seen from above, its handle at 3 o'clock, engraved 0.5 mm deep. The cup is in the middle of the cap.
+- The cap is round, so turn it until the handle points right when you fit it. A fingertip can straighten it later.
+- Only the tare cap changed. It fits any rev B.6 or B.7 base, and an older cap still works.
+
+## Firmware 0.9
+
+- **Hold the button for 2 seconds to switch the scale off,** on battery. A press switches it on, as before.
+- **The button can be given other jobs** while the scale is on: short press, double press and hold can each be off, tare, pair, change mode or nothing. Set with `button` over USB. As shipped it is for power only, and switching on can't be changed.
+- **Hold the button for 10 seconds to pair,** not 3. It always works: on battery or USB, on or off, whatever the settings. On battery the scale switches off after 2 seconds; keep holding.
+- **The button no longer forgets phones.** Type `unpair` over USB instead.
+- Tested in software, not yet on a real button.
+
+## Firmware 0.5.1, published here with 0.9
+
+- **Calibrating over Bluetooth works.** Earlier versions in this repository rejected the command without saying so.
+- A phone paired with an older version is told once that the scale's services have changed, then reconnects.
+- `info` over USB shows the firmware version.
+
+## Rev B.7
+
+- **A round silicone mat in the top.** The platter has a recess 90.6 mm wide and 1 mm deep for a 90 × 2 mm mat, with a small chamfer round it.
+- The platter's plate is 5 mm thick, not 4, so the plastic under the recess is as thick as before. The scale is 1 mm taller, and the mat stands 1 mm above that.
+- The platter now needs supports in the recess. The mat covers the marks they leave.
+- Only the platter changed. It fits any rev B.6 base and carrier.
+- New renders of every view that shows the top.
+
+## Firmware 0.8
+
+- **Averages out the pump's shaking.** The live weight uses the mean of the last 8 readings, 0.1 s, which cancels shaking at 50 and 60 Hz. The spike filter now replaces only readings that stand out, because the old one turned fast shaking into a slow wobble. Tested in software, not yet on a machine.
+- The weight follows a pour about 0.03 s later than before.
+
 ## Firmware 0.7
 
 - **The button wakes the scale and no longer tares it.** Tare from the app. Holding it for 3 seconds still opens pairing, and for 10 seconds still forgets every phone. No printed part changes; the button's part is still called `tare-cap`.

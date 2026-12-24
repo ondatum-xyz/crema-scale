@@ -85,9 +85,54 @@
    "command": "parameters.add",
    "params": {
     "name": "plat_t",
-    "expression": "4 mm",
+    "expression": "5 mm",
     "unit": "mm",
     "comment": "platter plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mat_d",
+    "expression": "90 mm",
+    "unit": "mm",
+    "comment": "round silicone mat in the platter top. The flat of the platter is 96.8 across"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mat_t",
+    "expression": "2 mm",
+    "unit": "mm",
+    "comment": "mat thickness"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mat_dp",
+    "expression": "1 mm",
+    "unit": "mm",
+    "comment": "recess depth: the rest of the mat stands proud, so wide cups rest on it too"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mat_clr",
+    "expression": "0.3 mm",
+    "unit": "mm",
+    "comment": "clearance round the mat"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "mat_c",
+    "expression": "0.4 mm",
+    "unit": "mm",
+    "comment": "chamfer round the recess"
    }
   },
   {
@@ -1141,6 +1186,15 @@
     "expression": "1 mm",
     "unit": "mm",
     "comment": "cap proud of the wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "key_dp",
+    "expression": "0.5 mm",
+    "unit": "mm",
+    "comment": "depth of the power symbol engraved in the cap"
    }
   },
   {
@@ -14205,6 +14259,38 @@
    }
   },
   {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mat_d + 2*mat_clr",
+    "operation": "cut",
+    "name": "MatRecess",
+    "base": [
+     "0",
+     "0",
+     "plat_z1 - mat_dp"
+    ],
+    "height": "(plat_z1 + 1) - (plat_z1 - mat_dp)",
+    "targets": [
+     "Platter"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      45.3,
+      0,
+      30
+     ]
+    ],
+    "distance": "mat_c",
+    "body": "Platter",
+    "name": "MatRecessEdge"
+   }
+  },
+  {
    "command": "solid.chamfer",
    "params": {
     "edges": [
@@ -14288,6 +14374,493 @@
     "targets": [
      "TareCap"
     ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(B/2 + cap_proud + 0.2 mm)",
+    "name": "KeySk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "btn_x + 2.259",
+      "-(btn_z + -0.583)"
+     ],
+     [
+      "btn_x + 2.147",
+      "-(btn_z + -0.913)"
+     ],
+     [
+      "btn_x + 2.009",
+      "-(btn_z + -1.185)"
+     ],
+     [
+      "btn_x + 1.864",
+      "-(btn_z + -1.403)"
+     ],
+     [
+      "btn_x + 1.634",
+      "-(btn_z + -1.665)"
+     ],
+     [
+      "btn_x + 1.403",
+      "-(btn_z + -1.864)"
+     ],
+     [
+      "btn_x + 1.185",
+      "-(btn_z + -2.009)"
+     ],
+     [
+      "btn_x + 0.873",
+      "-(btn_z + -2.163)"
+     ],
+     [
+      "btn_x + 0.625",
+      "-(btn_z + -2.247)"
+     ],
+     [
+      "btn_x + 0.326",
+      "-(btn_z + -2.31)"
+     ],
+     [
+      "btn_x + -0.022",
+      "-(btn_z + -2.333)"
+     ],
+     [
+      "btn_x + -0.326",
+      "-(btn_z + -2.31)"
+     ],
+     [
+      "btn_x + -0.583",
+      "-(btn_z + -2.259)"
+     ],
+     [
+      "btn_x + -0.913",
+      "-(btn_z + -2.147)"
+     ],
+     [
+      "btn_x + -1.185",
+      "-(btn_z + -2.009)"
+     ],
+     [
+      "btn_x + -1.403",
+      "-(btn_z + -1.864)"
+     ],
+     [
+      "btn_x + -1.665",
+      "-(btn_z + -1.634)"
+     ],
+     [
+      "btn_x + -1.864",
+      "-(btn_z + -1.403)"
+     ],
+     [
+      "btn_x + -2.009",
+      "-(btn_z + -1.185)"
+     ],
+     [
+      "btn_x + -2.163",
+      "-(btn_z + -0.873)"
+     ],
+     [
+      "btn_x + -2.259",
+      "-(btn_z + -0.583)"
+     ],
+     [
+      "btn_x + -2.31",
+      "-(btn_z + -0.326)"
+     ],
+     [
+      "btn_x + -2.333",
+      "-(btn_z + 0.022)"
+     ],
+     [
+      "btn_x + -2.31",
+      "-(btn_z + 0.326)"
+     ],
+     [
+      "btn_x + -2.259",
+      "-(btn_z + 0.583)"
+     ],
+     [
+      "btn_x + -2.147",
+      "-(btn_z + 0.913)"
+     ],
+     [
+      "btn_x + -2.031",
+      "-(btn_z + 1.147)"
+     ],
+     [
+      "btn_x + -1.864",
+      "-(btn_z + 1.403)"
+     ],
+     [
+      "btn_x + -1.634",
+      "-(btn_z + 1.665)"
+     ],
+     [
+      "btn_x + -1.403",
+      "-(btn_z + 1.864)"
+     ],
+     [
+      "btn_x + -1.185",
+      "-(btn_z + 2.009)"
+     ],
+     [
+      "btn_x + -0.873",
+      "-(btn_z + 2.163)"
+     ],
+     [
+      "btn_x + -0.625",
+      "-(btn_z + 2.247)"
+     ],
+     [
+      "btn_x + -0.326",
+      "-(btn_z + 2.31)"
+     ],
+     [
+      "btn_x + 0.022",
+      "-(btn_z + 2.333)"
+     ],
+     [
+      "btn_x + 0.326",
+      "-(btn_z + 2.31)"
+     ],
+     [
+      "btn_x + 0.583",
+      "-(btn_z + 2.259)"
+     ],
+     [
+      "btn_x + 0.873",
+      "-(btn_z + 2.163)"
+     ],
+     [
+      "btn_x + 1.185",
+      "-(btn_z + 2.009)"
+     ],
+     [
+      "btn_x + 1.437",
+      "-(btn_z + 1.837)"
+     ],
+     [
+      "btn_x + 1.665",
+      "-(btn_z + 1.634)"
+     ],
+     [
+      "btn_x + 1.864",
+      "-(btn_z + 1.403)"
+     ],
+     [
+      "btn_x + 2.031",
+      "-(btn_z + 1.147)"
+     ],
+     [
+      "btn_x + 2.163",
+      "-(btn_z + 0.873)"
+     ],
+     [
+      "btn_x + 2.247",
+      "-(btn_z + 0.625)"
+     ],
+     [
+      "btn_x + 2.308",
+      "-(btn_z + 0.333)"
+     ],
+     [
+      "btn_x + 3.4",
+      "-(btn_z + 0.333)"
+     ],
+     [
+      "btn_x + 3.465",
+      "-(btn_z + 0.327)"
+     ],
+     [
+      "btn_x + 3.528",
+      "-(btn_z + 0.308)"
+     ],
+     [
+      "btn_x + 3.585",
+      "-(btn_z + 0.277)"
+     ],
+     [
+      "btn_x + 3.636",
+      "-(btn_z + 0.236)"
+     ],
+     [
+      "btn_x + 3.677",
+      "-(btn_z + 0.185)"
+     ],
+     [
+      "btn_x + 3.708",
+      "-(btn_z + 0.128)"
+     ],
+     [
+      "btn_x + 3.727",
+      "-(btn_z + 0.065)"
+     ],
+     [
+      "btn_x + 3.733",
+      "-(btn_z + 0.0)"
+     ],
+     [
+      "btn_x + 3.727",
+      "-(btn_z + -0.065)"
+     ],
+     [
+      "btn_x + 3.708",
+      "-(btn_z + -0.128)"
+     ],
+     [
+      "btn_x + 3.677",
+      "-(btn_z + -0.185)"
+     ],
+     [
+      "btn_x + 3.636",
+      "-(btn_z + -0.236)"
+     ],
+     [
+      "btn_x + 3.585",
+      "-(btn_z + -0.277)"
+     ],
+     [
+      "btn_x + 3.528",
+      "-(btn_z + -0.308)"
+     ],
+     [
+      "btn_x + 3.465",
+      "-(btn_z + -0.327)"
+     ],
+     [
+      "btn_x + 3.4",
+      "-(btn_z + -0.333)"
+     ],
+     [
+      "btn_x + 2.308",
+      "-(btn_z + -0.333)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "btn_x + 1.609",
+      "-(btn_z + 0.431)"
+     ],
+     [
+      "btn_x + 1.539",
+      "-(btn_z + 0.638)"
+     ],
+     [
+      "btn_x + 1.443",
+      "-(btn_z + 0.833)"
+     ],
+     [
+      "btn_x + 1.322",
+      "-(btn_z + 1.014)"
+     ],
+     [
+      "btn_x + 1.178",
+      "-(btn_z + 1.178)"
+     ],
+     [
+      "btn_x + 1.014",
+      "-(btn_z + 1.322)"
+     ],
+     [
+      "btn_x + 0.833",
+      "-(btn_z + 1.443)"
+     ],
+     [
+      "btn_x + 0.638",
+      "-(btn_z + 1.539)"
+     ],
+     [
+      "btn_x + 0.431",
+      "-(btn_z + 1.609)"
+     ],
+     [
+      "btn_x + 0.217",
+      "-(btn_z + 1.652)"
+     ],
+     [
+      "btn_x + 0.0",
+      "-(btn_z + 1.666)"
+     ],
+     [
+      "btn_x + -0.217",
+      "-(btn_z + 1.652)"
+     ],
+     [
+      "btn_x + -0.431",
+      "-(btn_z + 1.609)"
+     ],
+     [
+      "btn_x + -0.638",
+      "-(btn_z + 1.539)"
+     ],
+     [
+      "btn_x + -0.833",
+      "-(btn_z + 1.443)"
+     ],
+     [
+      "btn_x + -1.014",
+      "-(btn_z + 1.322)"
+     ],
+     [
+      "btn_x + -1.178",
+      "-(btn_z + 1.178)"
+     ],
+     [
+      "btn_x + -1.322",
+      "-(btn_z + 1.014)"
+     ],
+     [
+      "btn_x + -1.443",
+      "-(btn_z + 0.833)"
+     ],
+     [
+      "btn_x + -1.539",
+      "-(btn_z + 0.638)"
+     ],
+     [
+      "btn_x + -1.609",
+      "-(btn_z + 0.431)"
+     ],
+     [
+      "btn_x + -1.652",
+      "-(btn_z + 0.217)"
+     ],
+     [
+      "btn_x + -1.666",
+      "-(btn_z + 0.0)"
+     ],
+     [
+      "btn_x + -1.652",
+      "-(btn_z + -0.217)"
+     ],
+     [
+      "btn_x + -1.609",
+      "-(btn_z + -0.431)"
+     ],
+     [
+      "btn_x + -1.539",
+      "-(btn_z + -0.638)"
+     ],
+     [
+      "btn_x + -1.443",
+      "-(btn_z + -0.833)"
+     ],
+     [
+      "btn_x + -1.322",
+      "-(btn_z + -1.014)"
+     ],
+     [
+      "btn_x + -1.178",
+      "-(btn_z + -1.178)"
+     ],
+     [
+      "btn_x + -1.014",
+      "-(btn_z + -1.322)"
+     ],
+     [
+      "btn_x + -0.833",
+      "-(btn_z + -1.443)"
+     ],
+     [
+      "btn_x + -0.638",
+      "-(btn_z + -1.539)"
+     ],
+     [
+      "btn_x + -0.431",
+      "-(btn_z + -1.609)"
+     ],
+     [
+      "btn_x + -0.217",
+      "-(btn_z + -1.652)"
+     ],
+     [
+      "btn_x + -0.0",
+      "-(btn_z + -1.666)"
+     ],
+     [
+      "btn_x + 0.217",
+      "-(btn_z + -1.652)"
+     ],
+     [
+      "btn_x + 0.431",
+      "-(btn_z + -1.609)"
+     ],
+     [
+      "btn_x + 0.638",
+      "-(btn_z + -1.539)"
+     ],
+     [
+      "btn_x + 0.833",
+      "-(btn_z + -1.443)"
+     ],
+     [
+      "btn_x + 1.014",
+      "-(btn_z + -1.322)"
+     ],
+     [
+      "btn_x + 1.178",
+      "-(btn_z + -1.178)"
+     ],
+     [
+      "btn_x + 1.322",
+      "-(btn_z + -1.014)"
+     ],
+     [
+      "btn_x + 1.443",
+      "-(btn_z + -0.833)"
+     ],
+     [
+      "btn_x + 1.539",
+      "-(btn_z + -0.638)"
+     ],
+     [
+      "btn_x + 1.609",
+      "-(btn_z + -0.431)"
+     ],
+     [
+      "btn_x + 1.652",
+      "-(btn_z + -0.217)"
+     ],
+     [
+      "btn_x + 1.666",
+      "-(btn_z + -0.0)"
+     ],
+     [
+      "btn_x + 1.652",
+      "-(btn_z + 0.217)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "key_dp + 0.2 mm",
+    "operation": "cut",
+    "targets": [
+     "TareCap"
+    ],
+    "name": "KeySymbol"
    }
   },
   {
@@ -14964,6 +15537,21 @@
     "targets": [
      "REF_M3_B"
     ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "mat_d",
+    "operation": "new",
+    "name": "REF_MatDisc",
+    "base": [
+     "0",
+     "0",
+     "plat_z1 - mat_dp"
+    ],
+    "height": "(plat_z1 - mat_dp + mat_t) - (plat_z1 - mat_dp)",
+    "body_name": "REF_Mat"
    }
   },
   {

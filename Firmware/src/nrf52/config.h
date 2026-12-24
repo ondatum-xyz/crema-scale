@@ -61,28 +61,38 @@ constexpr int8_t   BLE_TX_DBM         = 4;
 
 // Bluetooth security: only phones paired with this scale may read the weight or tare it.
 // Pairing is "Just Works" (no screen for a passkey) and only accepted in a window opened from the scale itself.
-constexpr uint32_t BTN_PAIR_HOLD_MS    = 3000;   // hold the button this long to open the pairing window
-constexpr uint32_t BTN_UNPAIR_HOLD_MS  = 10000;  // ...or this long to forget every paired phone
+// The button's timings are in lib/ScaleCore/src/Button.h.
 constexpr uint32_t BTN_FLASH_MS        = 150;    // a press flashes the LED this long: the scale is on
 constexpr uint32_t PAIR_WINDOW_MS      = 60000;  // how long the window stays open
 constexpr uint32_t UNSECURED_DROP_MS   = 10000;  // drop a central that hasn't encrypted with a known pairing by then
 constexpr uint32_t BLE_TARE_MIN_GAP_MS = 500;    // ignore Bluetooth tare commands closer together than this
 
-// EMA is applied per raw sample, so it is retuned when the rate changes.
 // Firmware version, shown in the app (Scale tab) and by `info`.
-constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 7, FW_PATCH = 0;
+constexpr uint8_t FW_MAJOR = 0, FW_MINOR = 9, FW_PATCH = 0;
 
-constexpr float EMA_ALPHA_80SPS = 0.35f;
+// Bump whenever a Bluetooth service or characteristic is added, removed or reordered. Phones cache a paired
+// scale's layout; each one is told once per revision to look again (see announceLayout in main.cpp).
+constexpr uint8_t  GATT_LAYOUT_REV      = 1;
+constexpr uint32_t LAYOUT_SETTLE_MS     = 2000;    // after encryption, let the phone finish its own setup first
+constexpr uint32_t LAYOUT_GIVE_UP_MS    = 15000;   // stop trying for this connection
+
+// EMA is applied per raw sample, so it is retuned when the rate changes.
+
+constexpr float EMA_ALPHA_80SPS = 0.60f;
 constexpr float EMA_ALPHA_10SPS = 0.70f;
 // Adaptive stage (see ScaleConfig): the same ~0.5 s steady time constant at either rate.
 constexpr float STEADY_ALPHA_80SPS = 0.025f;
 constexpr float STEADY_ALPHA_10SPS = 0.18f;
 constexpr float MOVING_ALPHA_80SPS = 0.5f;
 constexpr float MOVING_ALPHA_10SPS = 0.95f;
+// Averages out the machine's shaking (see ScaleConfig). At 10 SPS it would add 0.35 s of delay, so it's off there.
+constexpr int   VIBRATION_SAMPLES_80SPS = 8;
+constexpr int   VIBRATION_SAMPLES_10SPS = 1;
 
 inline crema::ScaleConfig scaleConfig() {
     crema::ScaleConfig c;
     c.emaAlpha      = EMA_ALPHA_80SPS;
+    c.vibrationSamples = VIBRATION_SAMPLES_80SPS;
     c.stableSpanG   = 0.10f;
     c.tareSamples   = 16;     // 0.2 s at 80 SPS (1.6 s at 10 SPS)
     c.calSamples    = 40;
